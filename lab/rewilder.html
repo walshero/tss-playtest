@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Rewilder v1.21</title>
+<title>Rewilder v1.22</title>
 <meta name="spec-source" content="claude/REWILDER-PANEL-AND-PLAN-2026-11-12.md">
 <meta name="audience" content="Founder playtest first; phone-first players, teens and college students. Lab build.">
-<!-- TSP build: Rewilder v1.21 | LAB | 2026-11-27
+<!-- TSP build: Rewilder v1.22 | LAB | 2026-12-12
+     v1.22 (founder: "The ending choreography of rewilder makes no sense. The balloon should be escaping and the sun zaps and it slides down the rainbow onto the rooftop and then becomes farmer. Don't print "farmer" on screen like now. Also fix the approach scene where trucks are moving backwards and npcs are dragged backwards."): the post snaps and the blimp escapes nose first, up and away with the Baron hanging on; the sun's beam cooks it to ash; he drops onto the rainbow and slides down it, and the rainbow's foot now stands on his roof, so he lands there (the pine bounce is gone); dazed, a neighbour brings the hoe and he stands up a farmer, then walks his beds, turning at each end. No FARMER caption. The island dump trucks drive cab first both ways and back up to tip at the mound; every walker in the game faces the way it moves, and the farm-stand and vertical-farm walkers walk back and forth instead of jumping back to the start.
      v1.21 (founder: "Revert the bluriness."): far-layer focus blur and the blurred foreground grass strip are off; deep shadows and the cardboard hill edge stay.
      v1.20 (founder: "1 then 5. Show me samples before implementing" then "Make the sun still read. 5 yes"): the lens layer. Far layers soft, the sun kept sharp, a blurred grass and cattail strip at the bottom edge; big shapes throw deeper, softer shadows (one per building outline); hills carry a corrugated cardboard edge.
      v1.19 (founder: "124", from the low-hanging-fruit list): (1) swatting drones in a row climbs in pitch, SWAT x2, x3...; (2) when the last site of a level grows, the camera drifts across the whole restored city for about five seconds before the notes open, tap to skip; (4) a grown site answers its need once: water sites pull the next storm in and runoff visibly slides off the houses into them, power sites send lightning chevrons to the houses, getting-around sites draw green arrows from the houses.
@@ -822,7 +823,7 @@ body.cut #corner,body.cut #pad,body.cut #toast,body.cut #lens{display:none!impor
 
 <header class="se-chrome" id="topbar">
   <a class="nav" href="../arcade.html">Cabinet</a>
-  <h1>Rewilder <span class="ver">v1.21</span> <span class="tsp-labchip">LAB</span></h1>
+  <h1>Rewilder <span class="ver">v1.22</span> <span class="tsp-labchip">LAB</span></h1>
   <button id="modeBtn" class="icon" type="button" aria-label="Mode: Dark. Switch to Light."><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="8"/><path d="M14 6a8 8 0 0 0 0 16z" style="fill:var(--glyph)"/></svg></button>
   <button id="notesBtn" type="button">Field guide</button>
   <button id="landBtn" class="lvBtn" type="button" hidden>Leave the river</button><span id="ptLab">Playtest: start at</span><button class="lvBtn" type="button" data-l="1">Level 1</button><button class="lvBtn" type="button" data-l="2">Level 2</button><button class="lvBtn" type="button" data-l="3">Level 3</button><button class="lvBtn" type="button" id="isleBtn">Island</button>
@@ -1171,7 +1172,12 @@ function drawWorkers(s,bu){const pr=bu?siteProfile(s):null,Q=pr?pr.filter((q,i)=
   shape(arcPts(fx,by-30-bob,5.4,5,Math.PI,2*Math.PI,7),'#ffd23f',{lw:1});line(fx-6.4,by-30-bob,fx+6.4,by-30-bob,'#e0b020',1.6)}}
 function person(x,by,c,seed,wave){const h1=hr(seed*7.13+1.7),h2=hr(seed*3.31+9.2),h3=hr(seed*11.7+4.4),h4=hr(seed*5.9+2.1),build=h1<.2?0:h1<.62?1:h1<.82?2:3,k=[.72,1,1.12,1][build],wd=[.9,1,.95,1.28][build],gar=Math.floor(h2*4),
   bob=RM?0:Math.abs(Math.sin(T*5+seed))*1.6,st=RM?0:Math.sin(T*5+seed)*2.4,skin=SKIN[Math.floor(h3*5)],hair=HAIR[Math.floor(h4*6)],dk=mix(c,'#1b1328',.4);
- ctx.save();ctx.translate(x,by);ctx.scale(k,k);const y=-bob;
+ // face the way they walk: a walker heading left turns left, instead of sliding backwards (v1.22)
+ //   each walker is matched to the nearest one with the same look from the last frame, so two people who share a look don't swap
+ const pm=person._m||(person._m=new Map()),pk=seed+c+'|'+Math.round(by/60);if(pm.size>3000)pm.clear();const pl=pm.get(pk)||[];let pf=null,pd=40;
+ for(const e of pl){const d=Math.abs(x-e.x);if(e.t===T?d<1&&d<pd:d<pd){pd=d;pf=e}}
+ if(!pf){pf={x,t:T,v:0,f:1};pl.push(pf);if(pl.length>8)pl.shift();pm.set(pk,pl)}else if(T!==pf.t){const d2=T-pf.t,dx=x-pf.x;if(d2>0&&d2<.5){pf.v+=(dx/d2-pf.v)*Math.min(1,d2/.4);if(pf.v<-9)pf.f=-1;else if(pf.v>9)pf.f=1}else pf.v=0;pf.x=x;pf.t=T}
+ ctx.save();ctx.translate(x,by);ctx.scale(k*pf.f,k);const y=-bob;
  // legs and shoes
  [[-1,st],[1,-st]].forEach(q=>{shape([[q[0]*2.6-1.5,-10+y],[q[0]*2.6+1.5,-10+y],[q[0]*2.6+1.3+q[1]*.5,-1],[q[0]*2.6-1.3+q[1]*.5,-1]],gar===1?skin:'#3a3644',{lw:.9});shape([[q[0]*2.6-2+q[1]*.5,-1.6],[q[0]*2.6+3.4+q[1]*.5,-1.6],[q[0]*2.6+3.4+q[1]*.5,0],[q[0]*2.6-2+q[1]*.5,0]],'#2a2030',{ln:false})});
  // back arm
@@ -2708,9 +2714,9 @@ function questStep(s,dt){mzStep(s,dt);const q=fort.tq,g=qGeo(s),fh=s.fh;
  const r=q.roof;if(r.ph!=='wait')r.t+=dt;if(r.bt>=0)r.bt+=dt;
  if(r.ph==='wait'&&q.door&&P.support===s&&P.y<=g.roofY+2){r.ph='run';r.t=0;word('MY BLIMP',s.x+70,g.roofY-150,'#ffd23f')}
  if(r.ph==='run'&&r.t>2.2){r.ph='climb';r.t=0}
- if(r.ph==='cut'&&r.t>10.6){r.ph='hoe';r.t=0}
- if(r.bt>=3.4&&!r.zap){r.zap=1;SFX.zap();shake=RM?0:4}if(r.bt>=.6&&r.bt<10.6)rainbow=Math.max(rainbow,3);if(r.bt>=7.65&&!r.boing){r.boing=T;tone(160,.5,'triangle',.25,520);tone(90,.2,'sine',.3,-40);sparks(s.x+s.w+44,g.roofY+60,8,'#7cc35a')}if(r.bt>=8.45&&!r.land){r.land=1;SFX.slam();shake=RM?0:7;dust(s.cx,g.roofY,8,50)}
- if(r.ph==='hoe'&&r.t>2.2){r.ph='farm';r.t=0;q.end=1;questRenovate(s,0,s.rows.length-1);SFX.grow();word('FARMER',s.cx,g.roofY-140,'#7cc35a');isle.qend=T;
+ if(r.ph==='cut'&&r.t>9){r.ph='hoe';r.t=0}
+ if(r.bt>=3.4&&!r.zap){r.zap=1;SFX.zap();shake=RM?0:4}if(r.bt>=.6&&r.bt<9)rainbow=Math.max(rainbow,3);if(r.bt>=7.2&&!r.land){r.land=1;SFX.slam();shake=RM?0:7;const ft=finRB(s).foot;dust(ft[0],g.roofY,8,50)}
+ if(r.ph==='hoe'&&r.t>2.6){r.ph='farm';r.t=0;q.end=1;questRenovate(s,0,s.rows.length-1);SFX.grow();isle.qend=T;
   const L=isle.lair;if(L.state==='up'){L.state='village';L.inplace=1;L.g=0}}
  // the salmon idles in the spring when you aren't her
  const fi=q.fish;if(fi.pool){fi.face=Math.cos(T*.5)>0?1:-1;fi.x=(s.x+18+s.x+s.w+18)/2+Math.sin(T*.5)*((s.w)/2-40);fi.y=qD(s,QP)-26}else if(!fi.on){fi.back=0;if(fi.y<GY+10){fi.vy=fi.fall?(fi.vy||0)+700*dt:300;fi.y=Math.min(GY+14,fi.y+fi.vy*dt);if(fi.fall)fi.x=g.pipeX;else fi.x+=(g.pipeX-fi.x)*Math.min(1,dt*6);fi.face=-1;if(fi.y>=GY+10&&fi.fall){fi.fall=0;fi.vy=0;SFX.splat();for(let k=0;k<6;k++)puff(fi.x+(Math.random()-.5)*50,GY,{kind:'steam',c:'#dff1f7'})}}else{const tx=(g.bx0+g.bx1)/2+Math.sin(T*.6)*44;fi.face=tx>fi.x?1:-1;fi.x+=(tx-fi.x)*Math.min(1,dt*1.5);fi.y=GY+14+Math.sin(T*2)*2}}}
@@ -2785,8 +2791,9 @@ function qDrone(d,cue){if(d.broke){ctx.save();ctx.translate(d.x,d.y);ctx.rotate(
  shape(ellPts(0,0,17,8.5,d.i+60),'#2b2a33',{lw:2});line(-22,-6,-8,-6,INK,2.6);line(8,-6,22,-6,INK,2.6);if(d.st!=='fall'&&!RM){const r=Math.sin(T*40+d.i)*10;line(-15-r,-9,-15+r,-9,'#c9d2de',2);line(15-r,-9,15+r,-9,'#c9d2de',2)}
  const lit=cue?(T*12|0)%2:1;dot(0,3,5.6,lit?'#ff3b2e':'#5a1a16');ctx.restore()}
 let finFocus=null;
-function finRB(s){const g=qGeo(s),R=s.x+s.w,ry=g.roofY,pine=[R+60,ry+30],foot=[pine[0]-16,ry-46];return{C:[foot[0]-300,foot[1]],pine,ty:ry+3*s.fh}}
-function finOn(){return !!(isle&&fort&&fort.tq&&fort.s&&fort.s.isle&&fort.tq.roof&&fort.tq.roof.bt>=0&&fort.tq.roof.bt<10.6&&finFocus)}
+/* v1.22: the rainbow's right foot stands on the roof, so a slide down it ends on the roof */
+function finRB(s){const g=qGeo(s),R=s.x+s.w,ry=g.roofY,pine=[R+60,ry+30],foot=[R-80,ry-2];return{C:[foot[0]-300,foot[1]],foot,pine,ty:ry+3*s.fh}}
+function finOn(){return !!(isle&&fort&&fort.tq&&fort.s&&fort.s.isle&&fort.tq.roof&&fort.tq.roof.bt>=0&&fort.tq.roof.bt<9&&finFocus)}
 function qPine(s,g){return finRB(s).pine}
 function questArt(s){const q=fort.tq,g=qGeo(s),fh=s.fh,lo=cam.y-300,hi=cam.y+1000,inV=y=>y>lo&&y<hi;mzDraw(s);
  {const FR=finRB(s),tp=FR.pine,by=FR.ty,R=s.x+s.w,gr2=isle.qend?1:0;if(inV(by)){shape([[R,by],[R+104,by],[R+100,by+12],[R,by+16]],gr2?'#4f8a3c':'#3a3440',{lw:2,sh:1});line(R+4,by+16,R+46,by+50,'#141016',4);for(let u=R+10;u<R+100;u+=12)line(u,by,u,by-20,'#141016',2);line(R+4,by-20,R+102,by-20,'#141016',2.4);
@@ -2915,29 +2922,39 @@ function questArt(s){const q=fort.tq,g=qGeo(s),fh=s.fh,lo=cam.y-300,hi=cam.y+100
       the rainbow comes out over the tower as the blimp hauls him up; the blimp parks directly above its crown; the sun's beam burns the balloon;
       he drops straight down onto the crown and slides down the far side; the rainbow's foot overshoots the tower, so he shoots off its end into
       empty air and lands seat-first on the pine on his own terrace below the roof line; the pine springs him up and back onto the roof. */
-   const FR=finRB(s),hx=FR.C[0],apex=FR.C[1]-300,hy=apex-24-(44*.62+76),hang=()=>{bxB=bx;byB=by+44*sc+76};
+   /* v1.22 (founder 2026-12-12: "The balloon should be escaping and the sun zaps and it slides down the rainbow onto the rooftop and then becomes
+      farmer. Don't print "farmer" on screen like now."): one line of cause and effect. The post snaps and the blimp yanks him off the roof and
+      escapes, nose first, up and away over the rainbow. The sun's beam catches it and cooks it to ash. He drops onto the rainbow's shoulder and
+      slides down it; its foot stands on his roof, so he lands there. He sits dazed until a neighbour brings a hoe, and he gets up a farmer.
+      No pine bounce, no FARMER caption. */
+   const FR=finRB(s),C=FR.C,RB=300,aL=-1.15,ax=C[0]+RB*Math.cos(aL),ay=C[1]+RB*Math.sin(aL),hang=()=>{bxB=bx;byB=by+44*sc+76},
+    sx0=post.x+70,sy0=ry-170,ex=ax,ey=ay-60-(44*.62+76);
    if(r.bt>=0){const t=r.bt;
-    if(t<2.8){const u=ease(t/2.8);bx=post.x+70+(hx-post.x-70)*u+90*Math.sin(u*Math.PI*2);by=ry-170+(hy-ry+170)*u-50*Math.sin(u*Math.PI*2);rot=Math.sin(u*Math.PI*4)*.3;sc=.62;hang()}
-    else if(t<4.6){bx=hx+(RM?0:Math.sin(T*2)*4);by=hy+(RM?0:Math.sin(T*3)*4);rot=(RM?0:Math.sin(T*2))*.08;crisp=clamp((t-3.5)/1,0,1);hang();
+    if(t<4.6){const u=t/4.6,p=1-(1-u)*(1-u),w=RM?0:1;bx=sx0+(ex-sx0)*p+w*26*Math.sin(u*Math.PI*3)*(1-u);by=sy0+(ey-sy0)*p-w*18*Math.sin(u*Math.PI*2)*(1-u);
+     rot=.2*(1-u)+w*Math.sin(T*2.4)*.06;sc=.62;hang();
+     if(t<.8){const k=ease(t/.8),lx=post.x+28;bxB=lx+(bxB-lx)*k;byB=ry+(byB-ry)*k}
+     crisp=clamp((t-3.5)/1,0,1);
      if(t>=3.4){const sx=cam.x+viewW*.74,sy=cam.y+80-OY/S*.5+sunDrop(),fl=RM?1:.75+.25*Math.sin(T*40);ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.35*fl;line(sx,sy,bx,by,'#ff9a2a',30);ctx.globalAlpha=.9*fl;line(sx,sy,bx,by,'#ffe27a',10);ctx.globalAlpha=1;line(sx,sy,bx,by,'#fffbe6',3.4);ctx.restore();
       if(!RM&&Math.random()<.6)sparks(bx+(Math.random()-.5)*60,by+(Math.random()-.5)*30,3,'#ffd23f')}
      if(crisp>0&&!RM&&Math.random()<.5)puff(bx+(Math.random()-.5)*50,by-20,{kind:'steam',c:'#5a5048'})}
-    else{if(!r.ash){r.ash=1;SFX.pfft();shake=RM?0:6;for(let k=0;k<26;k++)puff(hx+(Math.random()-.5)*130,hy+(Math.random()-.5)*50,{kind:'chunk',vx:(Math.random()-.5)*160,vy:-40-Math.random()*120,g:160,r:3+Math.random()*5,c:k%3?'#2a1a12':'#5a5048',life:1.8,max:1.8,vr:(Math.random()-.5)*6});for(let k=0;k<6;k++)puff(hx+(Math.random()-.5)*90,hy,{kind:'steam',c:'#4a4440'})}
-     const C=FR.C,RB=300,land=[s.cx,ry],tp=FR.pine,aE=-.02,eX=C[0]+RB*Math.cos(aE),eY=C[1]+RB*Math.sin(aE);
-     if(t<5.0){const u=(t-4.6)/.4;bxB=hx;byB=apex-24+24*u*u;bPose='fall'}
-     else if(t<7.1){const u=(t-5.0)/2.1,a=-Math.PI/2+(aE+Math.PI/2)*u*u;bxB=C[0]+RB*Math.cos(a);byB=C[1]+RB*Math.sin(a);bPose='sit';if(!RM&&Math.random()<.4)sparks(bxB,byB,1,['#c8584a','#f0a830','#e8d25a','#5fae50','#3f8fb6'][(Math.random()*5)|0])}
-     else if(t<7.65){const u=(t-7.1)/.55;bxB=eX+(tp[0]-eX)*u;byB=eY+(tp[1]+6-eY)*u*u;bPose='fall'}
-     else if(t<8.45){const u=(t-7.65)/.8;bxB=tp[0]+(land[0]-tp[0])*u;byB=tp[1]+6+(land[1]-tp[1]-6)*u-Math.sin(u*Math.PI)*190;bPose='fall'}
-     else{bxB=land[0];byB=land[1];bPose='sit'}}
+    else{if(!r.ash){r.ash=1;SFX.pfft();shake=RM?0:6;for(let k=0;k<26;k++)puff(ex+(Math.random()-.5)*130,ey+(Math.random()-.5)*50,{kind:'chunk',vx:(Math.random()-.5)*160,vy:-40-Math.random()*120,g:160,r:3+Math.random()*5,c:k%3?'#2a1a12':'#5a5048',life:1.8,max:1.8,vr:(Math.random()-.5)*6});for(let k=0;k<6;k++)puff(ex+(Math.random()-.5)*90,ey,{kind:'steam',c:'#4a4440'})}
+     const hy0=ey+44*.62+76;
+     if(t<5.0){const u=(t-4.6)/.4;bxB=ax;byB=hy0+(ay-hy0)*u*u;bPose='fall'}
+     else if(t<7.2){const u=(t-5.0)/2.2,a=aL+(0-aL)*u*u;bxB=C[0]+RB*Math.cos(a);byB=C[1]+RB*Math.sin(a);bPose='sit';if(!RM&&Math.random()<.4)sparks(bxB,byB,1,['#c8584a','#f0a830','#e8d25a','#5fae50','#3f8fb6'][(Math.random()*5)|0])}
+     else{bxB=FR.foot[0];byB=ry;bPose='sit'}}
     finFocus={x:r.bt<4.6?bx:bxB,y:r.bt<4.6?by+60:byB-40}}
    {if(r.bt<0){line(post.x,ry-24,bx-10,by+30,'#141016',4.4);line(post.x,ry-24,bx-10,by+30,'#e8d8b0',2.6);line(bx-6,by+36,bx-30,ry-4,'#c9a84a',2);for(let k=1;k<6;k++)line(bx-6-k*4,by+36+(ry-4-by-36)*k/6,bx+4-k*4,by+36+(ry-4-by-36)*k/6,'#c9a84a',1.6)}
     if(r.bt<4.6){if(r.bt>=0){line(bx-6,by+36*sc,bxB-6,byB-76,'#c9a84a',2);line(bx+6,by+36*sc,bxB+6,byB-76,'#c9a84a',2)}blimpArt(bx,by,rot,sc,r.bt>=0);if(crisp>0){ctx.save();ctx.translate(bx,by);ctx.rotate(rot);ctx.scale(sc,sc*(1-.25*crisp));ctx.globalAlpha=.88*crisp;shape(ellPts(0,0,114,44,7),'#2a1a12',{lw:2.8});shape([[96,0],[138,-30],[132,0],[138,30]],'#2a1a12',{lw:2});ctx.globalAlpha=1;if(crisp>.5)for(let k=0;k<7;k++){const ex=-90+k*30+hr(k)*10,ey=(hr(k*3)-.5)*50;dot(ex,ey,3+hr(k*7)*2,(T*3+k|0)%3?'#f08a3c':'#ffd23f')}ctx.restore()}}}
-   if(r.ph!=='wait'){let x=pxL+44,y=ry,pose='stand',straw=false;const ladder=post.x+28;
+   if(r.ph!=='wait'){let x=pxL+44,y=ry,pose='stand',straw=false,face=1;const ladder=post.x+28;
     if(r.ph==='run'){x=pxL+44+(ladder-pxL-44)*ease(clamp(r.t/2.2,0,1));pose='run'}else if(r.ph==='climb'){x=ladder;pose='slip'}else if(r.ph==='cut'){x=bxB;y=byB;pose=bPose}
-    else if(r.ph==='hoe'){x=s.cx;pose='sit';const hx=s.x+s.w*.4+(x-24-s.x-s.w*.4)*ease(clamp(r.t/1.6,0,1));person(hx,ry,'#7cc35a',611,r.t<1.6);if(r.t<1.8)line(hx+8,ry-30,hx+20,ry-62,'#8a5a34',3)}
+    else if(r.ph==='hoe'){x=FR.foot[0];const n0=s.x+s.w*.35,hx=n0+(x-30-n0)*ease(clamp(r.t/1.4,0,1));person(hx,ry,'#7cc35a',611,r.t>=1.4);
+     if(r.t<1.4){pose='sit';line(hx+8,ry-30,hx+20,ry-62,'#8a5a34',3)}
+     else{pose='hoe';straw=true;if(!r.tf){r.tf=1;SFX.pop();if(!RM){sparks(x,ry-50,14,'#7cc35a');for(let k=0;k<10;k++)puff(x+(Math.random()-.5)*50,ry-30-Math.random()*50,{kind:'chunk',vx:(Math.random()-.5)*120,vy:-60-Math.random()*90,g:200,r:3+Math.random()*3,c:k%2?'#5f9a44':'#9ac24a',life:1.2,max:1.2,vr:(Math.random()-.5)*6})}}}}
     else if(q.party&&T-q.party<12){x=s.x+s.w-34;straw=true;pose='slip'}
-    else{x=s.x+80+((T*20)%(s.w-140));straw=true;pose='hoe'}
-    questBaron(x,y,1,pose,straw);if(r.ph==='cut'&&r.bt>=8.45||r.ph==='hoe'&&r.t<1.2){for(let k=0;k<5;k++){const a=T*4+k/5*6.283,sx=x+Math.cos(a)*30,sy=y-96+Math.sin(a)*9,pts=[];for(let j=0;j<10;j++){const b=-Math.PI/2+j*Math.PI/5,rr=j%2?3.2:7.5;pts.push([sx+Math.cos(b)*rr,sy+Math.sin(b)*rr])}shape(pts,k%2?'#ffd23f':'#fbf6ea',{lw:1.4})}}}}}}
+    else{/* v1.22: he walks his beds and stops to hoe, turning at each end, starting from where he landed */
+     const tw=Math.max(0,T-(isle.qend||T)),A=s.x+80,B=s.x+s.w-60,D=B-A,wk=Math.floor(tw/5)*3+Math.min(tw%5,3),m=(clamp(B-FR.foot[0],0,D)+22*wk)%(2*D);
+     x=m<D?B-m:A+(m-D);face=m<D?-1:1;straw=true;pose=(tw%5)<3?'walk':'hoe'}
+    questBaron(x,y,face,pose,straw);if(r.ph==='cut'&&r.bt>=7.2||r.ph==='hoe'&&r.t<1.2){for(let k=0;k<5;k++){const a=T*4+k/5*6.283,sx=x+Math.cos(a)*30,sy=y-96+Math.sin(a)*9,pts=[];for(let j=0;j<10;j++){const b=-Math.PI/2+j*Math.PI/5,rr=j%2?3.2:7.5;pts.push([sx+Math.cos(b)*rr,sy+Math.sin(b)*rr])}shape(pts,k%2?'#ffd23f':'#fbf6ea',{lw:1.4})}}}}}}
 /* v0.93: the water in front of whoever is in the pool, so they read as in it; the salmon and, after the bonus, neighbours bobbing */
 function questPoolFront(){if(!isle||!fort||!fort.tq)return;const s=fort.s;if(!s||!s.isle)return;const q=fort.tq;if(!q.refill)return;const lvl=clamp(q.pool,0,1);if(lvl<=0)return;
  const y=qD(s,QP),R=s.x+s.w,x0=s.x+18,x1=R+18,wy=y-4-102*lvl;if(wy>cam.y+1000||y<cam.y-300)return;
@@ -2952,12 +2969,13 @@ function questPoolFront(){if(!isle||!fort||!fort.tq)return;const s=fort.s;if(!s|
 function rbAt(){const tw=isle&&fort&&fort.tq&&fort.s&&fort.s.isle&&fort.tq.roof&&fort.tq.roof.bt>=0?fort.s:null;if(tw){const C=finRB(tw).C;return[C[0]-cam.x*.9,C[1]-cam.y*.9]}return[cam.x*.1+viewW*.4,cam.y*.1+420]}
 function rbOff(){const fr=isle&&fort&&fort.tq&&fort.tq.roof&&fort.tq.roof.bt>=0?fort.tq.roof.bt:-1;if(fr<0)return 0;return Math.max(0,(150-OY)/S-120)*ease(clamp((fr-2.5)/1,0,1))}
 function sunDrop(){const fr=isle&&fort&&fort.tq&&fort.tq.roof.bt>=0?fort.tq.roof.bt:-1;return fr<0?0:120*ease(clamp(Math.min((fr-2.1)/.6,(6-fr)/.8),0,1))}
-function questBaron(x,y,face,pose,straw){const t=T;let lift=0,lean=0;if(pose==='run'){lift=Math.abs(Math.sin(t*14))*4;lean=.15}if(pose==='slip')lift=Math.abs(Math.sin(t*5))*16;
- ctx.save();ctx.translate(x,y-lift);if(pose==='sit'){ctx.translate(0,14);ctx.scale(1,.86)}if(pose==='fall')ctx.rotate(-.6);ctx.rotate(lean*face);
- const lg=pose==='run'?Math.sin(t*14)*8:pose==='slip'?Math.sin(t*10)*10:0;if(pose!=='sit'){line(-4,-20,-4-lg,0,'#1b1328',4);line(4,-20,4+lg,0,'#1b1328',4)}else{line(-4,-16,-22,-12,'#1b1328',4);line(4,-16,20,-10,'#1b1328',4)}
+function questBaron(x,y,face,pose,straw){const t=T;let lift=0,lean=0;if(pose==='run'){lift=Math.abs(Math.sin(t*14))*4;lean=.15}if(pose==='slip')lift=Math.abs(Math.sin(t*5))*16;if(pose==='walk')lift=Math.abs(Math.sin(t*8))*2;
+ ctx.save();ctx.translate(x,y-lift);if(pose==='sit'){ctx.translate(0,14);ctx.scale(1,.86)}if(pose==='fall')ctx.rotate(-.6);ctx.rotate(lean*face);if(face<0)ctx.scale(-1,1);
+ const lg=pose==='run'?Math.sin(t*14)*8:pose==='slip'?Math.sin(t*10)*10:pose==='walk'?Math.sin(t*8)*7:0;if(pose!=='sit'){line(-4,-20,-4-lg,0,'#1b1328',4);line(4,-20,4+lg,0,'#1b1328',4)}else{line(-4,-16,-22,-12,'#1b1328',4);line(4,-16,20,-10,'#1b1328',4)}
  shape([[-10,-48],[10,-48],[12,-18],[-12,-18]],straw?'#5a7a3e':'#1b1328',{lw:1.8});if(!straw){line(-2,-46,0,-26,'#c8342b',3)}
  if(pose==='slip'){line(-8,-44,-14,-70,'#1b1328',3.4);line(8,-44,14,-72,'#1b1328',3.4)}else if(pose==='hoe'){const sw=Math.sin(t*4)*.5;ctx.save();ctx.translate(8,-40);ctx.rotate(.6+sw);line(0,0,0,40,'#8a5a34',3);line(-6,40,6,40,'#6a6a72',4);ctx.restore()}
- else if(pose==='sit'){line(-8,-44,-12,-22,'#1b1328',3.4);line(8,-44,12,-22,'#1b1328',3.4)}else{line(-8,-44,-16,-28,'#1b1328',3.4);line(8,-44,16,-28,'#1b1328',3.4)}
+ else if(pose==='sit'){line(-8,-44,-12,-22,'#1b1328',3.4);line(8,-44,12,-22,'#1b1328',3.4)}
+ else if(pose==='walk'){line(-8,-44,-14+lg*.6,-28,'#1b1328',3.4);line(8,-44,12,-32,'#1b1328',3.4);ctx.save();ctx.translate(11,-33);ctx.rotate(2.4);line(0,0,0,40,'#8a5a34',3);line(-6,40,6,40,'#6a6a72',4);ctx.restore()}else{line(-8,-44,-16,-28,'#1b1328',3.4);line(8,-44,16,-28,'#1b1328',3.4)}
  baronHead(0,-48,.85,straw);if(pose==='sit'&&!RM)for(let k=0;k<2;k++){const u=(t*1.2+k*.5)%1;dot(-4+k*8,-60+u*20,1.8,'#9fd8ee')}ctx.restore()}
 
 function fortPipeX(s,b){return b.sd<0?s.x-20:s.x+s.w+20}
@@ -3777,7 +3795,7 @@ function drawUtopia(a,b,gr){const line=cutLine,dot=cutDot;if(gr<.45)return;const
  [-3150,-2700,-2250].forEach((vx,i)=>{if(vx<a-140||vx>b+140)return;const nT=5+i%2,th=nT*48*q;shape(rectPts(vx-62,GY-6-th,124,th,700+i,.2),'rgba(200,236,240,.5)',{lw:2.4,sh:1});
   for(let t=0;t<nT;t++){const ty=GY-6-(t+1)*48;if(GY-6-ty>th+1)break;line(vx-62,ty+48,vx+62,ty+48,'#3f7a34',3);ctx.fillStyle='rgba(224,112,208,.35)';ctx.fillRect(vx-60,ty+2,120,4);
    for(let m=0;m<9;m++){const lx=vx-54+m*13.5;ctx.fillStyle=['#5fae50','#86b24e','#3f8443'][(m+t)%3];ctx.beginPath();ctx.ellipse(lx,ty+44,6,7,0,Math.PI,0);ctx.fill();if((m+t+i)%5===0)dot(lx,ty+38,2.6,'#d9342a')}
-   if((t+i)%2===0&&q>.9)person(vx-30+((T*12+t*40)%60),ty+46,['#e8c25a','#9fd8ee','#f3b6c8'][t%3],t*5+i,Math.sin(T*2+t)>0)}
+   if((t+i)%2===0&&q>.9)person(vx-30+(((T*12+t*40)%120)<60?(T*12+t*40)%120:120-(T*12+t*40)%120),ty+46,['#e8c25a','#9fd8ee','#f3b6c8'][t%3],t*5+i,Math.sin(T*2+t)>0)}
   shape([[vx-70,GY-6-th],[vx+70,GY-6-th],[vx,GY-6-th-34*q]],'#3f7a34',{lw:2});line(vx+66,GY-6,vx+66,GY-6-th,'#6a4a2a',3);{const ly=GY-20-((T*30+i*70)%Math.max(1,th-30));shape(rectPts(vx+60,ly-12,14,12,i+710,.2),'#b07a44',{lw:1.4})}});
  {const gx=-1960;if(gx>a-200&&gx<b+200&&q>.3){ctx.save();ctx.globalAlpha=q;shape([[gx-150,GY-6],[gx-150,GY-60],[gx-120,GY-96],[gx+120,GY-96],[gx+150,GY-60],[gx+150,GY-6]],'rgba(214,240,236,.55)',{lw:2.4,sh:1});for(let m=-140;m<=140;m+=28)line(gx+m,GY-6,gx+m,GY-90+Math.abs(m)*.2,'rgba(60,90,70,.6)',1.6);
   for(let m=0;m<18;m++){const lx=gx-132+m*15.5;line(lx,GY-8,lx,GY-34-hr(m)*12,'#3f7a34',2);qLeaf(lx,GY-28,8,-1.6+hr(m)*.8,'#5f9a44');if(m%3===0)dot(lx+2,GY-30,4,['#d9342a','#f0a830','#ffd23f'][m%3])}ctx.restore()}}
@@ -3786,7 +3804,7 @@ function drawUtopia(a,b,gr){const line=cutLine,dot=cutDot;if(gr<.45)return;const
  {const wx=-2470;if(wx>a-60&&wx<b+60&&q>.4){line(wx-18,GY-6,wx-12,GY-150*q,'#6a4a2a',4);line(wx+18,GY-6,wx+12,GY-150*q,'#6a4a2a',4);shape(rectPts(wx-26,GY-200*q,52,52*q,730,.3),'#a8743f',{lw:2});shape([[wx-30,GY-200*q],[wx+30,GY-200*q],[wx,GY-224*q]],'#3f7a34',{lw:2});
   for(let m=-1;m<=1;m+=2){line(wx+m*20,GY-150*q,wx+m*240,GY-10,'#3f8fb6',2);if(!RM)for(let k=0;k<5;k++){const u=((T*.6+k/5)%1);dot(wx+m*(20+220*u),GY-150*q+(140*q)*u,2,'#9fd8ee')}}}}
  {const sx=-1780;if(sx>a-80&&sx<b+80&&q>.7){shape(rectPts(sx-50,GY-44,100,38,740,.3),'#b07a44',{lw:2,sh:1});ctx.save();ctx.beginPath();ctx.rect(sx-60,GY-80,120,22);ctx.clip();for(let m=0;m<8;m++){ctx.fillStyle=m%2?'#fbf6ea':'#c8342b';ctx.fillRect(sx-60+m*15,GY-80,15,22)}ctx.restore();line(sx-56,GY-60,sx-56,GY-44,'#6a4a2a',3);line(sx+56,GY-60,sx+56,GY-44,'#6a4a2a',3);
-  for(let m=0;m<6;m++)dot(sx-38+m*15,GY-48,6,['#d9342a','#f0a830','#86b24e','#ffd23f','#8a5ac8','#d9342a'][m]);for(let m=0;m<2;m++){const px=sx+70+((T*24+m*90)%220);person(px,GY-5,['#9fd8ee','#e8c25a'][m],m+60,true);shape(rectPts(px-8,GY-46,16,10,m+741,.2),'#b07a44',{lw:1.2});dot(px-3,GY-48,3,'#d9342a');dot(px+3,GY-48,3,'#86b24e')}}}
+  for(let m=0;m<6;m++)dot(sx-38+m*15,GY-48,6,['#d9342a','#f0a830','#86b24e','#ffd23f','#8a5ac8','#d9342a'][m]);for(let m=0;m<2;m++){const pw=(T*24+m*90)%440,px=sx+70+(pw<220?pw:440-pw);person(px,GY-5,['#9fd8ee','#e8c25a'][m],m+60,true);shape(rectPts(px-8,GY-46,16,10,m+741,.2),'#b07a44',{lw:1.2});dot(px-3,GY-48,3,'#d9342a');dot(px+3,GY-48,3,'#86b24e')}}}
  // meadow flowers and butterflies everywhere
  for(let x=Math.max(ISX0+50,Math.floor(a/26)*26);x<Math.min(b,ISX1-40);x+=26){if(hr(x*.23)>q*.8)continue;const sw=Math.sin(T*1.6+x)*2;line(x,GY-5,x+sw,GY-17-hr(x)*8,'#3f8443',1.8);dot(x+sw,GY-19-hr(x)*8,3.2,['#f3b6c8','#ffd23f','#fbf6ea','#d9534a','#9fd8ee'][Math.floor(hr(x*.7)*5)])}
  for(let i=0;i<10;i++){const bx=ISX0+200+hr(i+370)*2800+Math.sin(T*.9+i*2)*24,by=GY-50-hr(i+371)*90+Math.cos(T*1.3+i)*12;if(bx<a||bx>b)continue;const fl=Math.abs(Math.sin(T*9+i))*6,c=['#f3b6c8','#ffd23f','#9fd8ee','#e8a22a'][i%4];flutter(bx,by,c,i*1.9,.9)}}
@@ -3807,13 +3825,15 @@ function isleCash(a,b,gr){const k=1-gr;if(k<=.02)return;const tw=sites.find(z=>z
    for(let m=0;m<5;m++)if(gold)shape([[x-34+m*15,TY-28],[x-22+m*15,TY-28],[x-24+m*15,TY-36],[x-32+m*15,TY-36]],'#ffc832',{lw:1.2});else{shape(rectPts(x-36+m*15,TY-38,13,10,m+car,.2),'#5f9a54',{lw:1.2});line(x-30+m*15,TY-38,x-30+m*15,TY-28,'#e8e0b8',1.6)}
    dot(x-26,TY-12,5,'#ffe9b8');dot(x+26,TY-12,5,'#ffe9b8')}}
  // two dump trucks shuttling gold to the mound
- for(let i=0;i<2;i++){const cyc=14,ph=((T+i*7)%cyc),drive=5.5,dumpT=1.8,L=E-cX;let x,dir,tip=0;
-  if(ph<drive){x=E-(ph/drive)*L;dir=-1}else if(ph<drive+dumpT){x=cX+40;dir=-1;tip=Math.sin(Math.PI*(ph-drive)/dumpT)}else{x=cX+40+((ph-drive-dumpT)/(cyc-drive-dumpT))*L;dir=1}
-  if(x<a-160||x>b+160)continue;const loaded=ph<drive+dumpT*.5;ctx.save();ctx.translate(x,GY-6);ctx.scale(dir,1);
+ for(let i=0;i<2;i++){const cyc=14,ph=((T+i*7)%cyc),drive=5.5,dumpT=1.8;let x,tip=0;
+  // v1.22: cab first both ways. In: cab leads left. At the mound it swings round, backs up, tips out the back. Out: cab leads right.
+  const turnT=.5,backT=.6,t1=drive+turnT,t2=t1+backT,t3=t2+dumpT,stop=cX+95;let sc=1;
+  if(ph<.4){x=E;sc=-Math.cos(Math.PI*ph/.4)}else if(ph<drive){x=E-((ph-.4)/(drive-.4))*(E-stop);sc=1}else if(ph<t1){x=stop;sc=Math.cos(Math.PI*(ph-drive)/turnT)}else if(ph<t2){x=stop-((ph-t1)/backT)*55;sc=-1}else if(ph<t3){x=stop-55;sc=-1;tip=Math.sin(Math.PI*(ph-t2)/dumpT)}else{x=stop-55+((ph-t3)/(cyc-t3))*(E-stop+55);sc=-1}
+  if(x<a-160||x>b+160)continue;const loaded=ph<t2+dumpT*.5;ctx.save();ctx.translate(x,GY-6);ctx.scale(Math.abs(sc)<.08?(sc<0?-.08:.08):sc,1);
   shape(rectPts(-60,-24,40,22,i+870,.3),'#c8342b',{lw:2});shape(rectPts(-56,-34,26,12,i+871,.3),'#1c1418',{lw:1.6});dot(-46,-28,4,'#9fd8ee');
   ctx.save();ctx.translate(48,-24);ctx.rotate(tip*.7);shape([[-66,0],[0,0],[6,-30],[-70,-30]],'#2a2630',{lw:2,sh:1});if(loaded)for(let m=0;m<9;m++)dot(-60+m*7,-30-hr(m+i)*8,4,m%2?'#ffd23f':'#f0b830');ctx.restore();
   [-44,20,40].forEach(wx=>{dot(wx,0,9,'#141016');dot(wx,0,3.6,'#5a5048')});ctx.restore();
-  if(tip>.3&&!RM&&Math.random()<.7)puff(x-dir*20,GY-50,{kind:'chunk',vx:-dir*(40+Math.random()*60),vy:-30,g:700,r:3,c:Math.random()<.5?'#ffd23f':'#f0b830',life:.8,max:.8,vr:4})}
+  if(tip>.3&&!RM&&Math.random()<.7)puff(x-52,GY-44,{kind:'chunk',vx:-(40+Math.random()*60),vy:-30,g:700,r:3,c:Math.random()<.5?'#ffd23f':'#f0b830',life:.8,max:.8,vr:4})}
  ctx.restore()}
 function isleGrand(a,b,gr){const k=1-gr;if(k<=.02)return;ctx.save();ctx.globalAlpha=k;
  {ctx.save();ctx.globalCompositeOperation='lighter';[[-2980,0],[-2240,2.1],[-1700,4.2]].forEach(([x,ph])=>{if(x<a-900||x>b+900)return;const an=-1.57+Math.sin(T*(RM?0:.45)+ph)*.5,L=1500;
