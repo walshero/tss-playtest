@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xenos Mail Drop</title>
+<meta name="claude:search" content="A fast message-sorting game from the Xenos island market. Messages drop into your inbox; send each one to the person who can help before your inbox overflows, while three computer players try to flood you. Tap a message for its Spanish. Language-learning game, email sorting, reading practice under time pressure.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e2a57;--deep:#091d3e;--paper:#fff8ea;--ink:#16130e;--text:#f3f6ff;--dim:#c4d0ea;--red:#e0313f;--ok:#37c871;--warn:#ffb020}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:linear-gradient(180deg,#16407f 0,var(--bg) 220px,var(--deep) 100%);color:var(--text);font:17px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+:focus-visible{outline:4px solid #7fd3ff;outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left,0px)) 28px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:12px}
+.sign{font-family:"Alfa Slab One",Georgia,serif;font-size:clamp(26px,4.4vw,42px);line-height:1;background:var(--red);color:#fff;padding:8px 18px 10px;border-radius:8px;border:3px solid #fff;box-shadow:0 4px 0 #7d1019;letter-spacing:.01em}
+.hud{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.stat{background:var(--deep);border:2px solid #3a5f9e;border-radius:10px;padding:4px 12px;font-weight:700;font-size:19px}
+.stat b{color:#ffd76a;font-variant-numeric:tabular-nums}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid #5c80c0;background:#1d4687;font-weight:700;cursor:pointer}
+.btn:hover{background:#2a59a6}.btn.on{background:#ffd76a;color:#1b1406;border-color:#ffd76a}
+.btn.go{background:var(--red);border-color:#fff;color:#fff;font-size:20px;padding:10px 28px;box-shadow:0 4px 0 #7d1019}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,290px);gap:14px;position:relative}
+@media (max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+.box{background:#0b234a;border:3px solid #3a5f9e;border-radius:14px;padding:12px}
+.boxhead{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-weight:700}
+.meter{flex:1;height:16px;border-radius:9px;background:#05142d;border:2px solid #3a5f9e;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--ok);transition:width .25s}
+.meter.hot i{background:var(--warn)}.meter.full i{background:var(--red)}
+#inbox{list-style:none;margin:0;padding:0;display:grid;gap:8px;min-height:420px;align-content:start}
+#inbox li{background:var(--paper);color:var(--ink);border-radius:10px;padding:9px 10px 9px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;border:3px solid transparent;animation:drop .35s ease-out;cursor:pointer}
+#inbox li.sel{border-color:#7fd3ff;box-shadow:0 0 0 3px #0b234a,0 0 0 6px #7fd3ff}
+#inbox li.pen{background:#ffe3d6;animation:thump .4s ease-out}
+#inbox li.bounce{animation:shake .45s}
+#inbox li .t{font-size:18px;font-weight:700}
+#inbox li .from{font-size:14px;color:#5a4a33;font-weight:400}
+#inbox li .es{grid-column:1/-1;font-size:17px;color:#123a73;background:#e6efff;border-radius:8px;padding:4px 10px;font-style:italic}
+.sends{display:flex;gap:6px}
+.sends button{width:44px;height:44px;border-radius:9px;border:2px solid #16130e;font-weight:900;font-size:19px;color:#111;cursor:pointer;display:grid;place-items:center;position:relative}
+.sends button svg{width:22px;height:22px;position:absolute;opacity:.18}
+@media (max-width:560px){#inbox li{grid-template-columns:minmax(0,1fr)}.sends{justify-content:flex-end}}
+.empty{color:var(--dim);text-align:center;padding:30px 0}
+#roles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+@media (max-width:700px){#roles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.role{position:relative;border-radius:12px;padding:10px;color:#111;border:3px solid #111;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:center;cursor:pointer;text-align:left;min-height:96px}
+.role .n{font-weight:900;font-size:22px;width:34px;height:34px;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center}
+.role svg{width:44px;height:44px;grid-row:span 2}
+.role b{font-size:16px;line-height:1.15}.role small{grid-column:1/-1;font-size:14px;line-height:1.25}
+.role.me::after{content:"You";position:absolute;top:-12px;right:10px;background:#111;color:#fff;font-weight:700;font-size:13px;padding:1px 8px;border-radius:6px}
+.role.flash{box-shadow:0 0 0 5px var(--ok)}.role.err{box-shadow:0 0 0 5px var(--red);animation:shake .5s}
+.role.dropok{outline:4px dashed #fff;outline-offset:3px}
+.role.out{filter:grayscale(1) brightness(.6)}
+.bub{position:absolute;left:50%;top:-44px;transform:translateX(-50%);background:#fff;color:#c0101f;font-weight:900;border:3px solid #c0101f;border-radius:12px;padding:4px 12px;white-space:nowrap;font-size:17px;z-index:3}
+.players{display:grid;gap:10px}
+.pl{background:#0b234a;border:3px solid #3a5f9e;border-radius:12px;padding:10px;display:grid;gap:6px}
+.pl .top{display:flex;align-items:center;gap:8px;font-weight:700}
+.pl .dot{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#111;flex:none}
+.pl .dot svg{width:22px;height:22px}
+.pl .k{margin-left:auto;font-variant-numeric:tabular-nums;color:#ffd76a}
+.pl.out{opacity:.55}.pl.out .k{color:var(--red)}
+.pl .ttl{font-size:14px;color:var(--dim);font-weight:400}
+.panel{position:fixed;inset:0;display:grid;place-items:center;background:#05142dee;padding:16px;overflow:auto;z-index:10}
+.card{background:linear-gradient(#174284,#0d2b5b);border:3px solid #fff;border-radius:18px;max-width:780px;width:100%;padding:clamp(16px,3vw,30px);display:grid;gap:14px}
+.card h2{font-family:"Alfa Slab One",Georgia,serif;font-size:clamp(28px,4.5vw,40px);margin:0;line-height:1.05}
+.card p{margin:0;color:var(--dim)}
+.intro{grid-template-columns:minmax(0,170px) minmax(0,1fr);align-items:start}
+@media (max-width:560px){.intro{grid-template-columns:1fr}}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lab{font-weight:700;margin-right:4px}
+.keys{font-size:15px;color:var(--dim)}
+kbd{background:#1d4687;border:1px solid #5c80c0;border-radius:5px;padding:0 6px;font-family:inherit;color:#fff}
+.sum{display:grid;gap:6px;font-size:20px}
+.sum div{display:flex;justify-content:space-between;gap:10px;background:#0b234a;border-radius:10px;padding:8px 14px}
+.sum b{font-variant-numeric:tabular-nums;color:#ffd76a}
+.place{font-family:"Alfa Slab One",serif;font-size:clamp(44px,8vw,72px);color:#fff;line-height:1;animation:stamp .5s ease-out}
+.total{font-size:26px}.order{font-size:15px;color:var(--dim)}
+.hidden{display:none!important}
+.note{font-size:14px;color:var(--dim);margin-top:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@keyframes drop{from{transform:translateY(-24px);opacity:0}to{transform:none;opacity:1}}
+@keyframes thump{0%{transform:translateY(-40px)}70%{transform:translateY(4px)}100%{transform:none}}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes stamp{from{transform:scale(2.4);opacity:0}to{transform:none;opacity:1}}
+@keyframes dots{0%{content:"."}33%{content:".."}66%{content:"..."}}
+.wait::after{content:"...";animation:dots 1s steps(1) infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="sign">MAIL DROP</div>
+  <div class="hud">
+    <span class="stat">Level <b id="lvShow">1</b></span>
+    <span class="stat">Time <b id="time">0:00</b></span>
+    <span class="stat">Sent right <b id="sent">0</b></span>
+    <span class="stat">Knockouts <b id="kos">0</b></span>
+    <button class="btn" id="readBtn" title="Read the selected message aloud (R)">Read aloud</button>
+  </div>
+</header>
+<main>
+  <section>
+    <div class="box">
+      <div class="boxhead"><span>Your inbox</span><div class="meter" id="myMeter"><i></i></div><span id="myCount">0 / 10</span></div>
+      <ol id="inbox" aria-label="Your inbox" aria-live="polite"></ol>
+    </div>
+    <div id="roles" aria-label="Who to send to"></div>
+  </section>
+  <aside class="players" id="players" aria-label="Players"></aside>
+</main>
+<p class="note">Rebuilt for Tight Spiral Studios from the Xenos Mail Drop design (2013 rules, 2014 to 2016 update) and the original message sheets. The Spanish is a studio draft for review.</p>
+<div class="sr" aria-live="assertive" id="say"></div>
+</div>
+
+<div class="panel" id="introP">
+  <div class="card intro">
+    <svg viewBox="0 0 120 150" aria-label="A blue collection mailbox with letters dropping in" role="img">
+      <rect x="18" y="128" width="84" height="10" rx="3" fill="#0a1c3a"/>
+      <rect x="28" y="110" width="12" height="22" fill="#163a75"/><rect x="80" y="110" width="12" height="22" fill="#163a75"/>
+      <path d="M14 60 Q14 22 60 22 Q106 22 106 60 V112 H14Z" fill="#2563c9" stroke="#fff" stroke-width="3"/>
+      <path d="M20 60 Q20 30 60 28" fill="none" stroke="#7fb0ff" stroke-width="4" stroke-linecap="round"/>
+      <rect x="30" y="50" width="60" height="9" rx="4" fill="#0a1c3a"/>
+      <rect x="34" y="72" width="52" height="26" rx="4" fill="#fff"/><text x="60" y="90" text-anchor="middle" font-family="Alfa Slab One,Georgia" font-size="13" fill="#e0313f">MAIL</text>
+      <g transform="rotate(-12 48 20)"><rect x="34" y="4" width="30" height="20" rx="2" fill="#fff8ea" stroke="#16130e" stroke-width="2"/><path d="M34 6 L49 16 L64 6" fill="none" stroke="#16130e" stroke-width="2"/></g>
+      <g transform="rotate(10 78 30)"><rect x="66" y="22" width="26" height="17" rx="2" fill="#fff8ea" stroke="#16130e" stroke-width="2"/><path d="M66 24 L79 32 L92 24" fill="none" stroke="#16130e" stroke-width="2"/></g>
+    </svg>
+    <div style="display:grid;gap:12px">
+      <h2>Send messages to the right people before your inbox overflows!</h2>
+      <p>You and three computer players each run a business on the Xenos market. Messages drop into your inbox. Send each one to the role that can help. A message meant for you goes to your own role, and that saves it. Send it to the wrong place and it bounces back with two extra messages. Send lots of messages to one player fast and you can knock them out. Last inbox standing wins.</p>
+      <div class="row" role="group" aria-label="Level"><span class="lab">Level</span><button class="btn on" data-lv="1">1: agency, chef, doctor, superstore</button><button class="btn" data-lv="2">2: dog walker, cab, pizza, animal food</button></div>
+      <p class="keys">Click a message to see its Spanish. Then click a number button, or drag the message onto a role. Keyboard: <kbd>Up</kbd>/<kbd>Down</kbd> pick a message, <kbd>1</kbd> to <kbd>4</kbd> send it, <kbd>Space</kbd> shows Spanish, <kbd>R</kbd> reads it aloud.</p>
+      <div class="row"><button class="btn go" id="ready">Ready</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="panel hidden" id="endP">
+  <div class="card">
+    <div class="place" id="place">1st place</div>
+    <div class="sum">
+      <div><span id="lineMsgs">0 messages x 10</span><b id="vMsgs">0</b></div>
+      <div><span id="lineKos">0 knockouts x 500</span><b id="vKos">0</b></div>
+      <div class="total"><span>Total score</span><b id="vTotal">0</b></div>
+    </div>
+    <p class="order" id="order"></p>
+    <div class="row"><button class="btn go" id="again" disabled>Play again</button><button class="btn" id="menu">Change level</button></div>
+  </div>
+</div>
+
+<script>
+{
+const DATA={"levels": [{"level": 1, "roles": [{"id": "agency", "name": "Employment Agency", "es": "Agencia de empleo", "about": "Finds people jobs and finds workers for companies.", "msgs": [["Are temps ever hired as permanent employees?", "¿Contratan a veces a los temporales como empleados fijos?"], ["Are there any pillow-testing jobs available?", "¿Hay trabajos disponibles para probar almohadas?"], ["Can I be a mall Santa all year long?", "¿Puedo ser Santa Claus en el centro comercial todo el año?"], ["Can I play video games for a living?", "¿Puedo jugar videojuegos para ganarme la vida?"], ["Can my friend do my interview for me? He's nicer.", "¿Mi amigo puede hacer mi entrevista? Él es más simpático."], ["Can someone help me with my resume?", "¿Alguien me puede ayudar con mi currículum?"], ["Can you find me work near public transportation?", "¿Me puede encontrar trabajo cerca del transporte público?"], ["Can you get me a job as a clown?", "¿Me puede conseguir un trabajo de payaso?"], ["Can you help me find people to hire for my company?", "¿Me puede ayudar a encontrar gente para contratar en mi empresa?"], ["Can you teach me secretarial skills?", "¿Me puede enseñar habilidades de secretaria?"], ["Do I have to wear a tie to my interview?", "¿Tengo que llevar corbata a mi entrevista?"], ["Do you have any advice for my interview?", "¿Tiene algún consejo para mi entrevista?"], ["Do you help people find temporary work?", "¿Ayudan a la gente a encontrar trabajo temporal?"], ["Do you know any companies that are hiring?", "¿Conoce alguna empresa que esté contratando?"], ["Do you offer job training?", "¿Ofrecen capacitación laboral?"], ["Do you teach interviewing skills?", "¿Enseñan a hacer entrevistas de trabajo?"], ["Does the tattoo artist job require any experience?", "¿El trabajo de tatuador requiere experiencia?"], ["Does your agency have part-time work with benefits?", "¿Su agencia tiene trabajo de medio tiempo con beneficios?"], ["How do I land my dream job in photography?", "¿Cómo consigo el trabajo de mis sueños en fotografía?"], ["Can I build snowmen for a living?", "¿Puedo hacer muñecos de nieve para ganarme la vida?"], ["Are there safe animal taming jobs? Maybe with turtles?", "¿Hay trabajos seguros de domar animales? ¿Tal vez con tortugas?"], ["Can I take a holiday on my first day at the factory?", "¿Puedo tomar un día libre en mi primer día en la fábrica?"], ["Are there any jobs reviewing roller coaster rides?", "¿Hay trabajos para reseñar montañas rusas?"], ["How do I get my paycheck from your agency?", "¿Cómo recibo mi cheque de pago de su agencia?"]]}, {"id": "chef", "name": "Crazy Chef", "es": "Chef loco", "about": "Cooks wild dishes and caters events.", "msgs": [["Do you cook only with fresh ingredients?", "¿Cocina solo con ingredientes frescos?"], ["What is the craziest dish you've ever made?", "¿Cuál es el plato más loco que ha preparado?"], ["I'd like a cake made of pasta and shaped like a hat.", "Quisiera un pastel hecho de pasta y con forma de sombrero."], ["Did you study at a crazy culinary school?", "¿Estudió en una escuela de cocina loca?"], ["Can I have a tour of your kitchen?", "¿Puedo visitar su cocina?"], ["I'd like to order strawberry risotto for ten, please.", "Quisiera pedir risotto de fresa para diez, por favor."], ["I heard you only cook with red ingredients. Is that true?", "Oí que solo cocina con ingredientes rojos. ¿Es verdad?"], ["What types of bread do you bake?", "¿Qué tipos de pan hornea?"], ["Is it true that you make French toast without bread?", "¿Es verdad que hace tostadas francesas sin pan?"], ["I'd like an order of your chocolate lasagna, please.", "Quisiera una orden de su lasaña de chocolate, por favor."], ["Do you cater weddings?", "¿Hace el servicio de comida para bodas?"], ["Can you cook the pigeon outside my house?", "¿Puede cocinar la paloma que está afuera de mi casa?"], ["Your house salad looks nothing like a house.", "Su ensalada de la casa no se parece nada a una casa."], ["I've never seen food move like that before!", "¡Nunca había visto comida moverse así!"], ["Have you ever thought about writing a cookbook?", "¿Ha pensado alguna vez en escribir un libro de cocina?"], ["Do you sign all of the food you cook?", "¿Firma toda la comida que cocina?"], ["I apologize again for asking for ketchup.", "Le pido perdón otra vez por pedir kétchup."], ["Do you make any normal food?", "¿Prepara alguna comida normal?"], ["In my country we eat crickets. Can you cook them?", "En mi país comemos grillos. ¿Puede cocinarlos?"], ["I don't have teeth. What can you serve me?", "No tengo dientes. ¿Qué me puede servir?"], ["Can you email me your craziest recipes every week?", "¿Me puede enviar sus recetas más locas cada semana?"], ["Can you cook any type of food?", "¿Puede cocinar cualquier tipo de comida?"], ["Are you a great chef or just a crazy one?", "¿Es un gran chef o solo un chef loco?"], ["Do you cook international cuisine?", "¿Cocina comida internacional?"]]}, {"id": "doctor", "name": "Doctor", "es": "Doctor", "about": "Helps people who feel sick or hurt.", "msgs": [["I have a fever. What should I take?", "Tengo fiebre. ¿Qué debo tomar?"], ["Do I need to pick up my medicine from a pharmacy?", "¿Tengo que recoger mi medicina en una farmacia?"], ["I have a sore throat and an important date. Help!", "Me duele la garganta y tengo una cita importante. ¡Ayuda!"], ["I think I have an ear infection.", "Creo que tengo una infección de oído."], ["I can't sleep at night. What do you recommend?", "No puedo dormir de noche. ¿Qué me recomienda?"], ["I get headaches when I drive. Why is that?", "Me duele la cabeza cuando manejo. ¿Por qué?"], ["Can I take this medication on an empty stomach?", "¿Puedo tomar este medicamento con el estómago vacío?"], ["Could I have the results from my X-ray?", "¿Me puede dar los resultados de mi radiografía?"], ["Do I have asthma or do you just take my breath away?", "¿Tengo asma o usted me deja sin aliento?"], ["What are the symptoms of the flu?", "¿Cuáles son los síntomas de la gripe?"], ["What happens if I cough and sneeze at the same time?", "¿Qué pasa si toso y estornudo al mismo tiempo?"], ["I know I'm allergic to cats, but I love them too much!", "Sé que soy alérgico a los gatos, ¡pero los quiero demasiado!"], ["Puppies make me nervous. Is there a cure?", "Los cachorros me ponen nervioso. ¿Hay una cura?"], ["How can I keep my blood pressure under control?", "¿Cómo puedo controlar mi presión arterial?"], ["My legs move for hours after I turn on music. Why?", "Mis piernas se mueven por horas cuando pongo música. ¿Por qué?"], ["What is causing my back pain?", "¿Qué me causa el dolor de espalda?"], ["How can I protect my knees while jogging?", "¿Cómo puedo proteger mis rodillas cuando corro?"], ["I don't like knives. Can you do my surgery with lasers?", "No me gustan los cuchillos. ¿Puede hacer mi cirugía con láser?"], ["How can an ankle sprain be treated?", "¿Cómo se trata un esguince de tobillo?"], ["I think I tore a ligament. Now what?", "Creo que me rompí un ligamento. ¿Y ahora qué?"], ["My arms are really swollen. What's happening to me?", "Tengo los brazos muy hinchados. ¿Qué me pasa?"], ["Are all vaccines safe?", "¿Todas las vacunas son seguras?"], ["I don't like your advice. Can I see a specialist?", "No me gusta su consejo. ¿Puedo ver a un especialista?"], ["My son has a stomachache every day before school.", "A mi hijo le duele el estómago todos los días antes de la escuela."]]}, {"id": "store", "name": "Superstore Customer Service", "es": "Servicio al cliente del supermercado", "about": "Answers shoppers about orders, returns and prices.", "msgs": [["A guy on the street gave me a lower price. Will you match it?", "Un señor en la calle me dio un precio más bajo. ¿Lo iguala?"], ["All of your shopping carts go to the left. All of them.", "Todos sus carritos van hacia la izquierda. Todos."], ["Are the electronics on display supposed to work?", "¿Los aparatos electrónicos de exhibición deben funcionar?"], ["Can I exchange this gift for something I actually like?", "¿Puedo cambiar este regalo por algo que de verdad me guste?"], ["Can I pay with cash online?", "¿Puedo pagar en efectivo por internet?"], ["Can I use 70 coupons to buy the oven I want?", "¿Puedo usar 70 cupones para comprar el horno que quiero?"], ["Do I get a discount if I buy in bulk?", "¿Me dan descuento si compro al por mayor?"], ["Do you have a pharmacy at your store?", "¿Tienen farmacia en su tienda?"], ["Do you sell paper supplies? I need 10,000 envelopes.", "¿Venden artículos de papel? Necesito 10.000 sobres."], ["Do you ship internationally?", "¿Hacen envíos internacionales?"], ["How can I track my order?", "¿Cómo puedo rastrear mi pedido?"], ["How much do you charge for shipping to the moon?", "¿Cuánto cobran por enviar a la luna?"], ["I changed my mind. Can I return the lamp I bought?", "Cambié de opinión. ¿Puedo devolver la lámpara que compré?"], ["I don't like the shows on the television you sold me.", "No me gustan los programas del televisor que me vendieron."], ["I fell asleep in one of your tents. Now I'm locked in.", "Me dormí en una de sus tiendas de campaña. Ahora estoy encerrado."], ["I got refunded for the wrong item!", "¡Me reembolsaron el artículo equivocado!"], ["I lost the receipt. Can I still return a purchase?", "Perdí el recibo. ¿Todavía puedo devolver una compra?"], ["I moved abroad. Can you still mail me my purchase?", "Me mudé al extranjero. ¿Todavía me pueden enviar mi compra?"], ["I only wore this T-shirt for a week. Can I return it?", "Solo usé esta camiseta una semana. ¿La puedo devolver?"], ["How do I use this remote control?", "¿Cómo uso este control remoto?"], ["Does my washing machine have a lifetime guarantee?", "¿Mi lavadora tiene garantía de por vida?"], ["I don't want to receive junk mail from your store.", "No quiero recibir publicidad de su tienda."], ["Are there some toys you only sell in the store?", "¿Hay juguetes que solo venden en la tienda?"], ["Do you have a price match guarantee?", "¿Tienen garantía de igualar precios?"]]}]}, {"level": 2, "roles": [{"id": "dogs", "name": "Dog Walker", "es": "Paseador de perros", "about": "Walks, watches and trains other people's dogs.", "msgs": [["30 minutes of exercise, twice a day for my poodle.", "30 minutos de ejercicio, dos veces al día para mi caniche."], ["Are you also a dog sitter?", "¿También cuida perros en casa?"], ["Are you trained in pet first aid?", "¿Sabe primeros auxilios para mascotas?"], ["Be careful with my Sasha! She's a purebred!", "¡Cuidado con mi Sasha! ¡Es de raza pura!"], ["Be sure to put on her collar before you go.", "Asegúrese de ponerle el collar antes de salir."], ["Be warned, Charlie hates water!", "¡Cuidado, Charlie odia el agua!"], ["By the way, Rex might have fleas.", "Por cierto, puede que Rex tenga pulgas."], ["Can Molly stay with you this weekend?", "¿Molly se puede quedar con usted este fin de semana?"], ["Can you take my crocodile when you go out with Fido?", "¿Puede llevar a mi cocodrilo cuando salga con Fido?"], ["Can you train him to be a police dog?", "¿Lo puede entrenar para ser perro policía?"], ["Did my dog chase any squirrels?", "¿Mi perro persiguió alguna ardilla?"], ["Did you remember to use the scooper?", "¿Se acordó de usar la pala?"], ["Did you teach Max to play dead? That's awesome!", "¿Le enseñó a Max a hacerse el muerto? ¡Qué genial!"], ["Do you arrange play dates with other dogs?", "¿Organiza citas de juego con otros perros?"], ["Do you separate dogs by personality?", "¿Separa a los perros por personalidad?"], ["Do you walk cats?", "¿Pasea gatos?"], ["Do you walk in the rain, snow, or cold weather?", "¿Pasea con lluvia, nieve o frío?"], ["Do you walk pigs?", "¿Pasea cerdos?"], ["Don't run her too fast!", "¡No la haga correr muy rápido!"], ["Don't tie Flash up outside the coffee shop!", "¡No amarre a Flash afuera de la cafetería!"], ["Feel free to let my dog chase pigeons.", "Puede dejar que mi perro persiga palomas."], ["Does Henry's bark sound funny to you?", "¿Le parece raro el ladrido de Henry?"], ["Can you walk my little brother?", "¿Puede pasear a mi hermanito?"], ["Do you have references from previous clients?", "¿Tiene referencias de clientes anteriores?"]]}, {"id": "cab", "name": "Cab Driver", "es": "Taxista", "about": "Drives people around the city for a fare.", "msgs": [["A pizza guy hit my car. Can I hire you for the week?", "Un repartidor de pizza chocó mi carro. ¿Lo puedo contratar por la semana?"], ["Are you willing to drive me around all day? I'll pay extra.", "¿Me puede llevar todo el día? Le pago extra."], ["Can I blast music while we drive around?", "¿Puedo poner la música a todo volumen mientras paseamos?"], ["Can I book a ride for eight months from now?", "¿Puedo reservar un viaje para dentro de ocho meses?"], ["Can I pay for my ride by credit card?", "¿Puedo pagar el viaje con tarjeta de crédito?"], ["Can I ride for free if I paint your car?", "¿Puedo viajar gratis si le pinto el carro?"], ["Can I ride with my head out the window like a dog?", "¿Puedo ir con la cabeza afuera de la ventana como un perro?"], ["Can you drive us to the nutrition conference?", "¿Nos puede llevar a la conferencia de nutrición?"], ["Can you take me to the Empire State Building?", "¿Me puede llevar al Empire State?"], ["Come back! I left a slice of pizza in your cab!", "¡Regrese! ¡Dejé una rebanada de pizza en su taxi!"], ["Come back! I left my dog in your cab!", "¡Regrese! ¡Dejé a mi perro en su taxi!"], ["Do I have to pay for your gas, or is that included?", "¿Tengo que pagar la gasolina o está incluida?"], ["Do you have a flat rate to go to the airport?", "¿Tiene una tarifa fija al aeropuerto?"], ["Do you have a GPS? I don't know the way.", "¿Tiene GPS? No sé el camino."], ["Do you mind if I nap in the back while you drive?", "¿Le molesta si tomo una siesta atrás mientras maneja?"], ["Do you pick up packages, or just people?", "¿Recoge paquetes o solo personas?"], ["Do you take people to other states?", "¿Lleva gente a otros estados?"], ["Does my dog have to wear a seatbelt?", "¿Mi perro tiene que usar cinturón de seguridad?"], ["Does your cab have bulletproof windows?", "¿Su taxi tiene ventanas a prueba de balas?"], ["Does your cab have theme music, or should I bring it?", "¿Su taxi tiene música propia o la traigo yo?"], ["Do you prefer to be called cab driver or taxi driver?", "¿Prefiere que le digan chofer de taxi o taxista?"], ["Can I borrow your cab? I'm trying to impress someone.", "¿Me presta su taxi? Quiero impresionar a alguien."], ["Do drivers own their cars?", "¿Los choferes son dueños de sus carros?"], ["Can you pick up the dog walker from Central Park?", "¿Puede recoger al paseador de perros en Central Park?"]]}, {"id": "pizza", "name": "Pizza Parlor", "es": "Pizzería", "about": "Makes, serves and delivers pizza.", "msgs": [["I'm having an engagement party. Do you cater?", "Voy a tener una fiesta de compromiso. ¿Sirven banquetes?"], ["What are the prices for lunch and dinner specials?", "¿Cuánto cuestan los especiales de almuerzo y cena?"], ["Are you hiring any waiters?", "¿Están contratando meseros?"], ["Bring 50 napkins, please. Don't ask.", "Traiga 50 servilletas, por favor. No pregunte."], ["Can I get extra basil on the side?", "¿Me puede dar albahaca extra aparte?"], ["Can I order my pizza online?", "¿Puedo pedir mi pizza por internet?"], ["Can I reserve a table for 12 people?", "¿Puedo reservar una mesa para 12 personas?"], ["Can you add two more drinks to my order?", "¿Puede agregar dos bebidas más a mi pedido?"], ["Can you deliver to a cab stand?", "¿Pueden entregar en una parada de taxis?"], ["Can you make a special pizza for my dog?", "¿Pueden hacer una pizza especial para mi perro?"], ["Can you put black pepper on mine, please?", "¿Le puede poner pimienta negra a la mía, por favor?"], ["Could you deliver to apartment 3B?", "¿Podría entregar en el apartamento 3B?"], ["Did anyone find my wallet? I was in the corner booth.", "¿Alguien encontró mi cartera? Estaba en la mesa de la esquina."], ["Did one of your cooks lose a ring?", "¿Uno de sus cocineros perdió un anillo?"], ["Did you really bring my food on horseback?", "¿De verdad trajo mi comida a caballo?"], ["Do the pizzas get soggy when it rains?", "¿Las pizzas se ponen blandas cuando llueve?"], ["Do those mice work here?", "¿Esos ratones trabajan aquí?"], ["Do we get free refills on all drinks?", "¿Las bebidas se rellenan gratis?"], ["Do you also serve pasta?", "¿También sirven pasta?"], ["Do you deliver breadsticks?", "¿Entregan palitos de pan?"], ["Do you deliver in bad weather?", "¿Entregan con mal tiempo?"], ["Do you deliver to my neighborhood?", "¿Entregan en mi barrio?"], ["Deliver this pizza to Dog Walkers, Inc. on Main Street.", "Entregue esta pizza a Dog Walkers, Inc. en la calle Main."], ["Are your specials made fresh daily?", "¿Sus especiales se preparan frescos cada día?"]]}, {"id": "nutrition", "name": "Animal Nutritionist", "es": "Nutricionista de animales", "about": "Advises on what animals should eat.", "msgs": [["Can I use horse feed for donkeys and mules?", "¿Puedo usar alimento de caballo para burros y mulas?"], ["You're basically a veterinarian, right?", "Usted es básicamente veterinario, ¿verdad?"], ["Does a dog need vitamins?", "¿Un perro necesita vitaminas?"], ["Can gorillas digest plantains?", "¿Los gorilas pueden digerir plátanos machos?"], ["Can a hippopotamus get mad cow disease?", "¿Un hipopótamo puede tener la enfermedad de las vacas locas?"], ["Can you recommend good feed for our cattle?", "¿Nos puede recomendar buen alimento para nuestro ganado?"], ["What should I feed the monkeys in my garden?", "¿Qué les doy de comer a los monos de mi jardín?"], ["Squirrels are stealing the bird seeds. Help!", "Las ardillas se roban las semillas de los pájaros. ¡Ayuda!"], ["My cat only eats dog food. Should I be concerned?", "Mi gato solo come comida de perro. ¿Me debo preocupar?"], ["Do kangaroos only eat grass?", "¿Los canguros solo comen pasto?"], ["Can I give my pet aspirin?", "¿Le puedo dar aspirina a mi mascota?"], ["Why can't my reptiles digest cotton candy?", "¿Por qué mis reptiles no pueden digerir algodón de azúcar?"], ["My dog likes to eat leftover pizza. Is it bad for him?", "A mi perro le gusta comer pizza sobrante. ¿Le hace mal?"], ["What's the most important food for a porcupine?", "¿Cuál es la comida más importante para un puercoespín?"], ["What should my dog eat to prepare for the Olympics?", "¿Qué debe comer mi perro para prepararse para las Olimpiadas?"], ["My donkey is depressed. Could his diet be to blame?", "Mi burro está deprimido. ¿Será por su dieta?"], ["Does my pet need her teeth cleaned?", "¿Hay que limpiarle los dientes a mi mascota?"], ["Joe, my monkey, hates bananas. I am concerned.", "Joe, mi mono, odia los plátanos. Estoy preocupado."], ["Is chocolate bad for dogs?", "¿El chocolate es malo para los perros?"], ["Do you have an animal cafeteria?", "¿Tiene una cafetería para animales?"], ["Which food group is the most important?", "¿Qué grupo de alimentos es el más importante?"], ["My cat eats too much lasagna. What should I do?", "Mi gato come demasiada lasaña. ¿Qué hago?"], ["Are fatty foods bad for gerbils who don't exercise?", "¿La comida grasosa es mala para los jerbos que no hacen ejercicio?"], ["My dog ate a pile of trash in the park. Will she be OK?", "Mi perra se comió un montón de basura en el parque. ¿Estará bien?"]]}]}]};
+const ICON={
+agency:'<path d="M6 12h20v13H6z" fill="currentColor"/><path d="M12 12V8h8v4" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M6 17h20" stroke="#fff8" stroke-width="1.6"/>',
+chef:'<path d="M9 21c-4 0-5-6-1-7 0-5 6-6 8-3 2-3 8-2 8 3 4 1 3 7-1 7z" fill="currentColor"/><rect x="10" y="21" width="12" height="6" rx="1" fill="currentColor"/>',
+doctor:'<path d="M12 5h8v7h7v8h-7v7h-8v-7H5v-8h7z" fill="currentColor"/>',
+store:'<path d="M7 11h18l-2 16H9z" fill="currentColor"/><path d="M12 13V9a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" stroke-width="2.4"/>',
+dogs:'<ellipse cx="16" cy="21" rx="6.5" ry="5.5" fill="currentColor"/><circle cx="8.5" cy="14" r="2.8" fill="currentColor"/><circle cx="13" cy="9.5" r="2.8" fill="currentColor"/><circle cx="19" cy="9.5" r="2.8" fill="currentColor"/><circle cx="23.5" cy="14" r="2.8" fill="currentColor"/>',
+cab:'<rect x="13" y="5" width="6" height="4" rx="1" fill="currentColor"/><path d="M5 22v-5l3-7h16l3 7v5z" fill="currentColor"/><circle cx="10" cy="23" r="3" fill="currentColor"/><circle cx="22" cy="23" r="3" fill="currentColor"/><path d="M10 11h12l2 5H8z" fill="#fff8"/>',
+pizza:'<path d="M5 7q11-5 22 0L16 28z" fill="currentColor"/><circle cx="13" cy="12" r="1.8" fill="#fff9"/><circle cx="19" cy="13" r="1.8" fill="#fff9"/><circle cx="16" cy="19" r="1.8" fill="#fff9"/>',
+nutrition:'<path d="M4 16h24a12 10 0 0 1-24 0z" fill="currentColor"/><path d="M16 15c0-6 4-9 9-9 0 5-3 9-9 9z" fill="currentColor"/><path d="M16 15c-1-4-4-6-8-6 0 4 3 6 8 6z" fill="currentColor"/>'};
+const svg=(id,c)=>`<svg viewBox="0 0 32 32" aria-hidden="true" style="color:${c||'currentColor'}">${ICON[id]}</svg>`;
+const COLORS=['#ffc93c','#3dd6c6','#ff8a65','#c3a8ff'];
+const AI_NAMES=['Ana','Kofi','Mei'];
+const MAX=10;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lv=1,G=null,timer=0;
+
+// sound
+let ac=null;
+function tone(f,d,type='sine',v=.16,w=0){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+w,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const sfx={msg(){tone(880,.07,'sine',.06)},ok(){tone(700,.12,'triangle');tone(1050,.16,'triangle',.12,.06)},bad(){tone(150,.3,'square',.07)},thump(){tone(90,.18,'sine',.25)},out(){[500,400,300].forEach((f,i)=>tone(f,.25,'sawtooth',.06,i*.12))},win(){[523,659,784,1046].forEach((f,i)=>tone(f,.35,'triangle',.14,i*.12))},tick(){tone(1500,.03,'square',.03)}};
+function speak(t){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.95;speechSynthesis.speak(u)}
+function announce(t){$('say').textContent=t}
+
+const rand=n=>Math.random()*n|0;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function start(){
+  const L=DATA.levels.find(l=>l.level==lv),roles=shuffle(L.roles.slice());
+  const profs=lv==1?[1,2,3]:[2,3,4];
+  G={roles,t:0,interval:lv==1?5:4,lastSpeed:0,over:false,sel:null,seq:0,decks:roles.map(r=>shuffle(r.msgs.map((m,i)=>i))),
+    players:roles.map((r,i)=>({i,role:i,name:i==0?'You':AI_NAMES[i-1],prof:i==0?0:profs[i-1],inbox:[],next:1+Math.random()*1.5,act:2+Math.random(),out:false,outAt:0,sent:0,kos:0,hold:{}}))};
+  $('lvShow').textContent=lv;$('introP').classList.add('hidden');$('endP').classList.add('hidden');
+  renderRoles();renderPlayers();renderInbox();
+  clearInterval(timer);let last=performance.now();
+  timer=setInterval(()=>{const now=performance.now();step(Math.min(.25,(now-last)/1000));last=now},100);
+  $('inbox').focus();
+}
+function newMsg(forRole,pen){const d=G.decks[forRole];if(!d.length)G.decks[forRole]=shuffle(G.roles[forRole].msgs.map((m,i)=>i));const k=G.decks[forRole].pop(),m=G.roles[forRole].msgs[k];return{id:++G.seq,en:m[0],es:m[1],to:forRole,pen:!!pen,from:null}}
+function deliver(p,msg,sender){
+  if(p.out||G.over)return;
+  p.inbox.push(msg);
+  if(p.i==0){sfx.msg();renderInbox(msg.id)}
+  if(p.inbox.length>MAX){knockOut(p,sender)}
+  renderPlayers();
+}
+function knockOut(p,sender){
+  p.out=true;p.outAt=G.t;
+  if(sender&&sender!==p){sender.kos++}
+  if(p.i==0){sfx.out();return finish()}
+  sfx.out();announce(p.name+' is out.');
+  const alive=G.players.filter(x=>!x.out);
+  if(alive.length==1&&alive[0].i==0)finish();
+  renderRoles();
+}
+function penalty(p){setTimeout(()=>{if(G.over||p.out)return;for(let k=0;k<2;k++){const m=newMsg(rand(4),true);setTimeout(()=>{deliver(p,m,null);if(p.i==0)sfx.thump()},k*250)}},500);p.next=G.interval}
+// send message msg from player p to role r
+function send(p,msg,r){
+  const idx=p.inbox.indexOf(msg);if(idx<0)return false;
+  const right=msg.to==r;
+  if(!right){penalty(p);return false}
+  p.inbox.splice(idx,1);p.sent++;
+  if(r!==p.role){const q=G.players[r];if(!q.out){const fwd={...msg,id:++G.seq,from:p.name,pen:false};deliver(q,fwd,p)}}
+  return true;
+}
+function step(dt){
+  if(G.over)return;
+  G.t+=dt;
+  if(Math.floor(G.t/30)>G.lastSpeed){G.lastSpeed=Math.floor(G.t/30);G.interval*=.9}
+  for(const p of G.players){
+    if(p.out)continue;
+    p.next-=dt;
+    if(p.next<=0){p.next=G.interval*(.85+Math.random()*.3);deliver(p,newMsg(rand(4)),null)}
+    if(p.i>0)ai(p,dt);
+  }
+  const m=G.t|0;$('time').textContent=(m/60|0)+':'+String(m%60).padStart(2,'0');
+}
+function ai(p,dt){
+  p.act-=dt;if(p.act>0||!p.inbox.length)return;
+  const base=lv==1?2:1.5;p.act=base*(.8+Math.random()*.4);
+  const holding=p.prof==2||p.prof==4;
+  // bulk forward when 3 saved for one live player, or when the inbox is getting full
+  if(holding){for(const k in p.hold){const q=G.players[k],list=p.hold[k].filter(x=>p.inbox.includes(x));p.hold[k]=list;if(q.out){p.hold[k]=[];continue}if(list.length>=3||(p.inbox.length>=MAX-2&&list.length)){p.hold[k]=[];list.forEach((x,j)=>setTimeout(()=>{if(!G.over&&!p.out)send(p,x,x.to);renderPlayers()},j*140));return}}}
+  const held=new Set(Object.values(p.hold).flat());
+  const msg=p.inbox.find(x=>!held.has(x));if(!msg)return;
+  const mistake=(p.prof==3&&Math.random()<.2)||(p.prof==4&&Math.random()<.1);
+  if(mistake){let r=rand(4);if(r==msg.to)r=(r+1)%4;send(p,msg,r);return}
+  if(holding&&msg.to!==p.role&&!G.players[msg.to].out){(p.hold[msg.to]=p.hold[msg.to]||[]).push(msg);return}
+  send(p,msg,msg.to);renderPlayers();
+}
+
+// ---------- player actions ----------
+function mine(){return G.players[0]}
+function playerSend(id,r){
+  const p=mine(),msg=p.inbox.find(x=>x.id==id);if(!msg||G.over)return;
+  const card=$('roles').children[r],ok=send(p,msg,r);
+  if(ok){card.classList.remove('flash');void card.offsetWidth;card.classList.add('flash');setTimeout(()=>card.classList.remove('flash'),500);sfx.ok();
+    const i=Math.min(p.inbox.length-1,Math.max(0,[...$('inbox').children].findIndex(li=>li.dataset.id==id)));G.sel=p.inbox[i]?p.inbox[i].id:null;renderInbox()}
+  else{sfx.bad();card.classList.remove('err');void card.offsetWidth;card.classList.add('err');const b=document.createElement('div');b.className='bub';b.textContent="Don't spam me!";card.appendChild(b);setTimeout(()=>{b.remove();card.classList.remove('err')},1000);
+    const li=$('inbox').querySelector(`[data-id="${id}"]`);if(li){li.classList.remove('bounce');void li.offsetWidth;li.classList.add('bounce')}announce('Wrong person. Two extra messages are coming.')}
+  hud();renderPlayers();
+}
+function hud(){const p=mine();$('sent').textContent=p.sent;$('kos').textContent=p.kos}
+let esOpen=new Set(),esWait=new Map();
+function toggleEs(id){
+  if(esOpen.has(id)||esWait.has(id)){esOpen.delete(id);clearTimeout(esWait.get(id));esWait.delete(id);renderInbox();return}
+  const delay=lv==1?0:2000;
+  if(!delay){esOpen.add(id);renderInbox();return}
+  esWait.set(id,setTimeout(()=>{esWait.delete(id);esOpen.add(id);renderInbox()},delay));renderInbox();
+}
+
+// ---------- rendering ----------
+function renderRoles(){
+  $('roles').innerHTML=G.roles.map((r,i)=>`<button class="role${i==0?' me':''}${G.players[i].out?' out':''}" style="background:${COLORS[i]}" data-r="${i}" aria-label="${i+1}: ${esc(r.name)}${i==0?' (you, saves the message)':''}"><span class="n">${i+1}</span>${svg(r.id,'#111')}<b>${esc(r.name)}</b><small>${esc(r.about)}</small></button>`).join('');
+}
+function renderPlayers(){
+  $('players').innerHTML=G.players.map(p=>{const r=G.roles[p.role],n=p.inbox.length,pc=Math.min(100,n/MAX*100);
+    return `<div class="pl${p.out?' out':''}"><div class="top"><span class="dot" style="background:${COLORS[p.role]}">${svg(r.id,'#111')}</span><span>${esc(p.name)}<br><span class="ttl">${esc(r.name)}</span></span><span class="k">${p.out?'Out':n+' / '+MAX}</span></div><div class="meter${pc>=70?' hot':''}${pc>=90?' full':''}"><i style="width:${pc}%"></i></div></div>`}).join('');
+  const n=mine().inbox.length,pc=Math.min(100,n/MAX*100),m=$('myMeter');m.firstChild.style.width=pc+'%';m.classList.toggle('hot',pc>=70);m.classList.toggle('full',pc>=90);$('myCount').textContent=Math.min(n,MAX)+' / '+MAX;
+}
+function renderInbox(newId){
+  const p=mine();
+  if(G.sel==null||!p.inbox.some(x=>x.id==G.sel))G.sel=p.inbox[0]?p.inbox[0].id:null;
+  if(!p.inbox.length){$('inbox').innerHTML='<li class="empty" style="background:none;animation:none;cursor:default;display:block">Your inbox is empty. More messages are on the way.</li>';return}
+  const keep=new Set([...$('inbox').children].map(li=>li.dataset.id));
+  $('inbox').innerHTML=p.inbox.map(m=>{const open=esOpen.has(m.id),wait=esWait.has(m.id);
+    return `<li data-id="${m.id}" draggable="true" class="${m.id==G.sel?'sel ':''}${m.pen?'pen':''}" ${keep.has(String(m.id))?'style="animation:none"':''}><span class="t">${esc(m.en)}${m.from?`<br><span class="from">Forwarded by ${esc(m.from)}</span>`:''}</span><span class="sends">${G.roles.map((r,i)=>`<button data-send="${i}" style="background:${COLORS[i]}" aria-label="Send to ${i+1}, ${esc(r.name)}" title="${esc(r.name)}">${svg(r.id,'#111')}${i+1}</button>`).join('')}</span>${open?`<span class="es" lang="es">${esc(m.es)}</span>`:wait?'<span class="es wait">Spanish coming</span>':''}</li>`}).join('');
+}
+function finish(){
+  if(G.over)return;G.over=true;clearInterval(timer);
+  const me=mine(),alive=G.players.filter(p=>!p.out&&p.i!=0);
+  const place=me.out?alive.length+1:1,mult=[10,6,4,2][place-1];
+  if(!me.out)sfx.win();
+  const others=G.players.filter(p=>p.i!=0).sort((a,b)=>(a.out?a.outAt:1e9)-(b.out?b.outAt:1e9));
+  setTimeout(()=>{
+    $('endP').classList.remove('hidden');$('again').disabled=true;
+    $('place').textContent=['1st','2nd','3rd','4th'][place-1]+' place';$('place').style.animation='none';void $('place').offsetWidth;$('place').style.animation='';sfx.thump();
+    $('lineMsgs').textContent=`${me.sent} messages x ${mult} (for ${['1st','2nd','3rd','4th'][place-1]} place)`;
+    $('lineKos').textContent=`${me.kos} knockout${me.kos==1?'':'s'} x 500 points`;
+    $('order').textContent=others.map(p=>`${p.name} (${G.roles[p.role].name}): ${p.out?'out at '+(p.outAt/60|0)+':'+String(p.outAt%60|0).padStart(2,'0'):'still standing'}`).join('. ')+'.';
+    const a=me.sent*mult,b=me.kos*500;
+    count('vMsgs',me.sent,300,()=>{$('vMsgs').textContent=a;count('vKos',me.kos,300,()=>{$('vKos').textContent=b;count('vTotal',a+b,1000,()=>{$('again').disabled=false;$('again').focus()})})});
+    announce(`${['First','Second','Third','Fourth'][place-1]} place. Total score ${a+b}.`);
+  },600);
+}
+function count(id,to,ms,done){const el=$(id);let i=0;const f=()=>{const k=Math.min(1,++i*40/ms);el.textContent=Math.round(to*k);if(k<1){sfx.tick();setTimeout(f,40)}else done()};f()}
+
+// ---------- input ----------
+$('inbox').tabIndex=0;
+$('inbox').addEventListener('click',e=>{const li=e.target.closest('li[data-id]');if(!li)return;const id=+li.dataset.id;const b=e.target.closest('[data-send]');if(b){playerSend(id,+b.dataset.send);return}G.sel=id;toggleEs(id)});
+$('inbox').addEventListener('dragstart',e=>{const li=e.target.closest('li[data-id]');if(!li)return;e.dataTransfer.setData('text/plain',li.dataset.id);document.querySelectorAll('.role').forEach(r=>r.classList.add('dropok'))});
+document.addEventListener('dragend',()=>document.querySelectorAll('.role').forEach(r=>r.classList.remove('dropok')));
+$('roles').addEventListener('dragover',e=>{if(e.target.closest('.role'))e.preventDefault()});
+$('roles').addEventListener('drop',e=>{const c=e.target.closest('.role');if(!c)return;e.preventDefault();playerSend(+e.dataTransfer.getData('text/plain'),+c.dataset.r)});
+$('roles').addEventListener('click',e=>{const c=e.target.closest('.role');if(c&&G.sel!=null)playerSend(G.sel,+c.dataset.r)});
+document.addEventListener('keydown',e=>{
+  if(!G||G.over||!$('introP').classList.contains('hidden'))return;
+  const p=mine(),i=p.inbox.findIndex(x=>x.id==G.sel);
+  if(e.key=='ArrowDown'||e.key=='ArrowRight'){e.preventDefault();if(p.inbox.length){G.sel=p.inbox[Math.min(p.inbox.length-1,i+1)].id;renderInbox()}}
+  else if(e.key=='ArrowUp'||e.key=='ArrowLeft'){e.preventDefault();if(p.inbox.length){G.sel=p.inbox[Math.max(0,i-1)].id;renderInbox()}}
+  else if(/^[1-4]$/.test(e.key)&&G.sel!=null){playerSend(G.sel,+e.key-1)}
+  else if(e.key==' '&&G.sel!=null){e.preventDefault();toggleEs(G.sel)}
+  else if((e.key=='r'||e.key=='R')&&G.sel!=null){const m=p.inbox.find(x=>x.id==G.sel);if(m)speak(m.en)}
+});
+$('readBtn').onclick=()=>{if(!G)return;const m=mine().inbox.find(x=>x.id==G.sel);if(m)speak(m.en)};
+document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{lv=+b.dataset.lv;document.querySelectorAll('[data-lv]').forEach(x=>x.classList.toggle('on',x==b))});
+$('ready').onclick=start;$('again').onclick=start;
+$('menu').onclick=()=>{$('endP').classList.add('hidden');$('introP').classList.remove('hidden')};
+// a still board behind the ready screen
+G={roles:DATA.levels[0].roles,players:DATA.levels[0].roles.map((r,i)=>({i,role:i,name:i==0?'You':AI_NAMES[i-1],inbox:[],out:false})),sel:null,over:true};
+renderRoles();renderPlayers();renderInbox();
+window.__md={get G(){return G},start,step,playerSend,setLv(v){lv=v}};
+}
+</script>
+</body>
+</html>
