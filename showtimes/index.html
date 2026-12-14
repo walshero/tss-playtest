@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Showtimes</title>
+<meta name="description" content="This week's showtimes at five theaters west of Boston.">
+<meta name="theme-color" content="#0b0b10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Showtimes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root {
+    --bg: #0b0b10;
+    --panel: #17171f;
+    --line: #3a3a48;
+    --text: #ffffff;
+    --soft: #d9d9e3;
+    --accent: #ffd84d;
+    --accent-ink: #111111;
+    --warn: #ffb4a8;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 20px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  a { color: var(--accent); }
+  a:focus-visible, button:focus-visible { outline: 4px solid var(--accent); outline-offset: 3px; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 12px; top: 12px; background: var(--accent); color: var(--accent-ink); padding: 10px 14px; z-index: 10; }
+  header { padding: 20px 18px 8px; }
+  h1 { font-size: 34px; line-height: 1.1; margin: 0 0 6px; letter-spacing: -0.5px; }
+  .updated { color: var(--soft); font-size: 17px; margin: 0; }
+  nav { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 2px solid var(--line); padding: 10px 0 12px; }
+  .row-label { font-size: 15px; color: var(--soft); text-transform: uppercase; letter-spacing: 1px; margin: 4px 18px 6px; }
+  .scroller { display: flex; gap: 10px; overflow-x: auto; padding: 2px 18px 4px; scrollbar-width: none; }
+  .scroller::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto; min-height: 52px; min-width: 64px; padding: 6px 16px;
+    border: 2px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--text);
+    font: inherit; font-size: 18px; font-weight: 600; line-height: 1.15; cursor: pointer; text-align: center;
+  }
+  .chip small { display: block; font-size: 14px; font-weight: 500; color: var(--soft); }
+  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .chip[aria-pressed="true"] small { color: var(--accent-ink); }
+  main { padding: 8px 18px 60px; }
+  .theater { margin: 26px 0 8px; }
+  .theater h2 { font-size: 26px; margin: 0; line-height: 1.2; }
+  .theater .where { color: var(--soft); font-size: 17px; margin: 2px 0 12px; }
+  .film {
+    display: grid; grid-template-columns: 96px 1fr; gap: 14px; align-items: start;
+    background: var(--panel); border: 2px solid var(--line); border-radius: 16px; padding: 12px; margin: 0 0 12px;
+  }
+  .poster { width: 96px; aspect-ratio: 2 / 3; border-radius: 10px; object-fit: cover; background: #2a2a36; display: block; }
+  .poster.blank { display: flex; align-items: center; justify-content: center; font-size: 44px; font-weight: 800; color: var(--accent); border: 2px solid var(--line); }
+  .film h3 { font-size: 22px; line-height: 1.2; margin: 2px 0 4px; }
+  .meta { color: var(--soft); font-size: 16px; margin: 0 0 8px; }
+  .fmt { font-size: 15px; color: var(--soft); margin: 6px 0 4px; }
+  .times { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0; }
+  .times li { font-size: 21px; font-weight: 700; padding: 6px 12px; border-radius: 10px; border: 2px solid var(--text); font-variant-numeric: tabular-nums; }
+  .times li.past { border-color: var(--line); color: #8d8d9c; text-decoration: line-through; }
+  .note { background: var(--panel); border: 2px dashed var(--line); border-radius: 16px; padding: 14px; margin: 0 0 12px; font-size: 18px; }
+  .note a { font-weight: 700; }
+  .empty { color: var(--soft); font-size: 18px; margin: 0 0 12px; }
+  footer { color: var(--soft); font-size: 15px; padding: 0 18px 40px; }
+  footer a { color: var(--soft); }
+  @media (min-width: 700px) {
+    main, header, footer { max-width: 760px; margin: 0 auto; }
+    .film { grid-template-columns: 120px 1fr; }
+    .poster { width: 120px; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#list">Skip to showtimes</a>
+<header>
+  <h1>Showtimes</h1>
+  <p class="updated" id="updated">Loading this week's times</p>
+</header>
+<nav aria-label="Choose a day and a theater">
+  <p class="row-label" id="day-label">Day</p>
+  <div class="scroller" id="days" role="group" aria-labelledby="day-label"></div>
+  <p class="row-label" id="th-label">Theater</p>
+  <div class="scroller" id="theaters" role="group" aria-labelledby="th-label"></div>
+</nav>
+<main id="list" tabindex="-1" aria-live="polite"></main>
+<footer>
+  <p>Times are read once a day from each theater's public listings. Check with the theater before you go.</p>
+</footer>
+<script>
+(function () {
+  "use strict";
+  // Fallback list: used for names, order and links when the data file is missing a theater.
+  var THEATERS = [
+    { id: "amc-framingham", name: "AMC Framingham 16", where: "Framingham", url: "https://www.cinemaclock.com/movie-theaters/amc-dine-in-framingham-16" },
+    { id: "tcan", name: "TCAN Cinema", where: "Center for Arts in Natick", url: "https://tcan.org/event-type/movie-screenings/" },
+    { id: "maynard", name: "Fine Arts Theatre", where: "Maynard", url: "https://www.maynardfineartstheatre.com/" },
+    { id: "hfa", name: "Harvard Film Archive", where: "Cambridge", url: "https://harvardfilmarchive.org/calendar" },
+    { id: "showcase-dedham", name: "Showcase Legacy Place", where: "Dedham", url: "https://www.cinemaclock.com/movie-theaters/showcase-cinema-de-lux-legacy-place" }
+  ];
+  var TZ = "America/New_York";
+  var state = { day: null, theater: "all", data: null };
+
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (k === "text") n.textContent = attrs[k];
+      else if (k === "class") n.className = attrs[k];
+      else n.setAttribute(k, attrs[k]);
+    }
+    (kids || []).forEach(function (c) { if (c) n.appendChild(c); });
+    return n;
+  }
+  // Date helpers, always in Boston time.
+  function bostonParts(d) {
+    var f = new Intl.DateTimeFormat("en-US", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
+    var p = {}; f.formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
+    return { ymd: p.year + "-" + p.month + "-" + p.day, hm: (p.hour === "24" ? "00" : p.hour) + ":" + p.minute };
+  }
+  function addDays(ymd, n) {
+    var d = new Date(ymd + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  }
+  function dayName(ymd, style) {
+    return new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: style }).format(new Date(ymd + "T12:00:00Z"));
+  }
+  function monthDay(ymd) {
+    return new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "short", day: "numeric" }).format(new Date(ymd + "T12:00:00Z"));
+  }
+  function to12(hm) {
+    var h = parseInt(hm.slice(0, 2), 10), m = hm.slice(3, 5);
+    var ap = h >= 12 ? "pm" : "am"; h = h % 12; if (h === 0) h = 12;
+    return h + ":" + m + " " + ap;
+  }
+
+  function theaterList() {
+    var byId = {};
+    ((state.data && state.data.theaters) || []).forEach(function (t) { byId[t.id] = t; });
+    return THEATERS.map(function (base) {
+      var t = byId[base.id] || {};
+      return {
+        id: base.id, name: t.name || base.name, where: t.where || base.where,
+        url: t.url || base.url, ok: !!t.ok, shows: t.shows || [], source: t.source || "",
+        note: t.note || (state.data ? "I couldn't read this theater's times today." : "Times aren't loaded yet.")
+      };
+    });
+  }
+
+  function renderDays(today) {
+    var box = document.getElementById("days"); box.textContent = "";
+    for (var i = 0; i < 7; i++) {
+      var ymd = addDays(today, i);
+      var top = i === 0 ? "Today" : (i === 1 ? "Tomorrow" : dayName(ymd, "short"));
+      var b = el("button", { type: "button", class: "chip", "aria-pressed": String(state.day === ymd), "data-day": ymd,
+        "aria-label": (i === 0 ? "Today, " : (i === 1 ? "Tomorrow, " : "")) + dayName(ymd, "long") + " " + monthDay(ymd) });
+      b.appendChild(document.createTextNode(top));
+      b.appendChild(el("small", { text: monthDay(ymd) }));
+      box.appendChild(b);
+    }
+  }
+  function renderTheaterChips() {
+    var box = document.getElementById("theaters"); box.textContent = "";
+    var opts = [{ id: "all", label: "All five" }].concat(THEATERS.map(function (t) { return { id: t.id, label: t.name.replace(/ (16|Cinema)$/, "") }; }));
+    opts.forEach(function (o) {
+      box.appendChild(el("button", { type: "button", class: "chip", "aria-pressed": String(state.theater === o.id), "data-th": o.id, text: o.label }));
+    });
+  }
+
+  function renderList(today, nowHM) {
+    var main = document.getElementById("list"); main.textContent = "";
+    var list = theaterList().filter(function (t) { return state.theater === "all" || t.id === state.theater; });
+    list.forEach(function (t) {
+      var sec = el("section", { class: "theater", "aria-labelledby": "h-" + t.id });
+      sec.appendChild(el("h2", { id: "h-" + t.id, text: t.name }));
+      sec.appendChild(el("p", { class: "where", text: t.where + (t.ok && t.source ? ". Times from " + t.source : "") }));
+      if (!t.ok) {
+        var n = el("p", { class: "note" });
+        n.appendChild(document.createTextNode(t.note + " "));
+        n.appendChild(el("a", { href: t.url, rel: "noopener", text: "Open " + t.name + " listings" }));
+        sec.appendChild(n); main.appendChild(sec); return;
+      }
+      var shows = t.shows.filter(function (s) { return s.date === state.day && s.times && s.times.length; });
+      if (!shows.length) {
+        var e = el("p", { class: "empty" });
+        e.appendChild(document.createTextNode("No screenings listed for this day yet. "));
+        e.appendChild(el("a", { href: t.url, rel: "noopener", text: "Check " + t.name }));
+        sec.appendChild(e); main.appendChild(sec); return;
+      }
+      // Group the day's rows by title so each film is one card.
+      var films = {}, order = [];
+      shows.forEach(function (s) {
+        if (!films[s.title]) { films[s.title] = { title: s.title, meta: s.meta || "", poster: s.poster || "", link: s.link || "", groups: [] }; order.push(s.title); }
+        films[s.title].groups.push({ format: s.format || "", times: s.times.slice().sort() });
+      });
+      order.sort(function (a, b) {
+        var fa = films[a].groups[0].times[0], fb = films[b].groups[0].times[0]; return fa < fb ? -1 : fa > fb ? 1 : 0;
+      });
+      order.forEach(function (title) {
+        var f = films[title];
+        var art = el("article", { class: "film" });
+        var blank = el("div", { class: "poster blank", "aria-hidden": "true", text: title.replace(/^(The|A|An) /, "").charAt(0) });
+        if (f.poster) {
+          var img = el("img", { class: "poster", src: f.poster, alt: "", loading: "lazy", referrerpolicy: "no-referrer" });
+          img.addEventListener("error", function () { if (img.parentNode) img.parentNode.replaceChild(blank, img); });
+          art.appendChild(img);
+        } else art.appendChild(blank);
+        var body = el("div");
+        var h = el("h3");
+        if (f.link) h.appendChild(el("a", { href: f.link, rel: "noopener", text: title })); else h.textContent = title;
+        body.appendChild(h);
+        if (f.meta) body.appendChild(el("p", { class: "meta", text: f.meta }));
+        f.groups.forEach(function (g) {
+          if (g.format) body.appendChild(el("p", { class: "fmt", text: g.format }));
+          var ul = el("ul", { class: "times", "aria-label": (g.format ? g.format + " " : "") + "times" });
+          g.times.forEach(function (hm) {
+            var past = state.day === today && hm < nowHM;
+            ul.appendChild(el("li", { class: past ? "past" : "", text: to12(hm), "aria-label": to12(hm) + (past ? ", already started" : "") }));
+          });
+          body.appendChild(ul);
+        });
+        art.appendChild(body); sec.appendChild(art);
+      });
+      main.appendChild(sec);
+    });
+  }
+
+  function render() {
+    var now = bostonParts(new Date());
+    if (!state.day || state.day < now.ymd || state.day > addDays(now.ymd, 6)) state.day = now.ymd;
+    renderDays(now.ymd); renderTheaterChips(); renderList(now.ymd, now.hm);
+  }
+
+  document.getElementById("days").addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-day]"); if (!b) return;
+    state.day = b.getAttribute("data-day"); render();
+  });
+  document.getElementById("theaters").addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-th]"); if (!b) return;
+    state.theater = b.getAttribute("data-th");
+    try { localStorage.setItem("showtimes-theater", state.theater); } catch (e) {}
+    render();
+  });
+  try { state.theater = localStorage.getItem("showtimes-theater") || "all"; } catch (e) {}
+
+  function setUpdated() {
+    var u = document.getElementById("updated");
+    if (state.data && state.data.updated) {
+      var d = new Date(state.data.updated);
+      u.textContent = "Updated " + new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "long", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(d);
+    } else {
+      u.textContent = "Times aren't loaded yet. Each theater below links to its own listings.";
+    }
+  }
+  fetch("data.json?v=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (d) { state.data = d; })
+    .catch(function () { state.data = null; })
+    .then(function () { setUpdated(); render(); });
+  render();
+  // Re-draw when the app comes back to the front, so past times and the day stay right.
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) render(); });
+})();
+</script>
+</body>
+</html>

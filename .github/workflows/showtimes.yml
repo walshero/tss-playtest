@@ -1,0 +1,31 @@
+name: Showtimes refresh
+# Reads five theaters' public listings once a day and saves showtimes/data.json
+# for the Showtimes page (showtimes/index.html). Runs at about 5:15 am Boston time.
+on:
+  schedule:
+    - cron: "15 10 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: showtimes
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: showtimes
+      - run: python3 -m pip install --quiet beautifulsoup4==4.12.3
+      - run: python3 showtimes/scraper/scrape.py showtimes/data.json
+      - name: Save if changed
+        run: |
+          git config user.name "showtimes-bot"
+          git config user.email "showtimes-bot@users.noreply.github.com"
+          git add showtimes/data.json
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git commit -m "Showtimes: daily refresh"
+          for i in 1 2 3; do git pull --rebase --quiet origin main && git push && exit 0; sleep 5; done
+          exit 1
