@@ -17,10 +17,22 @@ jobs:
           while read -r url; do
             [ -z "$url" ] && continue
             i=$((i+1))
-            code=$(curl -s -L --compressed -A "$UA" -H "Accept-Language: en-US" -o "probe/$i.html" -w "%{http_code} %{size_download} %{url_effective}" --max-time 40 "$url" || echo "fail")
+            code=$(curl -s -L --compressed -A "$UA" -H "Accept-Language: en-US" -o "probe/$i.html" -w "%{http_code} %{size_download} %{url_effective}" --max-time 60 --retry 2 --retry-all-errors "$url" || echo "fail")
             echo "$i $code $url" >> probe/index.txt
           done < probe-urls.txt
           cat probe/index.txt
+      - name: clean
+        run: |
+          python3 - <<'PY'
+          import re, glob
+          for f in glob.glob('probe/*.html'):
+              s = open(f, encoding='utf-8', errors='replace').read()
+              s = re.sub(r'(?is)<script\b.*?</script>', '<script/>', s)
+              s = re.sub(r'(?is)<style\b.*?</style>', '<style/>', s)
+              s = re.sub(r'(?is)<svg\b.*?</svg>', '<svg/>', s)
+              s = re.sub(r'[A-Za-z0-9_\-\.]{40,}', 'LONGTOKEN', s)
+              open(f, 'w').write(s)
+          PY
       - name: save
         run: |
           git config user.name "showtimes-bot"
