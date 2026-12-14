@@ -1,0 +1,29 @@
+name: showtimes-probe
+on:
+  push:
+    branches: [showtimes-probe]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch
+        run: |
+          rm -rf probe; mkdir -p probe
+          UA="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"
+          i=0
+          while read -r url; do
+            [ -z "$url" ] && continue
+            i=$((i+1))
+            code=$(curl -s -L --compressed -A "$UA" -H "Accept-Language: en-US" -o "probe/$i.html" -w "%{http_code} %{size_download} %{url_effective}" --max-time 40 "$url" || echo "fail")
+            echo "$i $code $url" >> probe/index.txt
+          done < probe-urls.txt
+          cat probe/index.txt
+      - name: save
+        run: |
+          git config user.name "showtimes-bot"
+          git config user.email "showtimes-bot@users.noreply.github.com"
+          git add probe
+          git commit -m "probe results" && git push
