@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reading Lamp v0.11</title>
+<meta name="spec-source" content="claude/SPEC-READING-LAMP-2026-09-18.md">
+<meta name="audience" content="EN195 creative writing students reading on a phone, flash-fiction unit">
+<!-- v0.7 2026-09-24 ART REBOOT (founder: "Reading lamp is not compelling with art at all.
+     Needs a major reboot."): the room rebuilt as a cut-paper reading room at night with
+     the lamp as material light; the gallery's line sketches replaced by cut-paper colour
+     photographs pegged on a line; the cliche is a stock print, the abstraction is fog.
+     Mechanic, copy, passage and verdicts unchanged. -->
+<!-- v0.8 2026-10-24 FEEL PASS (founder: "The studio should never land a reader on a
+     screen in the middle of a paragraph so that we have to scroll up to start. That
+     happens here. Abstract board above chair before start is weird. Fix visuals and
+     make font smaller to help gameplay. Make this next level."):
+     - the page is placed by measurement, not by 46vh: it starts under the gallery and
+       the whole passage lands on one phone screen, clear of the corner controls;
+       no control scrolls the reader into the middle of the page any more
+     - type down a step (20 to 18px passage, cards 18px); the studio 18px floor holds
+     - the gallery is one row of five prints on every width
+     - the overture print hangs pegged on the same line as the gallery, small, so the
+       first thing the room teaches is the grammar of the game, not a floating board
+     - the cliche print is now a stock sunset postcard (it read as a broken-image
+       icon); the fog print lost its spinner arc and marquee corner (both read as UI)
+     - a chosen image develops like a Polaroid: dark, then the picture comes up
+     - OS dark palette and intent tags (belt ticks 3 and 11). -->
+<!-- v0.9 2026-10-25 CARD LENGTH (Saunders seat, founder "Y"): the concrete card was the
+     longest in most slots, so a player could win by picking the longest. All fifteen
+     cards redrafted so length tells nothing. Machine draft; founder edits (HITL). -->
+<!-- v0.10 2026-10-25 MODE BUTTON (founder: "The LIGHT button on home is not studio
+     standard."): the "Light" word button and its three-row menu replaced by the studio
+     mode button, one icon, no label: Paper (sun), Dim (half circle), Night (moon). -->
+<!-- v0.11 2026-10-25 STUDIO CHROME (founder "Yes" to: bring Reading Lamp in line with the
+     navigation rule): Studio / Cabinet / mark bar on top with the mode button in it; Back /
+     Home rail at the foot of the page; version chip beside the title; the corner Home and
+     Arcade buttons and the splash's arcade link retired (the bar and rail carry them);
+     "Read it to the room" / "Skip" now a primary button in a bottom bar, thumb reach,
+     safe-area aware. -->
+<style>
+/* ============ STOPS (comfort ladder, DARK HOST LAW) ============
+   D6 ruling: paper cut-out, Lumino City bar. Every object is a piece of
+   cut paper; the tokens are the paper stock, cut per stop. */
+html[data-stop="paper"],html[data-comfort="paper"],html[data-light="day"],:root{color-scheme:light;
+  --bg:#cfe0e2; --ink:#1d232b;--ink-text:#1d232b; --muted:#3f4a54; --panel:#fdf8ec;--panel-text:#fdf8ec;
+  --edge:#1d232b; --floor:#c9c0ad; --base:#e3dbc6; --windowpane:#16393d;
+  --lampshade:#8a6322; --lampshade2:#c99a63; --glow:rgba(247,232,181,.6);
+  --chair:#1f4a4f; --chair2:#2a5f6e; --brick:#7e3a22;
+  --fog:rgba(226,233,230,.9); --milk:#ded9c8; --milk2:#eae4d4;
+  --mat:#c99a63; --slip:#ecd9b8;}
+html[data-stop="dim"],html[data-comfort="dim"],html[data-light="dusk"]{color-scheme:dark;
+  --bg:#3b3e39; --ink:#edeadf;--ink-text:#edeadf; --muted:#c9c6b8; --panel:#30332e;--panel-text:#30332e;
+  --edge:#edeadf; --floor:#34322b; --base:#3e3b33; --windowpane:#10262a;
+  --lampshade:#6e4f1b; --lampshade2:#8a6a3a; --glow:rgba(230,205,140,.35);
+  --chair:#173a3e; --chair2:#1f4a4f; --brick:#5e2c1a;
+  --fog:rgba(52,54,50,.9); --milk:#4a4c44; --milk2:#565850;
+  --mat:#8a6a3a; --slip:#453f30;}
+html[data-stop="night"],html[data-comfort="night"],html[data-light="night"]{color-scheme:dark;
+  --bg:#15171a; --ink:#dcded6;--ink-text:#dcded6; --muted:#b2b5ab; --panel:#1d2025;--panel-text:#1d2025;
+  --edge:#dcded6; --floor:#171612; --base:#1d1c17; --windowpane:#0a1a1e;
+  --lampshade:#57400f; --lampshade2:#6e5426; --glow:rgba(222,192,120,.3);
+  --chair:#10282c; --chair2:#173a3e; --brick:#43200f;
+  --fog:rgba(24,26,24,.92); --milk:#26282a; --milk2:#31343a;
+  --mat:#6e5426; --slip:#2e2a1e;}
+/* gate dialect: the gates read data-comfort / data-light / :root; these are
+   the same three palettes under those names, so the gates measure the real colours */
+@media (prefers-color-scheme: dark){:root{color-scheme:dark;
+  --bg:#15171a; --ink:#dcded6;--ink-text:#dcded6; --muted:#b2b5ab; --panel:#1d2025;--panel-text:#1d2025;
+  --edge:#dcded6; --floor:#171612; --base:#1d1c17; --windowpane:#0a1a1e;
+  --lampshade:#57400f; --lampshade2:#6e5426; --glow:rgba(222,192,120,.3);
+  --chair:#10282c; --chair2:#173a3e; --brick:#43200f;
+  --fog:rgba(24,26,24,.92); --milk:#26282a; --milk2:#31343a;
+  --mat:#6e5426; --slip:#2e2a1e;}}
+/* ============ BASE ============ */
+*{box-sizing:border-box;margin:0}
+body{font-family:Georgia,'Iowan Old Style','Times New Roman',serif;
+  color:var(--ink-text);background:var(--bg);font-size:18px;line-height:1.55;
+  min-height:100vh}
+/* BACKDROP-AS-ELEMENT: the room is a real fixed div at z 0 */
+#room{position:fixed;inset:0;z-index:0;background:var(--bg)}
+#room svg{width:100%;height:100%;display:block}
+#wallDiv{position:fixed;top:var(--barH,66px);left:0;right:0;z-index:1;
+  pointer-events:none;display:flex;justify-content:center}
+#wallDiv svg{display:block}
+#fog{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse at 50% 45%, transparent 20%, var(--fog) 85%);
+  transition:opacity 1.2s ease}
+/* the page rides low so the wall of photographs stays in view */
+main{position:relative;z-index:2;max-width:680px;margin:0 auto;
+  padding:var(--pageTop,190px) 14px 96px}
+#page{background:var(--panel);border:2px solid var(--edge);
+  border-radius:4px;padding:18px 18px 14px;
+  box-shadow:0 10px 40px rgba(0,0,0,.3)}
+#invite{font-size:18px;color:var(--muted);font-style:italic;margin-bottom:10px}
+#passage p{margin-bottom:10px}
+/* a phrase is a slip of paper glued onto the page */
+/* v0.8: the slip wraps like prose (a button cannot), inside a transparent
+   tap band that carries the 44px touch floor without spacing the lines */
+.phhit{padding:9px 0;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  touch-action:manipulation}
+.phhit:focus{outline:none}
+.ph{background:var(--slip);padding:2px 5px;border-radius:3px;
+  border-bottom:2px solid var(--edge);box-shadow:0 2px 3px rgba(0,0,0,.22);
+  -webkit-box-decoration-break:clone;box-decoration-break:clone}
+.phhit:focus-visible .ph{outline:3px solid var(--ink);outline-offset:2px}
+.line{scroll-margin-top:190px;scroll-margin-bottom:96px}
+.line.reading-now{font-weight:bold;border-left:4px solid var(--ink);
+  padding-left:12px}
+#prov{font-size:18px;color:var(--muted);margin-top:12px;
+  border-top:1px solid var(--muted);padding-top:8px;font-style:italic}
+/* ============ SPLASH: the reader prepared, wordlessly ============ */
+#splash{position:fixed;inset:0;z-index:4;display:none;overflow-y:auto;
+  background:transparent}
+#splash.on{display:block}
+#splash .col{max-width:560px;margin:0 auto;padding:9vh 18px 60px;
+  text-align:center}
+#splashCard{background:var(--panel);border:2px solid var(--edge);
+  border-radius:4px;padding:34px 26px 30px;
+  box-shadow:0 10px 40px rgba(0,0,0,.3)}
+#splashTitle{font-size:34px;letter-spacing:.06em;margin-bottom:6px}
+#splashSub{font-size:20px;color:var(--muted);font-style:italic;
+  margin-bottom:22px}
+#splashFrames{display:flex;justify-content:center;gap:14px;margin-bottom:24px}
+#splashFrames svg{display:block;filter:drop-shadow(0 5px 7px rgba(0,0,0,.3))}
+#splashCard{box-shadow:0 3px 0 rgba(0,0,0,.12),0 14px 44px rgba(0,0,0,.3)}
+#beginB{margin:0 auto;max-width:300px}
+/* v0.6.2 phone fix: advance controls read as buttons (filled, centered),
+   the splash and overture take a tap anywhere, and the splash clears the
+   corner controls on short phones. iOS Safari fires click on a non-button
+   only when it has cursor:pointer, so the tap surfaces carry it. */
+#beginB,#ovB{text-align:center;font-weight:700;background:var(--ink);
+  color:var(--panel-text);border-color:var(--ink);touch-action:manipulation}
+#splash,#overture{cursor:pointer;touch-action:manipulation}
+#splash .col{padding:calc(var(--barH,66px) + 18px) 18px 40px}
+.taphint{font-size:18px;color:var(--muted);margin-top:12px;font-style:italic}
+@media (max-height:700px){#splash .col{padding-top:calc(var(--barH,66px) + 10px)}#splashCard{padding:20px 18px 18px}
+  #splashTitle{font-size:28px}#splashSub{margin-bottom:12px}#splashFrames{margin-bottom:14px}
+  #splashFrames svg{width:62px;height:74px}}
+/* ============ OVERTURE: the lesson, shown once, never stated ======= */
+#overture{display:none}
+#overture.on{display:block}
+#ovLine{font-size:19px;line-height:1.5;margin-bottom:14px}
+#ovAttr{font-size:18px;color:var(--muted);display:none;margin-bottom:12px;line-height:1.4}
+#ovAsk{font-size:19px;display:none;margin-bottom:12px}
+#ovAsk em{font-style:italic}
+.fadein{animation:dev .9s ease}
+/* ============ CHOICE SHEET: the room stays visible above ============ */
+#choice{position:fixed;left:0;right:0;bottom:0;z-index:5;display:none;
+  background:var(--bg);border-top:3px solid var(--edge);
+  max-height:60vh;overflow-y:auto;box-shadow:0 -12px 40px rgba(0,0,0,.35)}
+#choice.open{display:block}
+#choice .inner{max-width:680px;margin:0 auto;padding:18px 18px max(24px,env(safe-area-inset-bottom))}
+#chPhrase{font-style:italic;font-size:19px;margin-bottom:10px}
+.card{display:block;width:100%;text-align:left;font:inherit;font-size:18px;
+  color:var(--ink-text);background:var(--panel);border:2px solid var(--edge);
+  border-radius:4px;padding:11px 14px;min-height:48px;margin-bottom:10px;
+  cursor:pointer;line-height:1.5}
+.card:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.card.keep{background:none;border-style:dashed}
+#sheetBar{display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:6px}
+/* ============ NAV + COMFORT: live corner controls, no walls ======= */
+.navbtn{font-family:system-ui,sans-serif;
+  font-size:18px;color:var(--ink-text);background:var(--panel);
+  border:2px solid var(--edge);border-radius:6px;min-height:48px;
+  min-width:48px;padding:10px 16px;cursor:pointer}
+.navbtn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+/* v0.11 STUDIO CHROME: bar on top, rail at the foot, the verb in thumb reach */
+.se-chrome{position:fixed;top:0;left:0;right:0;z-index:6;display:flex;flex-wrap:nowrap;
+  justify-content:center;align-items:center;gap:10px;padding:8px 12px;
+  padding-top:max(8px,env(safe-area-inset-top));
+  background:var(--panel);border-bottom:2px solid var(--edge)}
+.se-home{display:inline-flex;align-items:center;min-height:48px;padding:8px 14px;
+  border:1.5px solid var(--edge);border-radius:8px;background:var(--panel);color:var(--ink-text);
+  font-family:system-ui,sans-serif;font-weight:bold;font-size:18px;text-decoration:none}
+.se-home:focus-visible,.se-rail a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.se-brand{display:inline-flex;align-items:center;gap:8px;color:var(--ink-text)}
+.se-brand svg{width:34px;height:34px;flex:none}
+.se-brand .wm{font-family:system-ui,sans-serif;font-weight:bold;font-size:18px;letter-spacing:2px;white-space:nowrap}
+@media (max-width:560px){.se-brand .wm{display:none}}
+.se-rail{display:flex;gap:10px;justify-content:center;padding:18px 0 0;margin-top:14px;
+  border-top:2px solid var(--edge)}
+.se-rail a{min-height:48px;display:inline-flex;align-items:center;padding:10px 18px;
+  border:1.5px solid var(--edge);border-radius:8px;background:var(--panel);color:var(--ink-text);
+  font-family:system-ui,sans-serif;font-weight:bold;font-size:18px;text-decoration:none}
+.ver{font-size:20px;font-weight:700;letter-spacing:0;white-space:nowrap;color:var(--muted);
+  vertical-align:middle;margin-left:6px}
+#actbar{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;justify-content:center;
+  padding:10px 16px;padding-bottom:max(10px,env(safe-area-inset-bottom));
+  background:var(--panel);border-top:2px solid var(--edge)}
+#actbar.off{display:none}
+@media (max-width:480px){#splashTitle{font-size:28px;letter-spacing:.04em}}
+#readB{pointer-events:auto;font-family:system-ui,sans-serif;font-size:18px;font-weight:700;
+  color:var(--panel-text);background:var(--ink);border:2px solid var(--ink);border-radius:8px;
+  min-height:52px;min-width:220px;padding:10px 22px;cursor:pointer;touch-action:manipulation;
+}
+#readB:focus-visible{outline:3px solid var(--panel);outline-offset:-6px}
+/* v0.10 studio mode button (founder ruling 2026-10-13): three modes on one
+   icon-only button, no label; aria-label names the current mode and the next */
+.iconbtn{flex:none;width:48px;height:48px;
+  padding:0;border-radius:50%;display:inline-grid;place-items:center;
+  background:var(--panel);color:var(--ink-text);border:2px solid var(--edge);cursor:pointer;
+  touch-action:manipulation}
+.iconbtn svg{width:26px;height:26px;display:block}
+.iconbtn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.iconbtn .ico{display:none}
+.iconbtn[data-mode="paper"] .ico-paper,.iconbtn[data-mode="dim"] .ico-dim,
+.iconbtn[data-mode="night"] .ico-night{display:block}
+/* ============ AFTER THE READING: the finale card ============ */
+#after{display:none;margin-bottom:14px;border-bottom:2px solid var(--edge);
+  padding-bottom:12px}
+#after p{margin-bottom:12px;font-size:19px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.develop{animation:polar 1.8s ease-out}
+@keyframes polar{0%{opacity:.35;filter:brightness(.2) sepia(.7) blur(1.2px)}35%{opacity:1;filter:brightness(.45) sepia(.6) blur(.6px)}100%{opacity:1;filter:none}}
+/* v0.7: the room keeps its own colours; the stops only dim it */
+html[data-stop="dim"] #room svg{filter:brightness(.8)}
+html[data-stop="night"] #room svg{filter:brightness(.62) saturate(.95)}
+#cone,#glow{transition:opacity .9s ease}
+.steam{animation:steam 4s ease-out infinite;opacity:0}
+.steam:nth-child(2){animation-delay:-1.3s}.steam:nth-child(3){animation-delay:-2.6s}
+@keyframes steam{0%{transform:translateY(4px);opacity:0}30%{opacity:.55}100%{transform:translateY(-22px);opacity:0}}
+@media (prefers-reduced-motion: reduce){.steam{animation:none;opacity:.35}}
+@keyframes dev{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion: reduce){
+  #fog{transition:none}
+  .develop{animation:none}
+}
+</style>
+</head>
+<body>
+<div id="room" aria-hidden="true">
+<svg viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label="">
+  <defs>
+    <!-- v0.7 THE ROOM, REBUILT (founder: "Reading lamp is not compelling with
+         art at all. Needs a major reboot."). A cut-paper reading room at night,
+         after the Lumino City bench: layered card with air between the sheets,
+         and the lamp as the one practical light. The light is material - a
+         fabric shade lit from inside, a cone that lands on the chair and the
+         rug - never a halo. Art colours are the room's own and stay put in
+         every stop; the stops only turn the room's light down. -->
+    <filter id="cut" x="-15%" y="-15%" width="130%" height="140%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="4" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="4" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.05 0.11" numOctaves="3" seed="7" result="f"/>
+      <feColorMatrix in="f" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .1 0" result="g"/>
+      <feComposite in="g" in2="d" operator="in" result="gc"/>
+      <feMerge result="p"><feMergeNode in="d"/><feMergeNode in="gc"/></feMerge>
+      <feGaussianBlur in="d" stdDeviation="2" result="b1"/><feOffset in="b1" dx="2" dy="3" result="o1"/>
+      <feFlood flood-color="#0c0806" flood-opacity=".42"/><feComposite in2="o1" operator="in" result="s1"/>
+      <feGaussianBlur in="d" stdDeviation="7" result="b2"/><feOffset in="b2" dx="4" dy="10" result="o2"/>
+      <feFlood flood-color="#0c0806" flood-opacity=".26"/><feComposite in2="o2" operator="in" result="s2"/>
+      <feMerge><feMergeNode in="s2"/><feMergeNode in="s1"/><feMergeNode in="p"/></feMerge>
+    </filter>
+    <filter id="cutsoft" x="-10%" y="-10%" width="120%" height="125%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="9" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.04 0.12" numOctaves="3" seed="3" result="f"/>
+      <feColorMatrix in="f" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .1 0" result="g"/>
+      <feComposite in="g" in2="d" operator="in" result="gc"/>
+      <feGaussianBlur in="d" stdDeviation="2.4" result="b1"/><feOffset in="b1" dx="1" dy="3" result="o1"/>
+      <feFlood flood-color="#0c0806" flood-opacity=".25"/><feComposite in2="o1" operator="in" result="s1"/>
+      <feMerge><feMergeNode in="s1"/><feMergeNode in="d"/><feMergeNode in="gc"/></feMerge>
+    </filter>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" result="n"/>
+      <feColorMatrix in="n" type="matrix"
+        values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .5 0" result="g"/>
+      <feComposite in="g" in2="SourceGraphic" operator="in"/>
+    </filter>
+    <pattern id="paper" width="36" height="700" patternUnits="userSpaceOnUse">
+      <rect width="36" height="700" fill="#2f4a48"/>
+      <rect x="0" width="3" height="700" fill="#35524f"/>
+      <rect x="18" width="1.4" height="700" fill="#2a4341"/>
+      <path d="M9 30 q4 -8 8 0 q-4 8 -8 0 Z M27 100 q4 -8 8 0 q-4 8 -8 0 Z" fill="#3a5956" transform="translate(-4 0)"/>
+    </pattern>
+    <radialGradient id="shadeLit" cx=".5" cy=".7" r=".75">
+      <stop offset="0" stop-color="#fff3cf"/><stop offset=".5" stop-color="#f3cd82"/><stop offset="1" stop-color="#c98a3e"/>
+    </radialGradient>
+    <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe6a8" stop-opacity=".42"/><stop offset="1" stop-color="#ffe6a8" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glowG" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffdf9a" stop-opacity=".5"/><stop offset=".6" stop-color="#ffcf80" stop-opacity=".16"/><stop offset="1" stop-color="#ffcf80" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="night" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#18203a"/><stop offset=".7" stop-color="#2d3252"/><stop offset="1" stop-color="#4a3f52"/>
+    </linearGradient>
+    <radialGradient id="pane" cx=".5" cy=".6" r=".8">
+      <stop offset="0" stop-color="#fff1c8"/><stop offset=".5" stop-color="#ffc766"/><stop offset="1" stop-color="#b8662a"/>
+    </radialGradient>
+  </defs>
+  <!-- the back wall: striped paper over a panelled dado -->
+  <rect x="-200" y="0" width="1400" height="700" fill="url(#paper)"/>
+  <rect x="-200" y="0" width="1400" height="700" fill="#10181a" opacity=".28"/>
+  <g filter="url(#cutsoft)">
+    <rect x="-200" y="58" width="1400" height="9" fill="#6b4a33"/>
+    <rect x="-200" y="418" width="1400" height="100" fill="#6d4a31"/>
+    <rect x="-200" y="418" width="1400" height="8" fill="#8a6343"/>
+    <g fill="#5d3f2a"><rect x="-150" y="440" width="150" height="62"/><rect x="30" y="440" width="150" height="62"/><rect x="210" y="440" width="150" height="62"/><rect x="390" y="440" width="150" height="62"/><rect x="570" y="440" width="150" height="62"/><rect x="750" y="440" width="150" height="62"/><rect x="930" y="440" width="150" height="62"/></g>
+  </g>
+  <!-- the floor: planks -->
+  <g filter="url(#cutsoft)">
+    <rect x="-200" y="512" width="1400" height="200" fill="#4e3524"/>
+    <g stroke="#3e291b" stroke-width="2"><path d="M-200 540 H1200 M-200 572 H1200 M-200 610 H1200 M-200 656 H1200"/><path d="M60 512 v28 M300 540 v32 M520 512 v28 M760 572 v38 M180 610 v46 M880 512 v28 M420 610 v46 M640 656 v50"/></g>
+  </g>
+  <!-- the window: a night street through the glass, curtains either side -->
+  <g id="windowG">
+    <g filter="url(#cut)">
+      <rect x="712" y="84" width="226" height="300" fill="#e9dcbc"/>
+    </g>
+    <rect x="728" y="100" width="194" height="268" fill="url(#night)"/>
+    <circle cx="880" cy="140" r="15" fill="#f4ecd2"/><circle cx="880" cy="140" r="26" fill="#f4ecd2" opacity=".12"/>
+    <g fill="#e9e2cc"><circle cx="760" cy="124" r="1.6"/><circle cx="806" cy="150" r="1.2"/><circle cx="842" cy="112" r="1.4"/><circle cx="752" cy="190" r="1.1"/></g>
+    <g filter="url(#cutsoft)">
+      <path d="M728 300 L728 250 L752 226 L776 250 L776 236 L812 236 L812 258 L836 240 L862 262 L862 230 L906 230 L906 250 L922 250 L922 368 L728 368 Z" fill="#1c2233"/>
+      <path d="M728 330 L760 318 L800 332 L850 312 L922 326 L922 368 L728 368 Z" fill="#12151f"/>
+    </g>
+    <g fill="url(#pane)"><rect x="744" y="262" width="10" height="13"/><rect x="788" y="252" width="9" height="12"/><rect x="872" y="246" width="10" height="13"/><rect x="890" y="246" width="10" height="13"/><rect x="826" y="274" width="9" height="11"/></g>
+    <g filter="url(#cut)">
+      <rect x="818" y="100" width="12" height="268" fill="#e9dcbc"/>
+      <rect x="728" y="226" width="194" height="12" fill="#e9dcbc"/>
+      <rect x="704" y="376" width="242" height="14" fill="#d8c8a4"/>
+      <path d="M694 70 L752 70 Q740 200 758 396 L690 396 Z" fill="#9a4321"/>
+      <path d="M694 70 L712 70 Q706 220 716 396 L690 396 Z" fill="#7a3218"/>
+      <path d="M956 70 L898 70 Q910 200 892 396 L960 396 Z" fill="#9a4321"/>
+      <path d="M956 70 L940 70 Q946 220 936 396 L960 396 Z" fill="#7a3218"/>
+      <rect x="680" y="62" width="292" height="9" rx="4" fill="#3b2a1c"/>
+    </g>
+  </g>
+  <!-- the bookshelf behind the chair -->
+  <g id="shelfG" filter="url(#cut)">
+    <rect x="404" y="150" width="176" height="300" fill="#5b3b27"/>
+    <rect x="414" y="160" width="156" height="282" fill="#3a2518"/>
+    <g fill="#5b3b27"><rect x="414" y="222" width="156" height="8"/><rect x="414" y="296" width="156" height="8"/><rect x="414" y="370" width="156" height="8"/></g>
+    <g id="books"></g>
+  </g>
+  <!-- the rug -->
+  <g filter="url(#cutsoft)">
+    <ellipse cx="420" cy="600" rx="330" ry="58" fill="#7a3a2c"/>
+    <ellipse cx="420" cy="600" rx="300" ry="46" fill="none" stroke="#d8c39a" stroke-width="5"/>
+    <ellipse cx="420" cy="600" rx="250" ry="34" fill="#8e4636"/>
+  </g>
+  <!-- the lamp's light: a cone from the shade to the floor, a pool on the rug -->
+  <g id="lampG">
+    <ellipse id="glow" cx="180" cy="392" rx="120" ry="120" fill="url(#glowG)"/>
+    <path id="cone" d="M118 396 L244 396 L470 610 L-40 610 Z" fill="url(#cone)"/>
+    <ellipse cx="220" cy="600" rx="240" ry="40" fill="#ffe0a0" opacity=".16"/>
+    <g filter="url(#cut)">
+      <ellipse cx="180" cy="538" rx="44" ry="9" fill="#2a1d14"/>
+      <rect x="176" y="392" width="8" height="146" fill="#2f2219"/>
+      <path d="M110 398 L250 398 L218 312 L142 312 Z" fill="url(#shadeLit)"/>
+      <path d="M142 312 L218 312 L222 322 L138 322 Z" fill="#b37a36"/>
+      <path d="M110 398 L250 398 L248 406 L112 406 Z" fill="#c98a3e"/>
+    </g>
+    <ellipse cx="180" cy="300" rx="70" ry="26" fill="url(#glowG)"/>
+  </g>
+  <!-- the chair: a mustard wingback with a knitted throw -->
+  <g id="chairG" filter="url(#cut)">
+    <path d="M372 480 L372 356 Q372 316 412 314 L512 314 Q552 316 552 356 L552 480 Z" fill="#b8862f"/>
+    <path d="M372 480 L372 356 Q372 316 412 314 L424 314 Q394 330 396 366 L396 480 Z" fill="#8f6620"/>
+    <path d="M340 400 Q338 372 362 372 Q386 372 386 400 L386 520 L340 520 Z" fill="#c99638"/>
+    <path d="M538 400 Q538 372 562 372 Q586 372 586 400 L586 520 L538 520 Z" fill="#a57a26"/>
+    <rect x="352" y="460" width="222" height="62" rx="14" fill="#c99638"/>
+    <rect x="382" y="446" width="162" height="28" rx="12" fill="#d8a646"/>
+    <path d="M470 316 L520 316 Q540 318 540 340 L540 470 L500 486 L470 470 Z" fill="#d9ddd0"/>
+    <g fill="#8fa38f"><rect x="470" y="340" width="70" height="8"/><rect x="470" y="380" width="70" height="8"/><rect x="470" y="420" width="70" height="8"/><rect x="470" y="460" width="70" height="8"/></g>
+    <rect x="362" y="520" width="14" height="24" fill="#3b2a1c"/><rect x="552" y="520" width="14" height="24" fill="#3b2a1c"/>
+  </g>
+  <!-- the side table: a stack of books and a cup of tea -->
+  <g id="tableG" filter="url(#cut)">
+    <ellipse cx="652" cy="490" rx="54" ry="11" fill="#6b4a33"/>
+    <rect x="645" y="490" width="14" height="54" fill="#4e3524"/>
+    <ellipse cx="652" cy="544" rx="30" ry="6" fill="#4e3524"/>
+    <rect x="620" y="470" width="52" height="10" fill="#2f5d62"/><rect x="624" y="460" width="46" height="10" fill="#b8452e"/><rect x="618" y="451" width="50" height="9" fill="#e9dcbc"/>
+    <path d="M676 470 h20 l-3 14 h-14 Z" fill="#efe3c6"/><path d="M696 474 q7 0 5 6 q-2 3 -6 2" fill="none" stroke="#efe3c6" stroke-width="3"/>
+  </g>
+  <!-- paper tooth over the whole set -->
+  <rect x="0" y="0" width="1000" height="700" fill="#20242b" filter="url(#grain)" opacity=".12"/>
+</svg>
+</div>
+<!-- THE GALLERY: five photographs, one per phrase; they develop as you choose -->
+<div id="wallDiv" aria-hidden="true"></div>
+<div id="fog" aria-hidden="true"></div>
+
+<header class="se-chrome" id="bar">
+  <a class="se-home" href="arcade.html" aria-label="The cabinet">Cabinet</a>
+  <span class="se-brand">
+    <svg class="mk" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><defs><path id="tss-spiral" d="M26.2 24.0 L26.3 24.5 L26.4 25.1 L26.2 25.7 L25.9 26.3 L25.5 26.8 L24.9 27.3 L24.2 27.6 L23.4 27.7 L22.5 27.7 L21.7 27.5 L20.8 27.0 L20.1 26.4 L19.5 25.6 L19.1 24.6 L18.8 23.5 L18.9 22.3 L19.2 21.2 L19.8 20.1 L20.6 19.1 L21.6 18.3 L22.9 17.7 L24.3 17.4 L25.7 17.4 L27.2 17.8 L28.5 18.5 L29.8 19.4 L30.8 20.7 L31.5 22.2 L32.0 23.8 L32.0 25.6 L31.7 27.4 L30.9 29.0 L29.8 30.5 L28.4 31.8 L26.7 32.8 L24.7 33.3 L22.7 33.5 L20.6 33.1 L18.6 32.4 L16.8 31.2 L15.3 29.6 L14.1 27.7 L13.4 25.5 L13.1 23.1 L13.3 20.8 L14.1 18.5 L15.4 16.3 L17.1 14.5 L19.2 13.1 L21.6 12.1 L24.2 11.7 L26.9 11.8 L29.6 12.5 L32.0 13.8 L34.1 15.7 L35.9 17.9 L37.1 20.6 L37.7 23.5 L37.7 26.4 L37.0 29.4 L35.7 32.2 L33.9 34.7 L31.4 36.7 L28.6 38.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></defs><rect x="1.5" y="1.5" width="45" height="45" rx="11" fill="#B4511A"/><use href="#tss-spiral" stroke="#0F5F5A" stroke-width="4.6" transform="translate(1.6,1.6)"/><use href="#tss-spiral" stroke="#FAF6EE" stroke-width="3.4"/></svg>
+    <span class="wm">Tight Spiral</span>
+  <button class="iconbtn" id="darkBtn" type="button" aria-label="Mode: Paper. Tap for Dim." data-mode="paper">
+  <svg class="ico ico-paper" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  <svg class="ico ico-dim" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3 A9 9 0 0 1 12 21 Z" fill="currentColor"/></svg>
+  <svg class="ico ico-night" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" fill="currentColor"/></svg>
+</button>
+</header>
+<div id="actbar"><button id="readB" type="button">Read it to the room</button></div>
+
+<div id="splash">
+  <div class="col">
+    <div id="splashCard">
+      <h1 id="splashTitle">READING LAMP <span class="ver">v0.11</span></h1>
+      <p id="splashSub">Trade overused phrases. Watch what develops.</p>
+      <div id="splashFrames" aria-hidden="true"></div>
+      <button class="card" id="beginB" type="button">Begin</button>
+      <p class="taphint">or tap anywhere</p>
+    </div>
+  </div>
+</div>
+
+<main>
+  <div id="page">
+    <div id="overture">
+      <p id="ovLine"></p>
+      <p id="ovAttr">Willa Cather, "The Sculptor's Funeral" (1905), public
+      domain. Read in EN195, Workshop 3.</p>
+      <p id="ovAsk">Which one did you <em>see</em>?</p>
+      <button class="card" id="ovB" type="button">Again</button>
+    </div>
+    <div id="after">
+      <p id="roomWord"></p>
+      <button class="card" id="replayB" type="button">Read it again</button>
+      <button class="card" id="againB" type="button">Revise the page</button>
+      <button class="card" id="nextB" type="button">Next passage</button>
+    </div>
+    <p id="invite">Tap a tired phrase. Watch the prints.</p>
+    <div id="passage" aria-live="polite"></div>
+    <p id="prov">Passage: studio draft for this prototype.</p>
+    <nav class="se-rail" aria-label="Page navigation">
+      <a href="arcade.html" aria-label="Back to the arcade">Back</a>
+    </nav>
+  </div>
+</main>
+
+<div id="choice" role="dialog" aria-modal="false" aria-labelledby="chPhrase">
+  <div class="inner">
+    <div id="sheetBar">
+      <p id="chPhrase"></p>
+      <button id="backB" class="navbtn" type="button">Back</button>
+    </div>
+    <div id="cards"></div>
+  </div>
+</div>
+
+<div class="vh" aria-live="polite" id="announce"></div>
+
+<script>
+"use strict";
+/* slot kinds: c = image, a = abstraction, l = lateral cliche,
+   x = planted overused phrase as written, g = a line best left alone */
+var SLOTS = [
+ /* v0.9 DRAFT for founder edit: length no longer predicts the answer.
+    Concrete is shortest in 0 and 1, longest in 2, middle in 3 and 4;
+    the abstraction is the shortest card in 2. */
+ {planted:"quiet as a tomb", kind0:"x", opts:[
+   {t:"quiet except for the fridge", k:"c"},
+   {t:"filled with a silence that seemed to hold its breath", k:"a"},
+   {t:"so quiet you could hear a pin drop", k:"l"}]},
+ {planted:"the years came flooding back", kind0:"x", opts:[
+   {t:"smelled cedar and rubber bands", k:"c"},
+   {t:"felt the weight of everything we had never said to each other", k:"a"},
+   {t:"a wave of memories washed over me", k:"l"}]},
+ {planted:"grinning from ear to ear", kind0:"x", opts:[
+   {t:"squinting into the sun, one hand hooked through the dog's collar", k:"c"},
+   {t:"radiating pure happiness", k:"a"},
+   {t:"happy as a clam", k:"l"}]},
+ {planted:"young and carefree", kind0:"x", opts:[
+   {t:"barefoot, her cigarette hidden behind her knee", k:"c"},
+   {t:"wrapped in an innocence the years would slowly take from them", k:"a"},
+   {t:"without a care in the world", k:"l"}]},
+ {planted:"it was time to say goodbye", kind0:"x", opts:[
+   {t:"I carried the shoebox out to the truck", k:"c"},
+   {t:"we left behind something bigger than any of us could name", k:"a"},
+   {t:"we turned the page", k:"l"}]}
+];
+var LINES = [
+ ["The kitchen was ",0,"."],
+ ["I opened the shoebox and ",1,"."],
+ ["On top was a Polaroid of my father at the lake, ",2,", the dog half out of frame."],
+ ["Under it, the two of them on the porch steps, ",3,"."],
+ ["We loaded the truck, and ",4,"."]
+];
+var state = SLOTS.map(function(s){return {cur:s.planted,kind:s.kind0};});
+var openSlot = -1;
+
+/* ---------- THE GALLERY ---------- */
+/* five polaroids in an overlay; layout adapts to the viewport */
+var FW=110, FH=132, IM=94; /* frame w/h, image square */
+function frameLayout(){ /* v0.8: one row on every width; the page sits under it */
+  return {vb:"0 0 660 170", w:Math.min(window.innerWidth-20,620),
+    frames:[{x:14,y:14},{x:142,y:14},{x:270,y:14},{x:398,y:14},{x:526,y:14}]};
+}
+/* v0.8 THE PAGE IS PLACED BY MEASUREMENT. It starts just under the gallery so
+   the reader lands on the first line, never mid-paragraph. In the overture it
+   sits at the foot of the room so the lamp, the chair and the one print show. */
+function placePage(){
+  var root=document.documentElement, wall=document.getElementById("wallDiv");
+  root.style.setProperty("--barH",Math.round(document.getElementById("bar").getBoundingClientRect().bottom)+8+"px");
+  var wb=wall.getBoundingClientRect(), top;
+  if(mode==="overture"){
+    var pg=document.getElementById("page");
+    var ph=pg.getBoundingClientRect().height;
+    top=Math.max(wb.bottom+10, window.innerHeight-ph-84);
+    /* the rail sits under the card in the overture; land on the card, not the rail */
+  } else {
+    top=(wall.innerHTML?wb.bottom:66)+8;
+  }
+  root.style.setProperty("--pageTop",Math.round(top)+"px");
+}
+
+/* v0.7 THE PHOTOGRAPHS. The line sketches are gone. Each concrete choice
+   develops into a small cut-paper photograph in colour, drawn in a 94x94
+   print: a kitchen at night, the open shoebox, the father at the lake, the
+   two on the porch steps, the box going to the truck. Faces are felt, one
+   colour per person, no features (studio rule). The cliche is a stock
+   photograph; the abstraction is fog. */
+function R(x,y,w,h,f,x2){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'"'+(x2||'')+'/>';}
+function Pth(d,f,x2){return '<path d="'+d+'" fill="'+f+'"'+(x2||'')+'/>';}
+function head(x,y,r,f){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'"/>';}
+function sketch(slot){
+  if(slot===0){ /* the kitchen at night: the refrigerator hums in the dark */
+    return R(0,0,94,94,'#2a3140')+
+      R(0,0,94,64,'#3a4254')+R(6,8,24,22,'#161b28')+'<circle cx="22" cy="15" r="3.4" fill="#e9e2cc"/>'+R(17,8,1.6,22,'#3a4254')+R(6,18,24,1.6,'#3a4254')+
+      R(0,64,94,30,'#6b5a48')+Pth('M0 72 H94 M0 82 H94','none',' stroke="#57483a" stroke-width="1"')+
+      R(40,10,34,70,'#cfe0d2',' rx="3"')+R(70,10,4,70,'#9fb6a8')+R(40,34,34,2,'#9fb6a8')+R(44,16,2.4,12,'#8aa092')+R(44,40,2.4,16,'#8aa092')+
+      R(52,44,10,12,'#f2ead8',' transform="rotate(-6 57 50)"')+Pth('M54 52 l3 -4 l3 4','none',' stroke="#b8452e" stroke-width="1.2"')+
+      '<circle cx="64" cy="20" r="2" fill="#c0392b"/><circle cx="56" cy="24" r="2" fill="#e0b340"/>'+
+      Pth('M40 80 h34 v2 h-34 Z','#ffe9b0',' opacity=".6"')+Pth('M36 82 L78 82 L86 94 L30 94 Z','#ffe9b0',' opacity=".18"')+
+      Pth('M78 30 q4 6 0 12 M83 26 q7 10 0 20','none',' stroke="#9fb6a8" stroke-width="1.2" opacity=".7"');
+  }
+  if(slot===1){ /* the shoebox, open, cedar and old rubber bands */
+    return R(0,0,94,94,'#e6d7b8')+R(0,58,94,36,'#7a5638')+Pth('M0 66 H94 M0 80 H94','none',' stroke="#6a4a30" stroke-width="1"')+
+      Pth('M16 52 L70 52 L70 80 L16 80 Z','#c49a64')+Pth('M70 52 L80 46 L80 74 L70 80 Z','#9c7648')+Pth('M16 52 L26 46 L80 46 L70 52 Z','#4a3222')+
+      R(24,44,20,9,'#f3eee2',' transform="rotate(-8 34 48)"')+R(36,42,20,10,'#e9e0cf',' transform="rotate(5 46 47)"')+R(48,43,18,9,'#f7f1e6',' transform="rotate(-3 57 47)"')+
+      Pth('M34 44 v9 M46 42 v10','none',' stroke="#c0392b" stroke-width="1.6"')+
+      Pth('M10 50 L40 20 L90 30 L78 40 Z','#d8b27a')+Pth('M10 50 L40 20 L42 24 L14 52 Z','#b08956')+
+      R(72,72,14,7,'#a0603a',' rx="1"')+
+      '<ellipse cx="24" cy="86" rx="7" ry="2.4" fill="none" stroke="#c0392b" stroke-width="1.4"/><ellipse cx="44" cy="88" rx="5" ry="1.8" fill="none" stroke="#c0392b" stroke-width="1.2"/>';
+  }
+  if(slot===2){ /* my father at the lake, squinting, the dog half out of frame */
+    return R(0,0,94,94,'#c3d9e6')+'<circle cx="16" cy="14" r="10" fill="#fff4d0" opacity=".9"/>'+
+      Pth('M0 44 L10 30 L18 40 L26 26 L36 40 L46 28 L58 42 L70 30 L82 40 L94 32 L94 50 L0 50 Z','#3f5f4a')+
+      R(0,50,94,24,'#5f8fb0')+Pth('M6 58 h18 M40 64 h26 M70 56 h16','none',' stroke="#bcd6e6" stroke-width="1.4"')+
+      R(0,74,94,20,'#d9c7a0')+
+      Pth('M38 58 L52 58 L54 80 L36 80 Z','#4a6fa5')+Pth('M38 80 L44 80 L44 94 L38 94 Z M46 80 L52 80 L52 94 L46 94 Z','#a8966c')+
+      head(45,51,6.4,'#F4C542')+Pth('M38 46 q7 -5 14 0 v2 h-14 Z','#5a4632')+
+      Pth('M52 60 L60 50 L58 46 L50 56 Z','#4a6fa5')+'<ellipse cx="57" cy="46" rx="4.2" ry="2" fill="#D9A826"/>'+
+      Pth('M38 62 L30 74 L33 76 L41 66 Z','#4a6fa5')+
+      Pth('M78 66 q8 -4 16 0 v16 h-16 Z','#8a5a3a')+Pth('M78 70 q-8 -8 -4 -14','none',' stroke="#8a5a3a" stroke-width="2.4" stroke-linecap="round"')+
+      R(78,80,3,10,'#6e4630')+R(88,80,3,10,'#6e4630')+R(76,66,4,4,'#c0392b')+
+      Pth('M32 74 L36 74','none',' stroke="#6e4630" stroke-width="1"');
+  }
+  if(slot===3){ /* the two of them barefoot on the porch steps, one cigarette */
+    return R(0,0,94,94,'#e8e0cf')+Pth('M0 10 H94 M0 20 H94 M0 30 H94 M0 40 H94','none',' stroke="#cfc4ad" stroke-width="1"')+
+      R(60,4,26,46,'#2a2f35')+Pth('M62 6 h22 v42 h-22 Z','none',' stroke="#6b5a48" stroke-width="1.6"')+
+      R(0,50,94,10,'#9c8f7a')+R(0,60,94,12,'#b3a58c')+R(0,72,94,22,'#c7b99d')+R(0,50,94,2,'#7c705e')+R(0,60,94,2,'#8f8270')+R(0,72,94,2,'#a39478')+
+      Pth('M18 38 L32 38 L34 58 L16 58 Z','#5b7fa6')+head(25,32,5.6,'#FF7F6B')+Pth('M19 30 q6 -8 12 0 l0 6 q-6 -4 -12 0 Z','#3b2a1c')+
+      Pth('M18 58 L30 58 L30 64 L20 64 Z','#5b7fa6')+Pth('M20 64 l0 9 h4 l0 -9 Z M27 64 l0 9 h4 l0 -9 Z','#FF7F6B')+
+      Pth('M40 34 L54 34 L55 54 L39 54 Z','#e9dcbc')+head(47,28,5.6,'#A77BD6')+Pth('M41 26 q6 -6 12 0 v3 h-12 Z','#7a5638')+
+      Pth('M39 54 L55 54 L54 62 L40 62 Z','#3f5a6b')+Pth('M41 62 v8 h4 v-8 Z M49 62 v8 h4 v-8 Z','#A77BD6')+
+      Pth('M54 40 L62 36','none',' stroke="#e9dcbc" stroke-width="3" stroke-linecap="round"')+R(62,34,6,1.6,'#f3eee2')+R(67.4,34,1,1.6,'#e0662b')+
+      Pth('M69 33 q3 -6 -1 -10 q-3 -4 1 -9','none',' stroke="#9aa0a6" stroke-width="1.2" opacity=".75"');
+  }
+  /* slot 4: I carried the shoebox to the truck */
+  return R(0,0,94,94,'#e7b88a')+R(0,40,94,6,'#c9936a')+R(0,46,94,48,'#8c8a86')+R(0,46,94,2,'#6e6c69')+
+    Pth('M40 40 L58 40 L64 30 L78 30 L84 42 L90 42 L90 64 L40 64 Z','#a33b2a')+Pth('M62 32 L76 32 L80 42 L60 42 Z','#2a2f38')+
+    R(40,40,24,4,'#7f2c1f')+R(44,34,12,8,'#c49a64')+R(52,30,10,10,'#b8864e')+
+    '<circle cx="52" cy="66" r="7" fill="#1f2226"/><circle cx="52" cy="66" r="2.6" fill="#a8a59c"/><circle cx="80" cy="66" r="7" fill="#1f2226"/><circle cx="80" cy="66" r="2.6" fill="#a8a59c"/>'+
+    Pth('M14 52 L26 52 L28 72 L12 72 Z','#2f5d62')+head(20,46,5.6,'#6FA8DC')+Pth('M14 44 q6 -6 12 0 v2 h-12 Z','#3b2a1c')+
+    Pth('M13 72 l-2 16 h4 l3 -16 Z M22 72 l3 16 h4 l-2 -16 Z','#3a3f46')+
+    R(24,54,16,11,'#c49a64')+Pth('M24 54 L28 51 L44 51 L40 54 Z','#d8b27a')+R(30,54,1.4,11,'#c0392b')+
+    Pth('M26 58 L32 60','none',' stroke="#2f5d62" stroke-width="3" stroke-linecap="round"');
+}
+function placeholderArt(){ /* the stock photo everyone has already seen:
+  a sunset postcard, the same one in every frame */
+  return R(0,0,94,94,'#f0b46a')+R(0,0,94,22,'#e88a5a')+R(0,22,94,18,'#f2a066')+
+  '<circle cx="47" cy="58" r="17" fill="#fbe3a0"/>'+R(0,52,94,3,'#f0b46a')+R(0,46,94,2,'#f0b46a')+
+  R(0,60,94,34,'#3d6f8e')+Pth('M24 66 h46 M30 72 h34 M36 78 h22','none',' stroke="#fbe3a0" stroke-width="2" opacity=".75"')+
+  Pth('M72 94 Q74 70 70 44 L73 44 Q78 70 77 94 Z','#2a2420')+
+  Pth('M71 44 q-14 -6 -22 4 q10 -4 22 -2 Z M72 44 q12 -10 22 -4 q-12 0 -22 6 Z M71 43 q-8 -12 -18 -12 q10 4 18 14 Z M72 43 q6 -12 16 -14 q-8 6 -15 15 Z','#2a2420')+
+  Pth('M8 18 q4 -3 8 0 q4 -3 8 0 M30 12 q3 -2 6 0 q3 -2 6 0','none',' stroke="#2a2420" stroke-width="1.3"');
+}
+function milkArt(){ /* abstraction: a print the fog got to first. Torn-paper
+  mist three sheets deep over a horizon that never resolves */
+  return '<rect x="0" y="0" width="94" height="94" fill="var(--milk)"/>'+
+  '<path d="M0 54 Q24 50 47 53 T94 52" stroke="var(--muted)" fill="none" stroke-width="1.6" opacity=".3"/>'+
+  '<path d="M0 30 q10 -8 21 -3 q8 -9 20 -5 q8 -7 17 -2 q11 -6 18 2 q9 -3 18 3 l0 14 -94 0 Z" fill="var(--milk2)" opacity=".85"/>'+
+  '<path d="M0 50 q9 -9 19 -4 q7 -11 19 -7 q6 -8 15 -5 q10 -7 16 1 q9 -3 25 4 l0 22 q-11 9 -23 5 q-9 7 -20 3 q-11 7 -22 1 q-10 5 -29 -3 Z" fill="var(--milk2)" opacity=".95"/>'+
+  '<path d="M0 66 q12 -8 22 -3 q9 -8 20 -4 q10 -6 18 0 q10 -4 34 3 l0 32 -94 0 Z" fill="var(--panel)" opacity=".8"/>'+
+  '<path d="M0 80 q14 -7 26 -2 q11 -6 22 -1 q12 -5 20 2 q10 -2 26 3 l0 12 -94 0 Z" fill="var(--milk2)" opacity=".9"/>';
+}
+function mindArt(){ /* mnemonic: the gallery is the reader's mind - a
+  paper-cut head in profile holding one developed photograph */
+  return '<path d="M84 128 L84 102 Q98 94 97 74 Q98 40 68 30 Q36 20 24 46 Q14 66 24 80 L18 90 Q17 95 24 96 L30 97 Q28 112 42 114 L42 128 Z" '+
+    'fill="var(--chair2)"/>'+
+  '<path d="M84 128 L84 102 Q98 94 97 74 Q97 52 82 40 Q90 56 88 74 Q87 92 74 100 L74 128 Z" fill="var(--chair)"/>'+
+  /* the photograph, held in the mind */
+  '<g transform="translate(42,46) rotate(-3)">'+
+  '<rect x="-3" y="-3" width="42" height="50" fill="var(--panel)"/>'+
+  '<rect x="0" y="0" width="36" height="36" fill="var(--mat)"/>'+
+  '<rect x="3" y="3" width="30" height="30" fill="var(--panel)"/>'+
+  '<path d="M11 10 L25 10 L23 6 L13 6 Z" fill="var(--lampshade)"/>'+
+  '<line x1="18" y1="10" x2="18" y2="24" stroke="var(--ink)" stroke-width="2"/>'+
+  '<path d="M12 26 q6 -3 12 0" stroke="var(--ink)" stroke-width="2" fill="none"/>'+
+  '<circle cx="18" cy="15" r="9" fill="var(--glow)"/>'+
+  '</g>';
+}
+/* ---------- OVERTURE ---------- */
+var mode="overture", ovStage=0;
+var OV_A="Something unspoken hung over the crowd on the platform.";
+var OV_C="The townspeople drew back enough to make room for it and then formed a close semicircle about it, looking curiously at the palm leaf which lay across the black cover.";
+function ovSketch(){ /* the palm leaf on the black cover; the semicircle of townspeople, snow on the platform */
+  var o=R(0,0,94,94,'#46506a')+'<g fill="#e9e6de">'+'<circle cx="12" cy="10" r="1"/><circle cx="40" cy="6" r="1"/><circle cx="70" cy="14" r="1"/><circle cx="84" cy="30" r="1"/><circle cx="24" cy="28" r="1"/></g>'+
+    R(0,56,94,38,'#d8d3c6')+Pth('M0 62 H94 M0 72 H94 M0 84 H94','none',' stroke="#b9b2a3" stroke-width="1"');
+  var ppl=[[12,44,'#F4C542'],[28,38,'#52C3C9'],[46,36,'#FF7F6B'],[64,38,'#A77BD6'],[80,44,'#6FA8DC']];
+  ppl.forEach(function(p){ o+=Pth('M'+(p[0]-7)+' '+(p[1]+22)+' L'+(p[0]-5)+' '+(p[1]+6)+' L'+(p[0]+5)+' '+(p[1]+6)+' L'+(p[0]+7)+' '+(p[1]+22)+' Z','#1f2430')+head(p[0],p[1],4.4,p[2])+Pth('M'+(p[0]-5)+' '+(p[1]-2)+' h10 v-3 h-10 Z','#1a1d24'); });
+  o+=Pth('M10 76 L22 64 L72 64 L84 76 L72 88 L22 88 Z','#15161a')+Pth('M24 76 Q46 64 70 70','none',' stroke="#5f8a4a" stroke-width="2.6"');
+  o+=Pth('M30 74 L34 67 M37 72 L41 65 M44 70 L48 64 M51 69 L55 64 M58 69 L62 65','none',' stroke="#7aa05e" stroke-width="2"');
+  return o;
+}
+function buildOvWall(){ /* v0.8: one print pegged on the gallery's own line */
+  var w=Math.min(window.innerWidth-20,620), vbw=660;
+  var h=Math.round(w*(170/660));
+  var x=(vbw-FW)/2;
+  var html='<svg viewBox="0 0 660 170" width="'+w+'" height="'+h+'">'+
+    '<defs><filter id="osh" x="-20%" y="-20%" width="140%" height="150%">'+
+    '<feDropShadow dx="2" dy="6" stdDeviation="4" flood-color="#000000" flood-opacity=".33"/>'+
+    '</filter></defs>'+
+    '<path d="M-10 6 Q330 16 670 6" fill="none" stroke="#d8c8a4" stroke-width="2"/>'+
+    '<g transform="translate('+x+',14) rotate(-2)" filter="url(#osh)">'+
+    '<rect x="-4" y="-4" width="'+(FW+8)+'" height="'+(FH+8)+'" fill="#f6f1e4"/>'+
+    '<rect x="'+(FW/2-3)+'" y="-12" width="6" height="16" rx="1.4" fill="#b08956"/><rect x="'+(FW/2-.6)+'" y="-12" width="1.2" height="16" fill="#7a5a36"/>'+
+    '<g id="photoO" transform="translate(8,8)"></g>'+
+    '</g></svg>';
+  document.getElementById("wallDiv").innerHTML=html;
+  paintOv(false);
+}
+function clipArt(a){return '<svg x="0" y="0" width="'+IM+'" height="'+IM+'" viewBox="0 0 94 94">'+a+'</svg>';}
+function paintOv(animate){
+  var ph=document.getElementById("photoO"); if(!ph){return;}
+  var art=(ovStage===0)?milkArt():ovSketch();
+  ph.innerHTML='<rect x="0" y="0" width="'+IM+'" height="'+IM+'" fill="var(--panel)"/>'+clipArt(art);
+  if(animate){ph.classList.remove("develop"); void ph.getBoundingClientRect();
+    ph.classList.add("develop");}
+}
+function ovAdvance(){
+  if(ovStage===0){
+    ovStage=1;
+    document.getElementById("ovLine").textContent="“"+OV_C+"”";
+    document.getElementById("ovLine").classList.add("fadein");
+    paintOv(true);
+    document.getElementById("ovAttr").style.display="block";
+    document.getElementById("ovAsk").style.display="block";
+    document.getElementById("ovB").textContent="Your turn";
+    document.getElementById("announce").textContent=OV_C+" Which one did you see?";
+    placePage();
+  } else { endOverture(); }
+}
+function endOverture(){
+  mode="game";
+  document.getElementById("overture").classList.remove("on");
+  document.getElementById("invite").style.display="block";
+  document.getElementById("passage").style.display="block";
+  document.getElementById("prov").style.display="block";
+  document.getElementById("readB").textContent="Read it to the room";
+  buildWall(); relayoutRoom(); paintLamp();
+  window.scrollTo(0,0); placePage();
+  document.getElementById("announce").textContent="Tap a tired phrase. Watch the prints.";
+}
+/* ---------- SPLASH ---------- */
+function miniFrame(art){
+  return '<svg viewBox="0 0 118 140" width="86" height="102">'+
+    '<rect x="2" y="2" width="114" height="136" fill="var(--panel)" stroke="var(--edge)" stroke-width="2.5"/>'+
+    '<g transform="translate(12,12)">'+
+    '<rect x="0" y="0" width="94" height="94" fill="var(--panel)"/>'+art+
+    '</g></svg>';
+}
+function buildSplash(){
+  document.getElementById("splashFrames").innerHTML=
+    miniFrame(sketch(0))+miniFrame(milkArt())+miniFrame(placeholderArt())+
+    '<svg viewBox="0 0 112 140" width="82" height="102">'+mindArt()+'</svg>';
+}
+function startSplash(){
+  mode="splash";
+  document.getElementById("page").style.display="none";
+  document.getElementById("splash").classList.add("on");
+  document.getElementById("overture").classList.remove("on");
+  document.getElementById("invite").style.display="none";
+  document.getElementById("passage").style.display="none";
+  document.getElementById("prov").style.display="none";
+  document.getElementById("after").style.display="none";
+  document.getElementById("actbar").classList.add("off");
+  document.getElementById("wallDiv").innerHTML="";
+  buildSplash();
+}
+function startOverture(){
+  document.getElementById("splash").classList.remove("on");
+  document.getElementById("page").style.display="block";
+  document.getElementById("actbar").classList.remove("off");
+  mode="overture"; ovStage=0;
+  document.getElementById("overture").classList.add("on");
+  document.getElementById("invite").style.display="none";
+  document.getElementById("passage").style.display="none";
+  document.getElementById("prov").style.display="none";
+  document.getElementById("after").style.display="none";
+  document.getElementById("ovLine").textContent="“"+OV_A+"”";
+  document.getElementById("readB").textContent="Skip";
+  document.getElementById("ovAsk").innerHTML="Which one did you <em>see</em>?";
+  buildOvWall(); relayoutRoom(); window.scrollTo(0,0); placePage();
+}
+function buildWall(){
+  if(mode==="splash"){return;}
+  if(mode==="overture"){buildOvWall();return;}
+  var lay=frameLayout();
+  var h=Math.round(lay.w*(parseInt(lay.vb.split(" ")[3],10)/parseInt(lay.vb.split(" ")[2],10)));
+  var html='<svg viewBox="'+lay.vb+'" width="'+lay.w+'" height="'+h+'">'+
+    '<defs><filter id="fsh" x="-20%" y="-20%" width="140%" height="150%">'+
+    '<feDropShadow dx="2" dy="6" stdDeviation="4" flood-color="#000000" flood-opacity=".33"/>'+
+    '</filter></defs>';
+  /* v0.7: the gallery hangs on a line, pegged like prints drying */
+  var rows={}; lay.frames.forEach(function(f){rows[f.y]=1;});
+  var vbw=parseInt(lay.vb.split(" ")[2],10);
+  Object.keys(rows).forEach(function(y){ y=+y;
+    html+='<path d="M-10 '+(y-8)+' Q'+(vbw/2)+' '+(y+2)+' '+(vbw+10)+' '+(y-8)+'" fill="none" stroke="#d8c8a4" stroke-width="2"/>'; });
+  lay.frames.forEach(function(f,i){
+    html+='<g transform="translate('+f.x+','+f.y+') rotate('+((i%2)?2:-2)+')" filter="url(#fsh)">'+
+      '<rect id="fhl'+i+'" x="-10" y="-10" width="'+(FW+20)+'" height="'+(FH+20)+'" fill="none" stroke="var(--edge)" stroke-width="5" opacity="0"/>'+
+      '<rect x="-4" y="-4" width="'+(FW+8)+'" height="'+(FH+8)+'" fill="#f6f1e4"/>'+
+      '<rect x="'+(FW/2-3)+'" y="-12" width="6" height="16" rx="1.4" fill="#b08956"/><rect x="'+(FW/2-.6)+'" y="-12" width="1.2" height="16" fill="#7a5a36"/>'+
+      '<g id="photo'+i+'" transform="translate(8,8)"></g>'+
+      '</g>';
+  });
+  html+='</svg>';
+  document.getElementById("wallDiv").innerHTML=html;
+  for(var i=0;i<5;i++){paintPhoto(i,false);}
+}
+/* keep the lamp and window inside the visible slice of the room */
+function relayoutRoom(){
+  var w=window.innerWidth,h=window.innerHeight;
+  var scale=Math.max(w/1000,h/700);
+  var visW=w/scale, x0=500-visW/2, x1=500+visW/2;
+  var lampDx=Math.max(0,(x0+80)-180);
+  var winDx=Math.min(0,(x1-110)-825);
+  document.getElementById("lampG").setAttribute("transform","translate("+lampDx+",0)");
+  document.getElementById("windowG").setAttribute("transform","translate("+winDx+",0)");
+}
+window.addEventListener("resize",function(){buildWall();relayoutRoom();paintLamp();placePage();});
+function paintPhoto(i,animate){
+  var ph=document.getElementById("photo"+i); if(!ph){return;}
+  var kind=state[i].kind; var art;
+  if(kind==="c"||kind==="g"){art=sketch(i);}
+  else if(kind==="a"){art=milkArt();}
+  else{art=placeholderArt();}
+  ph.innerHTML='<rect x="0" y="0" width="'+IM+'" height="'+IM+'" fill="var(--panel)"/>'+clipArt(art);
+  if(animate){
+    ph.classList.remove("develop"); void ph.getBoundingClientRect();
+    ph.classList.add("develop");
+  }
+}
+function buildBooks(){
+  var g=document.getElementById("books"); if(!g||g.childNodes.length){return;}
+  var cols=["#2f5d62","#b8452e","#d8a646","#6b4b5b","#e9dcbc","#3f5f7b","#7a3a2c","#8fa38f","#c98a3e"], o="", seed=7;
+  function rnd(){seed=(seed*9301+49297)%233280;return seed/233280;}
+  [160,230,304,378].forEach(function(top){ var x=418;
+    while(x<564){ var w=7+rnd()*9, h=44+rnd()*18; if(x+w>566)break;
+      if(rnd()<.12){ o+='<rect x="'+x+'" y="'+(top+62-h*.7)+'" width="'+(h*.7)+'" height="'+w+'" fill="'+cols[Math.floor(rnd()*cols.length)]+'"/>'; x+=h*.7+2; continue; }
+      o+='<rect x="'+x.toFixed(1)+'" y="'+(top+62-h).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" fill="'+cols[Math.floor(rnd()*cols.length)]+'"/>';
+      o+='<rect x="'+x.toFixed(1)+'" y="'+(top+62-h*.8).toFixed(1)+'" width="'+w.toFixed(1)+'" height="2" fill="#000" opacity=".18"/>';
+      x+=w+.8; } });
+  g.innerHTML=o;
+  var t=document.getElementById("tableG");
+  if(t&&!document.getElementById("teaSteam")){
+    var ns="http://www.w3.org/2000/svg", st=document.createElementNS(ns,"g"); st.id="teaSteam";
+    st.innerHTML='<path class="steam" d="M682 466 q-4 -8 0 -16 q4 -8 0 -16" fill="none" stroke="#f3eee2" stroke-width="2.4" stroke-linecap="round"/><path class="steam" d="M688 466 q4 -8 0 -16 q-4 -8 0 -16" fill="none" stroke="#f3eee2" stroke-width="2.4" stroke-linecap="round"/><path class="steam" d="M694 466 q-4 -8 0 -16 q4 -8 0 -16" fill="none" stroke="#f3eee2" stroke-width="2.4" stroke-linecap="round"/>';
+    t.parentNode.insertBefore(st,t.nextSibling);
+  }
+}
+function paintLamp(){
+  buildBooks();
+  var c=0; state.forEach(function(s){if(s.kind==="c"||s.kind==="g"){c++;}});
+  var glow=document.getElementById("glow");
+  var r=90+28*c;
+  glow.setAttribute("rx",r); glow.setAttribute("ry",r);
+  var cone=document.getElementById("cone"); if(cone){cone.style.opacity=(.35+.13*c).toFixed(2);}
+}
+/* ---------- PASSAGE ---------- */
+function render(){
+  var pass=document.getElementById("passage"); pass.innerHTML="";
+  LINES.forEach(function(L,li){
+    var p=document.createElement("p"); p.className="line"; p.dataset.line=li;
+    L.forEach(function(part){
+      if(typeof part==="string"){ p.appendChild(document.createTextNode(part)); }
+      else{
+        var b=document.createElement("span");
+        b.className="phhit"; b.dataset.slot=part;
+        b.setAttribute("role","button"); b.tabIndex=0;
+        b.setAttribute("aria-label","Change this line: "+state[part].cur);
+        var slip=document.createElement("span"); slip.className="ph";
+        slip.textContent=state[part].cur; b.appendChild(slip);
+        b.addEventListener("click",function(){openChoice(part);});
+        b.addEventListener("keydown",function(e){
+          if(e.key==="Enter"||e.key===" "){e.preventDefault();openChoice(part);}});
+        p.appendChild(b);
+      }
+    });
+    pass.appendChild(p);
+  });
+}
+function shuffle(a){var i,j,t;for(i=a.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=a[i];a[i]=a[j];a[j]=t;}return a;}
+var order = SLOTS.map(function(s){
+  var all=s.opts.map(function(o,i){return i;}); return shuffle(all);});
+
+function openChoice(idx){
+  openSlot=idx;
+  var s=SLOTS[idx];
+  document.getElementById("chPhrase").textContent="“"+state[idx].cur+"”";
+  var wrap=document.getElementById("cards"); wrap.innerHTML="";
+  order[idx].forEach(function(oi){
+    var o=s.opts[oi];
+    var b=document.createElement("button");
+    b.type="button"; b.className="card"; b.textContent=o.t;
+    b.addEventListener("click",function(){pick(o.t,o.k);});
+    wrap.appendChild(b);
+  });
+  var keep=document.createElement("button");
+  keep.type="button"; keep.className="card keep"; keep.textContent="Keep it";
+  keep.addEventListener("click",function(){pick(SLOTS[idx].planted,SLOTS[idx].kind0);});
+  wrap.appendChild(keep);
+  document.getElementById("choice").classList.add("open");
+  try{document.getElementById("backB").focus({preventScroll:true});}catch(e){}
+}
+function closeChoice(){
+  document.getElementById("choice").classList.remove("open");
+}
+function pick(text,kind){
+  state[openSlot].cur=text; state[openSlot].kind=kind;
+  var slot=openSlot;
+  closeChoice(); render();
+  document.getElementById("invite").style.display="none"; /* it has done its job */
+  paintPhoto(slot,true); paintLamp();
+  document.getElementById("announce").textContent="Line updated: "+text;
+  var b=document.querySelector('.phhit[data-slot="'+slot+'"]');
+  if(b){try{b.focus({preventScroll:true});}catch(e){b.focus();}}
+}
+/* ---------- THE READING ---------- */
+var reading=false;
+function readAloud(){
+  if(reading){return;} reading=true;
+  document.getElementById("after").style.display="none";
+  var lines=[].slice.call(document.querySelectorAll("#passage .line"));
+  var rm=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var fogLevel=0;
+  function lineKinds(li){
+    var ks=[]; LINES[li].forEach(function(part){
+      if(typeof part!=="string"){ks.push(state[part].kind);}});
+    return ks;
+  }
+  function frameSpot(li){
+    /* the images illustrate the story: light the frame whose line is read */
+    for(var j=0;j<5;j++){
+      var hl=document.getElementById("fhl"+j);
+      if(hl){hl.setAttribute("opacity",(li===j)?"1":"0");}
+    }
+  }
+  function react(li){
+    var ks=lineKinds(li);
+    if(ks.indexOf("a")>-1){fogLevel+=0.28;}
+    if(ks.indexOf("c")>-1||ks.indexOf("g")>-1){fogLevel=Math.max(0,fogLevel-0.1);}
+    document.getElementById("fog").style.opacity=Math.min(fogLevel,0.85);
+  }
+  function finish(){
+    lines.forEach(function(p){p.classList.remove("reading-now");});
+    frameSpot(-1);
+    var c=0,a=0,l=0,x=0,g=0;
+    state.forEach(function(s){
+      if(s.kind==="c"){c++;} if(s.kind==="a"){a++;}
+      if(s.kind==="l"){l++;} if(s.kind==="x"){x++;} if(s.kind==="g"){g++;}
+    });
+    var word;
+    if(a>=2){
+      word="The fog filled the room before the last line. The page waits.";
+    } else if(l+x>=2){
+      word="The gallery came out covered in pictures anyone could have taken. Clean frames, and nothing in them that belongs to anyone. The page waits.";
+      document.getElementById("fog").style.opacity=0;
+    } else if(a===0&&l===0&&x===0){
+      word="The lamp burned to the last word, and every photograph in the gallery held.";
+      document.getElementById("fog").style.opacity=0;
+    } else {
+      word="The lamp held through most of it. A frame or two in the gallery never quite developed. The page waits.";
+    }
+    if(a===0&&l===0&&x===0){ /* win-state art: the lamp flares to fill the room */
+      var gl=document.getElementById("glow");
+      gl.setAttribute("rx",300); gl.setAttribute("ry",300);
+    }
+    document.getElementById("roomWord").textContent=word;
+    document.getElementById("after").style.display="block";
+    document.getElementById("invite").style.display="none";
+    window.scrollTo(0,0); placePage();
+    document.getElementById("announce").textContent=word;
+    reading=false;
+  }
+  if(rm){lines.forEach(function(p,li){react(li);}); finish(); return;}
+  var i=0;
+  function step(){
+    lines.forEach(function(p){p.classList.remove("reading-now");});
+    if(i>=lines.length){finish();return;}
+    lines[i].classList.add("reading-now"); react(i); frameSpot(i);
+    try{lines[i].scrollIntoView({block:"nearest"});}catch(e){}
+    i++; setTimeout(step,1700);
+  }
+  step();
+}
+/* ---------- comfort ladder ---------- */
+/* three modes on one button: Paper -> Dim -> Night -> Paper */
+var STOPS=["paper","dim","night"], STOPNAME={paper:"Paper",dim:"Dim",night:"Night"};
+function curStop(){var t=document.documentElement.getAttribute("data-stop");
+  return STOPS.indexOf(t)>=0?t:"paper";}
+function syncStop(){
+  var m=curStop(), n=STOPS[(STOPS.indexOf(m)+1)%STOPS.length], b=document.getElementById("darkBtn");
+  b.setAttribute("data-mode",m);
+  b.setAttribute("aria-label","Mode: "+STOPNAME[m]+". Tap for "+STOPNAME[n]+".");
+}
+function setStop(s){
+  document.documentElement.setAttribute("data-stop",s);
+  try{localStorage.setItem("rl.stop",s);}catch(e){}
+  syncStop();
+}
+document.getElementById("darkBtn").addEventListener("click",function(e){
+  e.stopPropagation();
+  setStop(STOPS[(STOPS.indexOf(curStop())+1)%STOPS.length]);
+});
+document.getElementById("backB").addEventListener("click",closeChoice);
+function freshPassage(){
+  /* next sample: rotates the passage bank (one passage in this prototype;
+     the D3 bank slots in here) with fresh card order */
+  closeChoice();
+  state=SLOTS.map(function(s){return {cur:s.planted,kind:s.kind0};});
+  order=SLOTS.map(function(s){
+    var all=s.opts.map(function(o,i){return i;}); return shuffle(all);});
+  document.getElementById("after").style.display="none";
+  document.getElementById("invite").style.display="block";
+  document.getElementById("fog").style.opacity=0;
+  render(); buildWall(); paintLamp(); window.scrollTo(0,0); placePage();
+}
+document.getElementById("nextB").addEventListener("click",freshPassage);
+document.getElementById("replayB").addEventListener("click",function(){
+  document.getElementById("after").style.display="none";
+  readAloud();
+});
+document.getElementById("readB").addEventListener("click",function(){
+  if(mode==="overture"){endOverture();return;}
+  readAloud();
+});
+document.getElementById("ovB").addEventListener("click",ovAdvance);
+document.getElementById("beginB").addEventListener("click",startOverture);
+/* tap anywhere: the splash and the overture advance on any tap that is not
+   already a control (Home, Light and the buttons keep their own jobs) */
+document.getElementById("splash").addEventListener("click",function(e){
+  if(e.target.closest("button")) return; if(mode==="splash") startOverture();
+});
+document.getElementById("overture").addEventListener("click",function(e){
+  if(e.target.closest("button")) return; if(mode==="overture") ovAdvance();
+});
+document.getElementById("againB").addEventListener("click",function(){
+  document.getElementById("after").style.display="none";
+  document.getElementById("invite").style.display="block";
+  document.getElementById("fog").style.opacity=0;
+  paintLamp();
+  window.scrollTo(0,0); placePage();
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){closeChoice();}
+});
+var saved=null; try{saved=localStorage.getItem("rl.stop");}catch(e){}
+if(saved){setStop(saved);}
+else if(window.matchMedia("(prefers-color-scheme: dark)").matches){setStop("night");}
+syncStop();
+render(); startSplash(); relayoutRoom(); paintLamp(); placePage();
+</script>
+</body>
+</html>
