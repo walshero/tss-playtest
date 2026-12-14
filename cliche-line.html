@@ -106,6 +106,35 @@
   .se-rail a:focus-visible{outline:3px solid var(--se-focus);outline-offset:2px;}
   .se-stamp{position:relative;z-index:1;text-align:center;font-family:"Helvetica Neue",Arial,sans-serif;font-size:12px;
     color:var(--se-muted);background:var(--paper);margin:0;padding:0 16px 22px;letter-spacing:.04em;}
+
+/* ZOOM FIT (2026-12-14, Studio Senses): at 150% and 200% text the score row ran
+   past the stage edge; it now wraps to a second row instead. */
+#hud{flex-wrap:wrap;row-gap:2px}
+/* PHONE SCREENS (2026-12-14, Studio Senses). The stage keeps its 3:2 box, so on a phone
+   the start, wave, win and game-over cards were taller than the box: the title was cut
+   off at the top and the main button was hidden or sat under the footer tag. On narrow
+   screens each card now opens as a full-screen card that scrolls, under the studio
+   header, with the way back to the Cliche cabinet pinned at the bottom left. The canvas
+   box is left alone, so play is unchanged. */
+@media (max-width:760px){
+  body:has(#stage .screen:not(.hidden)) .se-stagewrap,
+  body:has(#stage .screen:not(.hidden)) .se-main,
+  body:has(#stage .screen:not(.hidden)) #stage{z-index:2147482600}
+  body:has(#stage .screen:not(.hidden)) .se-chrome{z-index:2147482700}
+  #stage .screen{position:fixed;inset:0;overflow-y:auto;overscroll-behavior:contain;
+    justify-content:flex-start;padding:120px 20px 84px;z-index:2147482600}
+  #stage .screen>:first-child{margin-top:auto}
+  #stage .screen>:last-child{margin-bottom:auto}
+  body:has(#stage .screen:not(.hidden)) #stage .tag{visibility:hidden}
+  /* the page stamp stays readable above the card; the score row waits for play */
+  body:has(#stage .screen:not(.hidden)) .se-stamp{position:relative;z-index:2147482700;padding:0 12px}
+  body:has(#stage .screen:not(.hidden)) #hud{visibility:hidden}
+  body:has(#stage .screen:not(.hidden)) .tsp-rot{display:none!important}
+  body:has(#stage .screen:not(.hidden)) #stage>a[href="cliche-cowpaths.html"]{position:fixed!important;
+    bottom:12px!important;left:12px!important;top:auto!important;z-index:2147482601!important;
+    display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:22px;
+    background:#1b1815;border:1px solid #6b645a;color:#d9d2c4!important}
+}
 </style>
 <style>
 /* LAB STATUS — founder ruling 2026-08-27. This build is an experiment on the
@@ -456,9 +485,18 @@
     hint.innerHTML = '<span class="rk">↻</span>' +
       '<span>Turn sideways for more room</span>' +
       '<button type="button" aria-label="Dismiss">×</button>';
-    hint.querySelector("button").addEventListener("click", function () {
+    function dismiss() {
       root.classList.add("tsp-rot-dismissed");
-    });
+      try { sessionStorage.setItem("tsp-rot-dismissed", "1"); } catch (e) {}
+    }
+    try { if (sessionStorage.getItem("tsp-rot-dismissed")) root.classList.add("tsp-rot-dismissed"); } catch (e) {}
+    hint.querySelector("button").addEventListener("click", dismiss);
+    // Steps aside on its own after 6 seconds or at the first touch elsewhere,
+    // so it never sits over game text (Studio Senses, 2026-12-14).
+    setTimeout(dismiss, 6000);
+    d.addEventListener("pointerdown", function (e) {
+      if (!hint.contains(e.target)) dismiss();
+    }, { once: true, capture: true });
     d.body.appendChild(hint);
   }
 

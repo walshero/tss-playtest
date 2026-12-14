@@ -259,6 +259,19 @@
   padding:2px 8px;margin-right:2px;border:2px dashed #f3c675;border-radius:4px;background:#241a11;color:#f3c675;
   font:700 18px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.09em;white-space:nowrap}
 @media print{ .tsp-labchip{background:#fff;color:#000;border-color:#000} }
+/* At 200% zoom a phone is about 195px wide and the LAB chip ran 40px past the
+   header (Studio Senses, 2026-12-14). There the chip takes its own row under the
+   Studio and Cabinet buttons, smaller, and the spiral mark steps aside. */
+@media (max-width:300px){.se-chrome:has(.tsp-labchip){display:flex;flex-wrap:wrap;justify-content:space-between;row-gap:6px}
+  .se-chrome .se-brand:has(.tsp-labchip){order:9;flex:1 0 100%;justify-content:center}
+  .se-chrome:has(.tsp-labchip) .se-home{padding:8px 10px}
+  .se-brand:has(.tsp-labchip) svg{display:none}
+  .tsp-labchip{font-size:13px;min-height:24px;padding:1px 5px;letter-spacing:.06em}}
+/* ZOOM FIT and FOCUS FIT (2026-12-14, Studio Senses): the pull-quote heading
+   wraps at 200% text, and the skip link shows above the sticky header. */
+.pull{padding-left:clamp(14px,6vw,28px);padding-right:clamp(14px,6vw,28px)}.pull h3{overflow-wrap:anywhere;hyphens:auto}
+.skip:focus,.skip:focus-visible{z-index:2147483000}
+html{scroll-padding-top:88px}
 </style>
 </head>
 <body>
@@ -663,7 +676,7 @@
         <rect width="1080" height="220" fill="#0e4b5a"/>
         <g fill="#e6b53c"><rect x="70" y="70" width="150" height="80" rx="10"/><rect x="70" y="70" width="150" height="24" rx="10" fill="#c8961e"/></g>
         <g fill="#e6b53c"><rect x="70" y="70" width="0" height="0"/></g>
-        <g fill="#f3e7c9" font-family="Georgia" font-size="18" text-anchor="middle"><text x="145" y="120">EN090</text></g>
+        
         <g fill="#e6b53c"><rect x="70" y="70" width="150" height="80" rx="10" fill="none"/></g>
         <g fill="#e6b53c"><rect x="70" y="70" width="150" height="0"/></g>
         <g fill="#e6b53c"><rect x="465" y="40" width="150" height="140" rx="12"/><rect x="465" y="40" width="150" height="30" rx="12" fill="#c8961e"/></g>
@@ -1191,9 +1204,18 @@ See you in [MONTH].
     hint.innerHTML = '<span class="rk">↻</span>' +
       '<span>Turn sideways for more room</span>' +
       '<button type="button" aria-label="Dismiss">×</button>';
-    hint.querySelector("button").addEventListener("click", function () {
+    function dismiss() {
       root.classList.add("tsp-rot-dismissed");
-    });
+      try { sessionStorage.setItem("tsp-rot-dismissed", "1"); } catch (e) {}
+    }
+    try { if (sessionStorage.getItem("tsp-rot-dismissed")) root.classList.add("tsp-rot-dismissed"); } catch (e) {}
+    hint.querySelector("button").addEventListener("click", dismiss);
+    // Steps aside on its own after 6 seconds or at the first touch elsewhere,
+    // so it never sits over game text (Studio Senses, 2026-12-14).
+    setTimeout(dismiss, 6000);
+    d.addEventListener("pointerdown", function (e) {
+      if (!hint.contains(e.target)) dismiss();
+    }, { once: true, capture: true });
     d.body.appendChild(hint);
   }
 

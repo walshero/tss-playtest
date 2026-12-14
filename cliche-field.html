@@ -13,7 +13,7 @@
     --ink:#f4f1e8; --paper:#12100f; --screen-bg:#0e0c0b; --paper2:#1c1917;
     --hot-ink:#ff5a3c; --hot-fill:#ff5a3c; --dim:#8a857b; --gold:#ffcf5a; --good:#6ee7a5; --rubble:#6b635a;
     --surface:#1c1917; --surface-2:#262019; --ink-2:#cbc3b2; --line:#3a352f;
-    --accent:#ffcf5a; --accent-strong:#ffcf5a; --on-accent:#1a0d09; --focus:#ffcf5a;
+    --accent:#ffcf5a; --accent-strong:#ffcf5a;--accent-strong-text:#ffcf5a; --on-accent:#1a0d09; --focus:#ffcf5a;
     --tap:48px; --r:10px;
     --se-mono:ui-monospace,'SF Mono',Menlo,monospace;
     --se-sans:'Helvetica Neue',Arial,sans-serif;
@@ -23,13 +23,13 @@
   html[data-light="dusk"]{
     --paper:#171310; --screen-bg:#100d0b; --paper2:#221d18; --ink:#f6f0e2; --dim:#948d80;
     --surface:#221d18; --surface-2:#2c2620; --ink-2:#d2c9b6; --line:#453e35;
-    --accent:#ffd66e; --accent-strong:#ffd66e; --on-accent:#1a0d09; --focus:#ffd66e;
+    --accent:#ffd66e; --accent-strong:#ffd66e;--accent-strong-text:#ffd66e; --on-accent:#1a0d09; --focus:#ffd66e;
   }
   /* ---- LIGHT: WARM-DARK (night) — warm charcoal, never pure black ---- */
   html[data-light="night"]{
     --paper:#211d16; --screen-bg:#1b1710; --paper2:#2c261e; --ink:#f4ecd6; --dim:#a89f8f;
     --surface:#2c261e; --surface-2:#39322a; --ink-2:#d8cdb6; --line:#4a4234;
-    --accent:#ffcf5a; --accent-strong:#ffcf5a; --on-accent:#1a0d09; --focus:#ffcf5a;
+    --accent:#ffcf5a; --accent-strong:#ffcf5a;--accent-strong-text:#ffcf5a; --on-accent:#1a0d09; --focus:#ffcf5a;
   }
   /* ---- TOGGLE: high contrast ---- */
   html.se-contrast{ --ink:#fffdf7; --ink-2:#e8e0cd; --dim:#cdc5b4; --line:#5c5446; }
@@ -88,7 +88,7 @@
   .se-chrome{ position:sticky; top:0; z-index:100; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:10px; padding:9px 14px; background:var(--surface); border-bottom:2px solid var(--line); }
   .se-home{ justify-self:start; display:inline-flex; align-items:center; gap:7px; min-height:var(--tap); padding:8px 12px; border:1.5px solid var(--line); border-radius:8px; background:var(--surface-2); color:var(--ink); font-family:var(--se-mono); font-weight:700; font-size:.82rem; letter-spacing:.02em; text-decoration:none; text-transform:none; box-shadow:none; }
   .se-brand{ justify-self:center; display:inline-flex; align-items:center; gap:9px; color:var(--ink); }
-  .se-brand svg{ width:34px; height:20px; color:var(--accent-strong); flex:0 0 auto; }
+  .se-brand svg{ width:34px; height:20px; color:var(--accent-strong-text); flex:0 0 auto; }
   .se-brand .wm{ font-family:var(--se-serif); font-size:1rem; letter-spacing:.01em; white-space:nowrap; }
   .se-eyes{ justify-self:end; display:inline-flex; align-items:center; gap:7px; min-height:var(--tap); padding:8px 13px; border:2px solid transparent; border-radius:8px; background:var(--accent-strong); color:var(--on-accent); font-family:var(--se-mono); font-weight:700; font-size:.82rem; letter-spacing:.02em; cursor:pointer; text-transform:none; box-shadow:none; }
   .se-home:focus-visible,.se-eyes:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
@@ -104,7 +104,7 @@
   .se-tog{ display:flex; width:100%; align-items:center; justify-content:space-between; gap:10px; min-height:var(--tap); padding:8px 11px; margin-bottom:6px; border:1.5px solid var(--line); border-radius:8px; background:var(--surface-2); color:var(--ink); font-family:var(--se-sans); font-weight:600; font-size:.86rem; cursor:pointer; text-align:left; text-transform:none; box-shadow:none; }
   .se-tog[aria-pressed="true"]{ border-color:var(--accent-strong); }
   .se-tog .st{ font-family:var(--se-mono); font-size:.68rem; color:var(--ink-2); }
-  .se-tog[aria-pressed="true"] .st{ color:var(--accent-strong); font-weight:700; }
+  .se-tog[aria-pressed="true"] .st{ color:var(--accent-strong-text); font-weight:700; }
   .se-tog:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
   .se-sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
 
@@ -117,6 +117,35 @@
 
 /* 2026-10-15 top-floor: the stamp sits above decorative fixed layers (vignette/room/bg), never under them */
 #seUpdated,.se-stamp,.se-updated{position:relative;z-index:60}
+
+/* ZOOM FIT (2026-12-14, Studio Senses): at 150% and 200% text the score row ran
+   past the stage edge; it now wraps to a second row instead. */
+#hud{flex-wrap:wrap;row-gap:2px}
+/* PHONE SCREENS (2026-12-14, Studio Senses). The stage keeps its 3:2 box, so on a phone
+   the start, wave, win and game-over cards were taller than the box: the title was cut
+   off at the top and the main button was hidden or sat under the footer tag. On narrow
+   screens each card now opens as a full-screen card that scrolls, under the studio
+   header, with the way back to the Cliche cabinet pinned at the bottom left. The canvas
+   box is left alone, so play is unchanged. */
+@media (max-width:760px){
+  body:has(#stage .screen:not(.hidden)) .se-stagewrap,
+  body:has(#stage .screen:not(.hidden)) .se-main,
+  body:has(#stage .screen:not(.hidden)) #stage{z-index:2147482600}
+  body:has(#stage .screen:not(.hidden)) .se-chrome{z-index:2147482700}
+  #stage .screen{position:fixed;inset:0;overflow-y:auto;overscroll-behavior:contain;
+    justify-content:flex-start;padding:120px 20px 84px;z-index:2147482600}
+  #stage .screen>:first-child{margin-top:auto}
+  #stage .screen>:last-child{margin-bottom:auto}
+  body:has(#stage .screen:not(.hidden)) #stage .tag{visibility:hidden}
+  /* the page stamp stays readable above the card; the score row waits for play */
+  body:has(#stage .screen:not(.hidden)) .se-stamp{position:relative;z-index:2147482700;padding:0 12px}
+  body:has(#stage .screen:not(.hidden)) #hud{visibility:hidden}
+  body:has(#stage .screen:not(.hidden)) .tsp-rot{display:none!important}
+  body:has(#stage .screen:not(.hidden)) #stage>a[href="cliche-cowpaths.html"]{position:fixed!important;
+    bottom:12px!important;left:12px!important;top:auto!important;z-index:2147482601!important;
+    display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:22px;
+    background:#1b1815;border:1px solid #6b645a;color:#d9d2c4!important}
+}
 </style>
 <style>
 /* LAB STATUS — founder ruling 2026-08-27. This build is an experiment on the
@@ -484,9 +513,18 @@
     hint.innerHTML = '<span class="rk">↻</span>' +
       '<span>Turn sideways for more room</span>' +
       '<button type="button" aria-label="Dismiss">×</button>';
-    hint.querySelector("button").addEventListener("click", function () {
+    function dismiss() {
       root.classList.add("tsp-rot-dismissed");
-    });
+      try { sessionStorage.setItem("tsp-rot-dismissed", "1"); } catch (e) {}
+    }
+    try { if (sessionStorage.getItem("tsp-rot-dismissed")) root.classList.add("tsp-rot-dismissed"); } catch (e) {}
+    hint.querySelector("button").addEventListener("click", dismiss);
+    // Steps aside on its own after 6 seconds or at the first touch elsewhere,
+    // so it never sits over game text (Studio Senses, 2026-12-14).
+    setTimeout(dismiss, 6000);
+    d.addEventListener("pointerdown", function (e) {
+      if (!hint.contains(e.target)) dismiss();
+    }, { once: true, capture: true });
     d.body.appendChild(hint);
   }
 

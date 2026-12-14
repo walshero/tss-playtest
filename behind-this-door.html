@@ -17,7 +17,7 @@
   /* -ink names carry text, plain names paint (TOKEN-ROLE law). */
   --paper:#faf5ec; --paper-ink:#faf5ec; --ink:#211d18; --ink-fill:#211d18;
   --card:#fffdf7; --edge:#d8cfbe;
-  --brass:#a8791f; --brick:#8a4a3b; --moss:#3f6b4f; --wine:#7c2f33;
+  --brass:#a8791f;--brass-text:#a8791f; --brick:#8a4a3b; --moss:#3f6b4f; --wine:#7c2f33;
   --dim:#5a5348; --dim-fill:#5a5348; --focus:#1f5fa8; --glow:#f7d98b;
   --ok:#2e6b46; --ok-fill:#2e6b46; --no:#8a4030;
   --tap:44px; --mono:ui-monospace,"SF Mono",Menlo,monospace;
@@ -29,7 +29,7 @@ html[data-light="dusk"]{ --paper:#ece0c4; --paper-ink:#ece0c4; --ink:#2c2721; --
   --card:#faf4e6; --edge:#d3c8b2; --dim:#5e5748; --dim-fill:#5e5748; }
 html[data-light="night"]{ --paper:#26221c; --paper-ink:#26221c; --ink:#ecc57a; --ink-fill:#ecc57a;
   --card:#2f2a22; --edge:#4a4234;
-  --dim:#c9a967; --dim-fill:#c9a967; --brass:#e0b45c; --focus:#7fb4e8;
+  --dim:#c9a967; --dim-fill:#c9a967; --brass:#e0b45c;--brass-text:#e0b45c; --focus:#7fb4e8;
   --ok:#8fce9f; --ok-fill:#8fce9f; --no:#e09a7c; }
 /* STUDIO EYES · high contrast (halation floor) */
 html.se-contrast:not([data-light="night"]){ --paper:#fbfaf7; --paper-ink:#fbfaf7; --card:#fbfaf7;
@@ -129,7 +129,7 @@ details .inner{padding:0 16px 14px;font-size:.95rem;}
   padding:8px 12px;border:1.5px solid var(--edge);border-radius:8px;background:var(--paper);
   color:var(--ink);font-family:var(--mono);font-weight:700;font-size:13px;text-decoration:none;width:auto;}
 .se-brand{justify-self:center;display:inline-flex;align-items:center;gap:9px;color:var(--ink);}
-.se-brand svg{width:34px;height:20px;color:var(--brass);flex:0 0 auto;}
+.se-brand svg{width:34px;height:20px;color:var(--brass-text);flex:0 0 auto;}
 .se-brand .wm{font-family:inherit;font-size:16px;letter-spacing:.01em;white-space:nowrap;color:var(--ink);}
 .se-eyes{justify-self:end;display:inline-flex;align-items:center;gap:7px;min-height:var(--tap);
   padding:8px 13px;border:2px solid transparent;border-radius:8px;background:var(--ink-fill);
@@ -197,6 +197,14 @@ svg.open .mote{animation:rise 1.6s ease-out .3s forwards;}
   padding:2px 8px;margin-right:2px;border:2px dashed #f3c675;border-radius:4px;background:#241a11;color:#f3c675;
   font:700 18px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.09em;white-space:nowrap}
 @media print{ .tsp-labchip{background:#fff;color:#000;border-color:#000} }
+/* At 200% zoom a phone is about 195px wide and the LAB chip ran 40px past the
+   header (Studio Senses, 2026-12-14). There the chip takes its own row under the
+   Studio and Cabinet buttons, smaller, and the spiral mark steps aside. */
+@media (max-width:300px){.se-chrome:has(.tsp-labchip){display:flex;flex-wrap:wrap;justify-content:space-between;row-gap:6px}
+  .se-chrome .se-brand:has(.tsp-labchip){order:9;flex:1 0 100%;justify-content:center}
+  .se-chrome:has(.tsp-labchip) .se-home{padding:8px 10px}
+  .se-brand:has(.tsp-labchip) svg{display:none}
+  .tsp-labchip{font-size:13px;min-height:24px;padding:1px 5px;letter-spacing:.06em}}
 </style>
 </head>
 <body>
@@ -1005,9 +1013,18 @@ document.addEventListener('keydown',function(e){
     hint.innerHTML = '<span class="rk">↻</span>' +
       '<span>Turn sideways for more room</span>' +
       '<button type="button" aria-label="Dismiss">×</button>';
-    hint.querySelector("button").addEventListener("click", function () {
+    function dismiss() {
       root.classList.add("tsp-rot-dismissed");
-    });
+      try { sessionStorage.setItem("tsp-rot-dismissed", "1"); } catch (e) {}
+    }
+    try { if (sessionStorage.getItem("tsp-rot-dismissed")) root.classList.add("tsp-rot-dismissed"); } catch (e) {}
+    hint.querySelector("button").addEventListener("click", dismiss);
+    // Steps aside on its own after 6 seconds or at the first touch elsewhere,
+    // so it never sits over game text (Studio Senses, 2026-12-14).
+    setTimeout(dismiss, 6000);
+    d.addEventListener("pointerdown", function (e) {
+      if (!hint.contains(e.target)) dismiss();
+    }, { once: true, capture: true });
     d.body.appendChild(hint);
   }
 

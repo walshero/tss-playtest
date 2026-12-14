@@ -232,6 +232,9 @@ html.se-cb a{ text-decoration:underline; text-underline-offset:2px; }
 .se-rail a,.se-rail button{min-height:44px;padding:11px 20px;border:1.5px solid var(--rule);border-radius:8px;
   background:var(--limestone-2);color:var(--ink);font-family:var(--mono);font-weight:700;font-size:13px;text-decoration:none;cursor:pointer}
 .se-rail a:focus-visible,.se-rail button:focus-visible{outline:3px solid var(--cool);outline-offset:2px}
+/* ZOOM FIT (2026-12-14, Studio Senses): at 150% and 200% text the amounts and
+   the contact line ran out of their rows; they now wrap. */
+.row{flex-wrap:wrap}.row-v{flex:0 1 auto;min-width:0;overflow-wrap:anywhere}.hire-alt{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -1081,9 +1084,18 @@ html.se-cb a{ text-decoration:underline; text-underline-offset:2px; }
     hint.innerHTML = '<span class="rk">↻</span>' +
       '<span>Turn sideways for more room</span>' +
       '<button type="button" aria-label="Dismiss">×</button>';
-    hint.querySelector("button").addEventListener("click", function () {
+    function dismiss() {
       root.classList.add("tsp-rot-dismissed");
-    });
+      try { sessionStorage.setItem("tsp-rot-dismissed", "1"); } catch (e) {}
+    }
+    try { if (sessionStorage.getItem("tsp-rot-dismissed")) root.classList.add("tsp-rot-dismissed"); } catch (e) {}
+    hint.querySelector("button").addEventListener("click", dismiss);
+    // Steps aside on its own after 6 seconds or at the first touch elsewhere,
+    // so it never sits over game text (Studio Senses, 2026-12-14).
+    setTimeout(dismiss, 6000);
+    d.addEventListener("pointerdown", function (e) {
+      if (!hint.contains(e.target)) dismiss();
+    }, { once: true, capture: true });
     d.body.appendChild(hint);
   }
 

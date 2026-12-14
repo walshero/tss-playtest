@@ -9,7 +9,7 @@
 :root{
   /* ── Studio Eyes light ladder — DEFAULT (the dark room) ── */
   --floor:#1a1d21; --floor-2:#22262b; --card:#262b31; --surface-2:#2c3138;
-  --paper:#e8e2d6; --amber:#ffcf5a; --amber-dim:#c9a03f;
+  --paper:#e8e2d6; --amber:#ffcf5a;--amber-text:#ffcf5a; --amber-dim:#c9a03f;
   /* TOKEN-ROLE split: -ink paints text only; the base names stay decoration. */
   --paper-ink:#e8e2d6; --amber-ink:#ffcf5a; --ink-2:#b8b2a6;
   --line:#3d4148; --accent:#ffcf5a; --on-accent:#171a1d; --focus:#ffcf5a;
@@ -24,14 +24,14 @@ html[data-light="dusk"]{
   --floor:#242a30; --floor-2:#2c333a; --card:#30373f; --surface-2:#363d45;
   --paper-ink:#ece7dc; --amber-ink:#ffd873; --amber-dim:#d8ae4c; --ink-2:#c2bcb0;
   --line:#454d56; --accent:#ffd873; --on-accent:#1c2126; --focus:#ffd873;
-  --amber:#ffd873; --glow:rgba(255,216,115,.16);
+  --amber:#ffd873;--amber-text:#ffd873; --glow:rgba(255,216,115,.16);
 }
 /* ── WARM-DARK (night) — warm charcoal, never pure black ── */
 html[data-light="night"]{
   --floor:#1a1510; --floor-2:#221c15; --card:#2a2318; --surface-2:#322a1d;
   --paper-ink:#f2e6cf; --amber-ink:#ffcf5a; --amber-dim:#d2a850; --ink-2:#cbbfa5;
   --line:#463f30; --accent:#ffcf5a; --on-accent:#1a1510; --focus:#ffcf5a;
-  --amber:#ffcf5a; --glow:rgba(255,207,90,.18);
+  --amber:#ffcf5a;--amber-text:#ffcf5a; --glow:rgba(255,207,90,.18);
 }
 
 *{box-sizing:border-box;margin:0;padding:0}
@@ -125,7 +125,7 @@ p{ font-size:.94rem; line-height:1.55; opacity:.92 }
   border-radius:8px; background:var(--surface-2); color:var(--paper-ink);
   font:700 13px/1 var(--mono); text-decoration:none; }
 .se-brand{ justify-self:center; display:inline-flex; align-items:center; gap:9px; color:var(--paper-ink); }
-.se-brand svg{ width:34px; height:20px; color:var(--amber); flex:0 0 auto; }
+.se-brand svg{ width:34px; height:20px; color:var(--amber-text); flex:0 0 auto; }
 .se-brand .wm{ font-family:var(--serif); font-size:16px; letter-spacing:.01em; white-space:nowrap; }
 .se-eyes{ justify-self:end; display:inline-flex; align-items:center; gap:7px;
   min-height:var(--tap); padding:8px 13px; border:2px solid transparent; border-radius:8px;
@@ -191,6 +191,14 @@ html.se-cb a{ text-decoration:underline; text-underline-offset:2px; }
   padding:2px 8px;margin-right:2px;border:2px dashed #f3c675;border-radius:4px;background:#241a11;color:#f3c675;
   font:700 18px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.09em;white-space:nowrap}
 @media print{ .tsp-labchip{background:#fff;color:#000;border-color:#000} }
+/* At 200% zoom a phone is about 195px wide and the LAB chip ran 40px past the
+   header (Studio Senses, 2026-12-14). There the chip takes its own row under the
+   Studio and Cabinet buttons, smaller, and the spiral mark steps aside. */
+@media (max-width:300px){.se-chrome:has(.tsp-labchip){display:flex;flex-wrap:wrap;justify-content:space-between;row-gap:6px}
+  .se-chrome .se-brand:has(.tsp-labchip){order:9;flex:1 0 100%;justify-content:center}
+  .se-chrome:has(.tsp-labchip) .se-home{padding:8px 10px}
+  .se-brand:has(.tsp-labchip) svg{display:none}
+  .tsp-labchip{font-size:13px;min-height:24px;padding:1px 5px;letter-spacing:.06em}}
 </style>
 </head>
 <body>
@@ -259,7 +267,7 @@ html.se-cb a{ text-decoration:underline; text-underline-offset:2px; }
           <path d="M150 36 v58" stroke="#5a606a" stroke-width="3"/>
           <path d="M84 40 l-15 30 h30 z" fill="#2c3037" stroke="#e8e2d6" stroke-width="1.8"/>
           <path d="M216 40 l-15 30 h30 z" fill="#3d4148" stroke="#ffcf5a" stroke-width="1.8"/>
-          <text x="84" y="60" font-family="Georgia,serif" font-size="15" fill="#e8e2d6" text-anchor="middle">?</text>
+          <text x="84" y="65" font-family="Georgia,serif" font-size="13" font-weight="700" fill="#e8e2d6" text-anchor="middle">?</text>
           <circle cx="216" cy="56" r="6" fill="#ffcf5a"/>
           <rect x="118" y="98" width="64" height="30" rx="4" fill="#2c3037" stroke="#5a606a" stroke-width="1.4"/>
           <g stroke="#5a606a" stroke-width="1.6" stroke-linecap="round">
@@ -722,9 +730,18 @@ html.se-cb a{ text-decoration:underline; text-underline-offset:2px; }
     hint.innerHTML = '<span class="rk">↻</span>' +
       '<span>Turn sideways for more room</span>' +
       '<button type="button" aria-label="Dismiss">×</button>';
-    hint.querySelector("button").addEventListener("click", function () {
+    function dismiss() {
       root.classList.add("tsp-rot-dismissed");
-    });
+      try { sessionStorage.setItem("tsp-rot-dismissed", "1"); } catch (e) {}
+    }
+    try { if (sessionStorage.getItem("tsp-rot-dismissed")) root.classList.add("tsp-rot-dismissed"); } catch (e) {}
+    hint.querySelector("button").addEventListener("click", dismiss);
+    // Steps aside on its own after 6 seconds or at the first touch elsewhere,
+    // so it never sits over game text (Studio Senses, 2026-12-14).
+    setTimeout(dismiss, 6000);
+    d.addEventListener("pointerdown", function (e) {
+      if (!hint.contains(e.target)) dismiss();
+    }, { once: true, capture: true });
     d.body.appendChild(hint);
   }
 

@@ -40,7 +40,7 @@
 :root{
   --bg:#f3ead8; --surface:#fffaf0; --surface-2:#efe1c2; --ink:#1f1b12; --ink2:#1f1b12; --ink-fill:#1f1b12;
   --line:#d8caa8; --line2:#c2b288;
-  --accent:#3a4654; --accent2:#2b3540; --accent-strong:#2b3540; --on-accent:#ffffff;
+  --accent:#3a4654; --accent2:#2b3540; --accent-strong:#2b3540;--accent-strong-text:#2b3540; --on-accent:#ffffff;
   --water:#4a6b86; --water-d:#2b4256;
   --gold:#6e4700; --gold-br:#c8900a; --gold-pale:#fbeec6;
   --rust:#8a3a1c;
@@ -59,7 +59,7 @@ html[data-light="dusk"]{
 html[data-light="night"]{
   --bg:#1c1a16; --surface:#26231d; --surface-2:#33302a; --ink:#f3e4c0; --ink2:#f3e4c0; --ink-fill:#f3e4c0;
   --line:#4a4230; --line2:#5e553e;
-  --accent:#8fa6bd; --accent2:#9fb6cd; --accent-strong:#a9bcd0; --on-accent:#141109;
+  --accent:#8fa6bd; --accent2:#9fb6cd; --accent-strong:#a9bcd0;--accent-strong-text:#a9bcd0; --on-accent:#141109;
   --water:#8fb4d0; --water-d:#a9c6dd; --gold:#f0c357; --gold-br:#f0c357; --gold-pale:#332c1a; --rust:#e8a07c;
 }
 /* ---- TOGGLE: high contrast ---- */
@@ -83,7 +83,7 @@ body{ font-family:var(--serif); background:var(--bg); color:var(--ink); line-hei
   padding:8px 12px; border:1.5px solid var(--line2); border-radius:8px; background:var(--surface-2);
   color:var(--ink); font-family:var(--mono); font-weight:700; font-size:13px; text-decoration:none; }
 .se-brand{ justify-self:center; display:inline-flex; align-items:center; gap:9px; color:var(--ink); }
-.se-brand svg{ width:34px; height:20px; color:var(--accent-strong); flex:0 0 auto; }
+.se-brand svg{ width:34px; height:20px; color:var(--accent-strong-text); flex:0 0 auto; }
 .se-brand .wm{ font-family:var(--serif); font-size:16px; letter-spacing:.01em; white-space:nowrap; }
 .se-eyes{ justify-self:end; display:inline-flex; align-items:center; gap:7px; min-height:var(--tap);
   padding:8px 13px; border:2px solid transparent; border-radius:8px; background:var(--accent-strong);
@@ -183,6 +183,9 @@ a:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; border-radi
 .sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
 @media (max-width:520px){ body{font-size:18px;} h1{font-size:1.4rem;} .wrap{padding:1rem .8rem 5rem;} .stn .ill{width:60px;} }
 @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important;} }
+/* ZOOM FIT (2026-12-14, Studio Senses). At 150% and 200% text size these words
+   spilled out of their boxes; let flex children shrink and long words wrap. */
+.stn{min-width:0;max-width:100%;box-sizing:border-box}.stn .body,.stn .nm,.stn .ds{min-width:0;overflow-wrap:anywhere;hyphens:auto}
 </style>
 <style>
 /* LAB STATUS CHIP - 2026-10-15, replaces the 2026-08-28 status band.
@@ -196,6 +199,14 @@ a:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; border-radi
   padding:2px 8px;margin-right:2px;border:2px dashed #f3c675;border-radius:4px;background:#241a11;color:#f3c675;
   font:700 18px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.09em;white-space:nowrap}
 @media print{ .tsp-labchip{background:#fff;color:#000;border-color:#000} }
+/* At 200% zoom a phone is about 195px wide and the LAB chip ran 40px past the
+   header (Studio Senses, 2026-12-14). There the chip takes its own row under the
+   Studio and Cabinet buttons, smaller, and the spiral mark steps aside. */
+@media (max-width:300px){.se-chrome:has(.tsp-labchip){display:flex;flex-wrap:wrap;justify-content:space-between;row-gap:6px}
+  .se-chrome .se-brand:has(.tsp-labchip){order:9;flex:1 0 100%;justify-content:center}
+  .se-chrome:has(.tsp-labchip) .se-home{padding:8px 10px}
+  .se-brand:has(.tsp-labchip) svg{display:none}
+  .tsp-labchip{font-size:13px;min-height:24px;padding:1px 5px;letter-spacing:.06em}}
 </style>
 </head>
 <body>
