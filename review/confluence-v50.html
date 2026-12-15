@@ -12,8 +12,9 @@
     - Phone menu: the closed drawer is now hidden from taps, Tab and screen readers
       (it was clipped but still live, so taps landed on the page under it). The menu
       glyph is drawn with CSS bars, no text symbol.
-    - Phone splash tour sits under the header, top-aligned; the header stays readable
-      and usable, and using it closes the tour. No dead band at the top.
+    - Phone splash tour sits under the header and scrolls with the page; the header and
+      bottom nav stay readable and usable, and using either closes the tour. Floating
+      buttons step aside while it is open. No dead band at the top.
     - Contrast raised on the header eyebrow, home ring labels (white letters on a
       dark halo), ring kicker and subline, tour eyebrow, Tour button.
     - Text color uses the -tx tokens (--ink-tx, --pine-tx, --red-tx), so no token is
@@ -2213,9 +2214,19 @@ html{scroll-padding-top:calc(var(--mh-h,120px) + 12px); scroll-padding-bottom:ca
 }
 /* splash tour: under the header, never over it */
 .splash-overlay{top:var(--mh-h,0px);}
+/* phone: the tour is the page for a moment. It scrolls with the page (no inner
+   scroll box), sits under the sticky header and above the bottom nav, and the
+   floating buttons step aside until it closes. */
 @media (max-width:700px){
-  .splash-overlay{align-items:flex-start; padding:.75rem;}
-  .splash-card{max-height:none;}
+  .splash-overlay{position:absolute; left:0; right:0; bottom:auto; z-index:150;
+    min-height:calc(100vh - var(--mh-h,0px)); align-items:flex-start; overflow:visible;
+    padding:.75rem .75rem calc(var(--bnav-h,64px) + 1rem);}
+  .splash-card{max-height:none; overflow:visible;}
+  .splash-body{overflow:visible;}
+  .splash-foot{position:static;}
+  body.cf-tour main{display:none;}
+  body.cf-tour .splash-fab, body.cf-tour .a11y-fab,
+  body.cf-tour .rnav-fab, body.cf-tour .calib-fab{visibility:hidden;}
 }
 /* long emails wrap and are full-size targets */
 a[href^="mailto:"]{overflow-wrap:anywhere; word-break:break-word;}
@@ -7351,13 +7362,17 @@ async function scGenerateAll() {
     lastFocus = document.activeElement;
     render();
     if(window.cfMeasure) window.cfMeasure();
+    var cfPhone = window.matchMedia && window.matchMedia("(max-width:700px)").matches;
+    if(cfPhone){ window.scrollTo(0,0); }
+    document.body.classList.add("cf-tour");
     ov.classList.add("open");
-    document.body.style.overflow = "hidden";
+    document.body.style.overflow = cfPhone ? "" : "hidden";
     // focus the Skip control first (top-left, predictable)
     setTimeout(function(){ document.getElementById("splashSkip").focus(); }, 30);
   };
   window.splashClose = function(){
     ov.classList.remove("open");
+    document.body.classList.remove("cf-tour");
     document.body.style.overflow = "";
     try{ localStorage.setItem("confluence_splash_seen","1"); }catch(e){} /* DEPLOY: persists "seen" */
     if(lastFocus && lastFocus.focus) lastFocus.focus();
