@@ -7,6 +7,28 @@
   Newest first. (Backfilled v18–v23 retroactively at v24 — first changelog entry.)
   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  v50 STUDIO-AGENT FIXES (2026-12-15) — no new features.
+    - Studio agents (play-lane run, v49) HALTed on failures carried over from v48.
+    - Phone menu: the closed drawer is now hidden from taps, Tab and screen readers
+      (it was clipped but still live, so taps landed on the page under it). The menu
+      glyph is drawn with CSS bars, no text symbol.
+    - Phone splash tour sits under the header and scrolls with the page; the header and
+      bottom nav stay readable and usable, and using either closes the tour. Floating
+      buttons step aside while it is open. No dead band at the top.
+    - Contrast raised on the header eyebrow, home ring labels (white letters on a
+      dark halo), ring kicker and subline, tour eyebrow, Tour button.
+    - Text color uses the -tx tokens (--ink-tx, --pine-tx, --red-tx), so no token is
+      both text and decoration.
+    - Ring circles show a gold focus outline. Stray decorative SVG (gap arcs,
+      tributary spokes, one mote) removed: they painted nothing visible.
+    - Touch targets to 44px: tour dots, header chips, context fields, ring collapse,
+      quote arrows, email links. Long headings, chips, emails and the bottom nav wrap
+      at 150 and 200 percent text instead of running off screen.
+    - Page and focus padding follow the real header and bottom-nav heights. On phones the
+      floating buttons (Accessibility, progress, Navigate, Calibration, Tour) sit above the
+      bottom nav instead of on top of it.
+    - Skins are scoped scenes (.skin-x .skin-scope), not page-wide light stops.
+
   v48 SURFACE-LABEL CORRECTION (2026-08-31) — no code change.
     - The v48 promotion (main ac9c5d8, PR #52, founder ruling 2026-07-23) carried the
       v45–v48 code but never bumped the shipped label: the header eyebrow and the About
@@ -283,6 +305,13 @@
       demonstration content, not student work. Additive only.
   v47 — OPEN ASKS (2026-07-14): .oax-* card in Coordinator panel.
   v48 — RELIABILITY ENGINE (.rlx-*, 2026-07-14, additive on v47). Exact/adjacent percent agreement + Gwet's AC1 vs calibrated anchor; anonymous group weather; in-panel admin name toggle (screen-share safe); three export paths + coordinator pooled import. HALT-safe: no synthetic raters; group figures show 'awaiting raters' until real scores logged.
+  v49 — NORMING ROUNDS (.nrx-*, 2026-12-14, additive on v48). A round is a real object: rubric, artifact IDs, reader IDs,
+    independent first readings locked before reveal, rationale prompt at lock ("What in the writing made you land there?"),
+    second reading after discussion kept beside the first (never overwritten). Coordinator tab now holds the whole console:
+    setup, round code, reader-file collection, results (anchor agreement, reader-pair agreement, Gwet's AC1 with item count),
+    discussion order, scoring rounds with third-read flags and median finals, export (CSV + readable summary + backup),
+    Drive steps (folder: Confluence Norming and Scoring), history and per-reader trends. Offline, on-device, IDs only.
+    Founder ruling 2026-12-14: build review changes 1 and 2; coordinator view holds everything; Drive (MassBay account) is the host.
       BUILD-SPECIFIC (MassBay pack-bound content — lift whole at pack
       extraction). Six live asks with owner, role, the data needed, why
       it matters, mailto buttons where addresses are verified, and
@@ -426,7 +455,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light">
 <meta name="description" content="Confluence — an assessment hub for the MassBay English Department, designed by Matt Walsh, Professor of English.">
-<title>Confluence Calibration: An Assessment Hub v48</title>
+<title>Confluence Calibration: An Assessment Hub v50</title>
 <!-- Fonts: system stacks only (Georgia serif / system-ui sans / monospace). Offline floor — no network fetch. v34 -->
 <style>
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -522,7 +551,7 @@ img { max-width: 100%; display: block; }
 .mh-eyebrow {
   display: block; font-size: 1rem; font-weight: 600;
   letter-spacing: .14em; text-transform: uppercase;
-  color: rgba(255,255,255,.5); line-height: 1.2;
+  color: rgba(255,255,255,.88); line-height: 1.2;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .mh-name {
@@ -610,7 +639,7 @@ img { max-width: 100%; display: block; }
   border-radius: var(--r);
   font-family: var(--font-sans); font-size: 1rem;
   background: var(--surface); color: var(--ink-tx);
-  min-height: 40px;
+  min-height: 44px;
 }
 .ctx-bar input:focus, .ctx-bar select:focus {
   outline: none; border-color: var(--pine-mid);
@@ -726,11 +755,11 @@ main { max-width: 960px; margin: 0 auto; padding: 0 1.25rem 5rem; }
 .qr-attr a { color: var(--pine-mid-tx); text-decoration: none; }
 .qr-nav { display: flex; gap: .3rem; flex-shrink: 0; }
 .qr-btn {
-  width: 30px; height: 30px; border-radius: 50%;
+  width: 44px; height: 44px; border-radius: 50%;
   border: 1px solid var(--border-2); background: var(--surface);
   cursor: pointer; display: flex; align-items: center; justify-content: center;
   font-size: 1rem; color: var(--ink-2); transition: all .12s;
-  min-height: 30px;
+  min-height: 44px;
 }
 .qr-btn:hover { background: var(--pine); color: #fff; border-color: var(--pine); }
 .qr-btn:focus-visible { outline: 2px solid var(--pine); outline-offset: 2px; }
@@ -751,11 +780,12 @@ main { max-width: 960px; margin: 0 auto; padding: 0 1.25rem 5rem; }
   max-width: 620px; margin-bottom: 1.75rem; line-height: 1.65;
 }
 .sec-hd {
-  display: flex; align-items: center; gap: .65rem;
+  display: flex; align-items: center; gap: .65rem; flex-wrap: wrap;
   margin: 2rem 0 1.1rem;
 }
 .sec-hd h3 {
-  font-family: var(--font-serif); font-size: 1.1rem; white-space: nowrap;
+  font-family: var(--font-serif); font-size: 1.1rem; white-space: normal;
+  min-width: 0; max-width: 100%; overflow-wrap: anywhere;
 }
 .sec-hd::after { content: ''; flex: 1; height: 1px; background: var(--border); }
 .muted { color: var(--ink-2); font-size: 1rem; }
@@ -786,7 +816,7 @@ main { max-width: 960px; margin: 0 auto; padding: 0 1.25rem 5rem; }
 .cab-verdict-tag { margin-left: auto; font-family: var(--font-mono); font-size: 1rem; letter-spacing: .04em; color: var(--ink-2); text-transform: uppercase; }
 .cab-body { padding: .3rem 1rem 1rem 3.2rem; }
 .cab-body p { margin: .55rem 0; font-size: 1rem; line-height: 1.55; color: var(--ink-tx); }
-.cab-body .cab-who { font-weight: 700; color: var(--pine, #256649); }
+.cab-body .cab-who { font-weight: 700; color: var(--pine-tx, #256649); }
 .cab-chev { margin-left: .3rem; transition: transform .18s ease; font-size: 1rem; color: var(--ink-2); }
 .cab-row[open] .cab-chev { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce){ .cab-chev { transition: none; } }
@@ -838,7 +868,7 @@ main { max-width: 960px; margin: 0 auto; padding: 0 1.25rem 5rem; }
 .cmx-cycle { border:1px solid var(--border); border-left:4px solid #7a4fb0; border-radius:8px; padding:.6rem .8rem; margin:.5rem 0; font-size:1rem; line-height:1.6; color:var(--ink-tx); background:rgba(74,46,110,.04); }
 .cmx-cycle .cmx-c-out { font-family:var(--font-sans); font-weight:700; }
 .cmx-cycle .cmx-c-meta { font-family:var(--font-mono); font-size:1rem; color:var(--ink-2); }
-.cmx-cycle .cmx-c-del { float:right; font-family:var(--font-mono); font-size:1rem; background:transparent; border:1px solid var(--border); border-radius:5px; color:var(--ink-2); cursor:pointer; padding:.2rem .5rem; min-height:32px; }
+.cmx-cycle .cmx-c-del { float:right; font-family:var(--font-mono); font-size:1rem; background:transparent; border:1px solid var(--border); border-radius:5px; color:var(--ink-2); cursor:pointer; padding:.2rem .5rem; min-height:44px; }
 
 .sbx { border:1px solid var(--border); border-left:5px solid #0f8a6c; border-radius:12px; padding:1.1rem 1.2rem; margin:1.4rem 0; background:var(--panel,#fff); }
 .sbx-hd { font-family:var(--font-sans); font-weight:700; font-size:1rem; margin:0 0 .3rem; display:flex; align-items:center; gap:.5rem; }
@@ -872,7 +902,7 @@ main { max-width: 960px; margin: 0 auto; padding: 0 1.25rem 5rem; }
 
 /* ━━━ Masthead status chips (v39): glanceable, tappable → open full note in About ━━━ */
 .mh-chips { display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.4rem; }
-.mh-chip { display:inline-flex; align-items:center; gap:.32rem; padding:.16rem .5rem; border-radius:999px; border:1px solid rgba(255,255,255,.55); background:rgba(255,255,255,.12); color:#fff; font-family:var(--font-mono); font-size:1rem; font-weight:700; letter-spacing:.02em; cursor:pointer; line-height:1.3; }
+.mh-chip { display:inline-flex; align-items:center; gap:.32rem; padding:.16rem .5rem; border-radius:999px; border:1px solid rgba(255,255,255,.55); background:rgba(255,255,255,.12); color:#fff; font-family:var(--font-mono); font-size:1rem; font-weight:700; letter-spacing:.02em; cursor:pointer; line-height:1.3; min-height:44px; max-width:100%; white-space:normal; overflow-wrap:anywhere; text-align:left; }
 .mh-chip:hover, .mh-chip:focus-visible { background:rgba(255,255,255,.24); outline:2px solid #fff; outline-offset:1px; }
 .mh-chip .mhc-glyph { font-size:1rem; }
 
@@ -1028,7 +1058,7 @@ main { max-width: 960px; margin: 0 auto; padding: 0 1.25rem 5rem; }
   padding: .35rem .9rem; background: var(--surface);
   border: 1.5px solid var(--border-2); border-radius: 20px;
   font-size: 1rem; font-weight: 500; cursor: pointer;
-  color: var(--ink-2); transition: all .12s; min-height: 40px;
+  color: var(--ink-2); transition: all .12s; min-height: 44px;
 }
 .ctab:hover { border-color: var(--pine); color: var(--pine-tx); }
 .ctab:focus-visible { outline: 2px solid var(--pine); outline-offset: 2px; }
@@ -1080,7 +1110,7 @@ main { max-width: 960px; margin: 0 auto; padding: 0 1.25rem 5rem; }
   padding: .32rem .85rem; background: var(--surface);
   border: 1.5px solid var(--border-2); border-radius: 20px;
   font-size: 1rem; font-weight: 500; cursor: pointer; color: var(--ink-2);
-  transition: all .12s; min-height: 40px;
+  transition: all .12s; min-height: 44px;
 }
 .ex-tab:hover { border-color: var(--pine); color: var(--pine-tx); }
 .ex-tab[aria-selected="true"] { background: var(--pine); color: #fff; border-color: var(--pine); }
@@ -1161,7 +1191,7 @@ main { max-width: 960px; margin: 0 auto; padding: 0 1.25rem 5rem; }
 .tag-chip {
   padding: .22rem .7rem; border-radius: 20px; font-size: 1rem;
   font-weight: 500; cursor: pointer; border: 1.5px solid var(--border-2);
-  background: var(--surface); color: var(--ink-2); transition: all .12s; min-height: 32px;
+  background: var(--surface); color: var(--ink-2); transition: all .12s; min-height: 44px;
 }
 .tag-chip:hover { border-color: var(--pine-mid); color: var(--pine-tx); }
 .tag-chip:focus-visible { outline: 2px solid var(--pine); }
@@ -1190,7 +1220,7 @@ main { max-width: 960px; margin: 0 auto; padding: 0 1.25rem 5rem; }
 }
 .fc-edit-btn:hover { background: var(--pine-pale); color: var(--pine-tx); }
 .fc-form { display: none; margin-top: .75rem; border-top: 1px solid var(--border); padding-top: .75rem; }
-.fc-form input { width: 100%; padding: .32rem .55rem; border: 1.5px solid var(--border-2); border-radius: var(--r); font-family: var(--font-sans); font-size: 1rem; margin-bottom: .35rem; min-height: 40px; }
+.fc-form input { width: 100%; padding: .32rem .55rem; border: 1.5px solid var(--border-2); border-radius: var(--r); font-family: var(--font-sans); font-size: 1rem; margin-bottom: .35rem; min-height: 44px; }
 .fc-form input:focus { outline: none; border-color: var(--pine-mid); }
 .fc-save { padding: .32rem .85rem; background: var(--pine); color: #fff; border: none; border-radius: var(--r); font-size: 1rem; cursor: pointer; }
 
@@ -1232,7 +1262,7 @@ main { max-width: 960px; margin: 0 auto; padding: 0 1.25rem 5rem; }
 }
 .sc-modal-close:focus-visible { outline: 2px solid rgba(255,255,255,.6); }
 .sc-stabs { display: flex; gap: .35rem; flex-wrap: wrap; padding: .85rem 1.25rem; border-bottom: 1px solid var(--border); background: var(--surface-2); }
-.sc-stab { padding: .28rem .8rem; background: var(--surface); border: 1.5px solid var(--border-2); border-radius: 20px; font-size: 1rem; font-weight: 500; cursor: pointer; color: var(--ink-2); transition: all .12s; min-height: 36px; }
+.sc-stab { padding: .28rem .8rem; background: var(--surface); border: 1.5px solid var(--border-2); border-radius: 20px; font-size: 1rem; font-weight: 500; cursor: pointer; color: var(--ink-2); transition: all .12s; min-height: 44px; }
 .sc-stab:hover { border-color: var(--pine); color: var(--pine-tx); }
 .sc-stab[aria-selected="true"] { background: var(--pine); color: #fff; border-color: var(--pine); }
 .sc-modal-body { padding: 1.35rem; min-height: 220px; }
@@ -1290,7 +1320,7 @@ main { max-width: 960px; margin: 0 auto; padding: 0 1.25rem 5rem; }
   padding: .32rem .8rem; border-radius: var(--r); font-size: 1rem;
   font-weight: 600; cursor: pointer; border: 1.5px solid var(--pine);
   color: var(--pine-tx); background: var(--surface); white-space: nowrap;
-  transition: all .12s; min-height: 36px;
+  transition: all .12s; min-height: 44px;
 }
 .mat-btn:hover { background: var(--pine); color: #fff; }
 .accord { border: 1px solid var(--border); border-radius: var(--r); margin-bottom: .55rem; overflow: hidden; }
@@ -1378,54 +1408,54 @@ body[class*="skin-"] .skin-scope .accord-btn:focus-visible{
 }
 
 /* ── XENOS skin (default): cut paper, handmade — assessment as craft ── */
-body.skin-xenos .skin-scope{ }
-body.skin-xenos .skin-scope .accord-body{
+.skin-xenos .skin-scope{ }
+.skin-xenos .skin-scope .accord-body{
   background:#EDE0C8; border:1px solid #C2702C; border-right:none; color:#4A3017;
 }
-body.skin-xenos .skin-scope .accord-btn{
+.skin-xenos .skin-scope .accord-btn{
   background:#5E7D3A; border:1px solid #3F5526; color:#fff;
 }
-body.skin-xenos .skin-scope .accord-btn:hover,
-body.skin-xenos .skin-scope .accord-btn.on{ background:#516C32; color:#fff; }
-body.skin-xenos .skin-scope .accord-chev{ color:#EDE0C8; }
+.skin-xenos .skin-scope .accord-btn:hover,
+.skin-xenos .skin-scope .accord-btn.on{ background:#516C32; color:#fff; }
+.skin-xenos .skin-scope .accord-chev{ color:#EDE0C8; }
 
 /* ── TRON skin: luminous grid — assessment as system you can trace ── */
-body.skin-tron .skin-scope .accord-body{
+.skin-tron .skin-scope .accord-body{
   background:#0B1F2B; border:1px solid #1FB6C9; border-right:none; color:#CFF6FB;
 }
-body.skin-tron .skin-scope .accord-btn{
+.skin-tron .skin-scope .accord-btn{
   background:#0B1F2B; border:1px solid #36E0F2; color:#7FF3FF;
 }
-body.skin-tron .skin-scope .accord-btn:hover,
-body.skin-tron .skin-scope .accord-btn.on{ background:#103040; color:#CFF6FB; }
-body.skin-tron .skin-scope .accord-chev{ color:#36E0F2; }
+.skin-tron .skin-scope .accord-btn:hover,
+.skin-tron .skin-scope .accord-btn.on{ background:#103040; color:#CFF6FB; }
+.skin-tron .skin-scope .accord-chev{ color:#36E0F2; }
 
 /* ── LUMINOCITY skin: warm glow — assessment as growth, light gathering ── */
-body.skin-lumi .skin-scope .accord-body{
+.skin-lumi .skin-scope .accord-body{
   background:#2A1E33; border:1px solid #E0A050; border-right:none; color:#F6E9D6;
 }
-body.skin-lumi .skin-scope .accord-btn{
+.skin-lumi .skin-scope .accord-btn{
   background:#E0A050; border:1px solid #B97A2E; color:#2A1A08;
 }
-body.skin-lumi .skin-scope .accord-btn:hover,
-body.skin-lumi .skin-scope .accord-btn.on{ background:#D4923E; color:#2A1A08; }
-body.skin-lumi .skin-scope .accord-chev{ color:#2A1A08; }
+.skin-lumi .skin-scope .accord-btn:hover,
+.skin-lumi .skin-scope .accord-btn.on{ background:#D4923E; color:#2A1A08; }
+.skin-lumi .skin-scope .accord-chev{ color:#2A1A08; }
 
 /* ── AURORA skin (v37 default): light on the water — joyful clarity.
    Dazzle = saturated luminous accents on a deep confident base.
    Orient = high contrast + not-color-alone. The a11y floor below still wins. ── */
-body.skin-aurora .skin-scope .accord-body{
+.skin-aurora .skin-scope .accord-body{
   background:#10233A; border:1px solid #38E0B0; border-right:none; color:#EAF6FF;
 }
-body.skin-aurora .skin-scope .accord-btn{
+.skin-aurora .skin-scope .accord-btn{
   background:linear-gradient(100deg,#1B6CF2 0%,#8A3FE0 60%,#E0479E 100%);
   border:1px solid #EAF6FF; color:#fff; font-weight:700;
 }
-body.skin-aurora .skin-scope .accord-btn:hover,
-body.skin-aurora .skin-scope .accord-btn.on{
+.skin-aurora .skin-scope .accord-btn:hover,
+.skin-aurora .skin-scope .accord-btn.on{
   background:linear-gradient(100deg,#2E7BFF 0%,#9B54F0 60%,#FF5AAE 100%); color:#fff;
 }
-body.skin-aurora .skin-scope .accord-chev{ color:#38E0B0; }
+.skin-aurora .skin-scope .accord-chev{ color:#38E0B0; }
 
 /* ACCESSIBILITY FLOOR — high-contrast mode WINS over every skin.
    When a11y-contrast is on, skins surrender to high-contrast surfaces. */
@@ -1445,7 +1475,7 @@ body.a11y-contrast[class*="skin-"] .skin-scope .accord-chev{ color:var(--surface
 .skin-opt{
   font-size:1rem; padding:.4rem .8rem; border-radius:var(--r);
   border:1px solid var(--border); background:var(--surface); color:var(--ink-tx);
-  cursor:pointer; min-height:36px;
+  cursor:pointer; min-height:44px;
 }
 .skin-opt[aria-pressed="true"]{ border:2px solid var(--pine); font-weight:600; }
 .skin-opt:focus-visible{ outline:2px solid var(--pine); outline-offset:2px; }
@@ -1495,12 +1525,12 @@ body.a11y-contrast[class*="skin-"] .skin-scope .accord-chev{ color:var(--surface
   border-left:3px solid var(--pine); border-radius:0; padding:.5rem .7rem; margin-top:.5rem; }
 .dlog-ref strong{ color:var(--pine-tx); }
 /* Skin overrides — palette only, mirrors .skin-scope. High-contrast wins. */
-body.skin-tron .dlog-scope .dlog-head:hover{ background:#103040; color:#CFF6FB; }
-body.skin-tron .dlog-scope .dlog-ver{ color:#36E0F2; background:#0c2430; }
-body.skin-tron .dlog-scope .dlog-ref{ background:#0c2430; border-left-color:#36E0F2; }
-body.skin-lumi .dlog-scope .dlog-head:hover{ background:#3a2e16; color:#FCE9C0; }
-body.skin-lumi .dlog-scope .dlog-ver{ color:#E0A93C; background:#2a2110; }
-body.skin-lumi .dlog-scope .dlog-ref{ background:#2a2110; border-left-color:#E0A93C; }
+.skin-tron .dlog-scope .dlog-head:hover{ background:#103040; color:#CFF6FB; }
+.skin-tron .dlog-scope .dlog-ver{ color:#36E0F2; background:#0c2430; }
+.skin-tron .dlog-scope .dlog-ref{ background:#0c2430; border-left-color:#36E0F2; }
+.skin-lumi .dlog-scope .dlog-head:hover{ background:#3a2e16; color:#FCE9C0; }
+.skin-lumi .dlog-scope .dlog-ver{ color:#E0A93C; background:#2a2110; }
+.skin-lumi .dlog-scope .dlog-ref{ background:#2a2110; border-left-color:#E0A93C; }
 body.a11y-contrast .dlog-scope .dlog-head:hover,
 body.a11y-contrast .dlog-scope .dlog-ver,
 body.a11y-contrast .dlog-scope .dlog-ref{ background:var(--pine-faint)!important; color:var(--ink-tx)!important; border-left-color:var(--pine)!important; }
@@ -1524,7 +1554,7 @@ body.a11y-reduce-motion .dlog-body, body.a11y-reduce-motion .dlog-chev{ transiti
 .btn-s:hover { background: var(--pine-pale); }
 .btn-g { background: transparent; color: var(--ink-2); border: 1.5px solid var(--border-2); }
 .btn-g:hover { background: var(--bg); color: var(--ink-tx); }
-.btn-sm { padding: .38rem .9rem; font-size: 1rem; min-height: 36px; }
+.btn-sm { padding: .38rem .9rem; font-size: 1rem; min-height: 44px; }
 .btn-row { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1.1rem; }
 .status-msg { padding: .75rem .9rem; border-radius: var(--r); font-size: 1rem; margin-top: .85rem; display: none; }
 .st-ok { background: var(--pine-pale); border: 1px solid var(--pine-lt); color: var(--pine-tx); display: block; }
@@ -1603,7 +1633,7 @@ body.a11y-reduce-motion .dlog-body, body.a11y-reduce-motion .dlog-chev{ transiti
 .comp-row:last-child{border-bottom:none;}
 .comp-name{font-size:1rem;flex:1;line-height:1.4;}
 .comp-toggle{display:flex;gap:.3rem;flex-shrink:0;}
-.comp-btn{padding:.2rem .65rem;border-radius:20px;border:1.5px solid var(--border-2);background:var(--surface);font-size:1rem;font-weight:600;cursor:pointer;transition:all .12s;min-height:32px;white-space:nowrap;}
+.comp-btn{padding:.2rem .65rem;border-radius:20px;border:1.5px solid var(--border-2);background:var(--surface);font-size:1rem;font-weight:600;cursor:pointer;transition:all .12s;min-height:44px;white-space:nowrap;}
 .comp-btn:focus-visible{outline:2px solid var(--pine);}
 .comp-btn.above{background:var(--pine-pale);border-color:var(--pine-lt);color:var(--pine-tx);}
 .comp-btn.meets{background:#d1fae5;border-color:#10b981;color:#065f46;}
@@ -1731,8 +1761,8 @@ body.a11y-reduce-motion .cpx-wrap.cpx-go .cpx-ring{animation:none;opacity:.9;tra
 /* Circles */
 .circles-stage{display:flex;flex-direction:column;align-items:center;padding:2.5rem 1rem 2rem;background:var(--pine);margin:0 -1.25rem 2.5rem;}
 @media(max-width:700px){.circles-stage{margin:0 -.85rem 2rem;padding:1.75rem .5rem 1.5rem;}}
-.circles-kicker{font-size:1rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:.5rem;text-align:center;}
-.circles-sub{font-size:1rem;color:rgba(255,255,255,.38);margin-bottom:1.75rem;text-align:center;font-style:italic;}
+.circles-kicker{font-size:1rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.88);margin-bottom:.5rem;text-align:center;}
+.circles-sub{font-size:1rem;color:rgba(255,255,255,.88);margin-bottom:1.75rem;text-align:center;font-style:italic;}
 .circles-wrap{width:min(480px,88vw);height:min(480px,88vw);flex-shrink:0;}
 
 /* ── OVERVIEW COLLAPSE BAR + GOAL-CHIP PROGRESS TRACKER (v27, additive) ──
@@ -1771,7 +1801,7 @@ body.ovw-collapsed .circles-stage{display:none;}
   display:flex;align-items:center;justify-content:center;line-height:1;}
 .ovw-bar-x:hover,.ovw-collapse-btn:hover{background:rgba(255,255,255,.28);}
 .ovw-bar-x:focus-visible,.ovw-collapse-btn:focus-visible{outline:2px solid var(--gold-border);outline-offset:2px;}
-.ovw-collapse-btn{position:absolute;top:.75rem;right:.75rem;width:40px;height:40px;min-width:40px;
+.ovw-collapse-btn{position:absolute;top:.75rem;right:.75rem;width:44px;height:44px;min-width:44px;
   background:rgba(255,255,255,.16);}
 .circles-stage{position:relative;}
 @media(max-width:700px){
@@ -1947,7 +1977,7 @@ body.a11y-contrast .ovw-chip.is-flag{background:#b03030;}
 .a11y-skin-opt[aria-pressed="true"]::after{ content:"\2713 On"; align-self:flex-end; margin-top:-1.15rem; font-size:1rem; font-weight:700; color:var(--pine-tx); }
 .a11y-panel-foot{ font-size:1rem; color:var(--ink-3-tx); margin-top:.6rem; line-height:1.45; }
 .a11y-reset{
-  margin-top:.5rem; width:100%; min-height:40px;
+  margin-top:.5rem; width:100%; min-height:44px;
   background:transparent; color:var(--pine-mid-tx);
   border:2px solid var(--border-2); border-radius:8px;
   font-family:var(--font-sans); font-size:1rem; font-weight:600; cursor:pointer;
@@ -2060,7 +2090,7 @@ body.a11y-contrast .ooc-tier,body.a11y-contrast .ooc-note .ooc-note-tag{color:#0
 .influence-body{padding:.85rem 1rem;border-top:1px solid var(--border);font-size:1rem;line-height:1.7;color:var(--ink-2);}
 .influence-body strong{color:var(--ink-tx);}
 /* Ex tabs */
-.ex-tab{padding:.32rem .85rem;background:var(--surface);border:1.5px solid var(--border-2);border-radius:20px;font-size:1rem;font-weight:500;cursor:pointer;color:var(--ink-2);transition:all .12s;min-height:40px;}
+.ex-tab{padding:.32rem .85rem;background:var(--surface);border:1.5px solid var(--border-2);border-radius:20px;font-size:1rem;font-weight:500;cursor:pointer;color:var(--ink-2);transition:all .12s;min-height:44px;}
 .ex-tab:hover,.ex-tab.active{background:var(--pine);color:#fff;border-color:var(--pine);}
 /* Mobile additions */
 @media(max-width:700px){
@@ -2110,7 +2140,7 @@ body.a11y-contrast .ooc-tier,body.a11y-contrast .ooc-note .ooc-note-tag{color:#0
 .splash-skip:focus-visible{outline:3px solid var(--gold-bright); outline-offset:3px;}
 .splash-body{padding:1.6rem 1.7rem 1rem; overflow-y:auto;}
 .splash-eyebrow{font-family:var(--font-sans); font-size:1rem; font-weight:700;
-  letter-spacing:.08em; text-transform:uppercase; color:var(--pine-lt-tx);}
+  letter-spacing:.08em; text-transform:uppercase; color:var(--pine-mid-tx);}
 .splash-stage-art{margin:1rem auto .4rem; width:100%; max-width:340px; height:170px;
   display:flex; align-items:center; justify-content:center;}
 .splash-stage-art svg{max-width:100%; max-height:170px; height:auto;}
@@ -2127,10 +2157,12 @@ body.a11y-contrast .ooc-tier,body.a11y-contrast .ooc-note .ooc-note-tag{color:#0
   padding:1rem 1.7rem 1.3rem; display:flex; align-items:center;
   justify-content:space-between; gap:1rem; flex-wrap:wrap;
   position:sticky; bottom:0; flex-shrink:0; background:var(--bg); z-index:2;}
-.splash-dots{display:flex; gap:.45rem;}
-.splash-dot{width:11px; height:11px; border-radius:50%;
-  background:var(--border-2,#ccc); border:none; padding:0; cursor:pointer;}
-.splash-dot[aria-current="true"]{background:var(--pine); transform:scale(1.25);}
+.splash-dots{display:flex; gap:0; flex-wrap:wrap;}
+.splash-dot{position:relative; width:44px; height:44px; border-radius:50%;
+  background:transparent; border:none; padding:0; cursor:pointer;}
+.splash-dot::after{content:""; position:absolute; top:16px; left:16px; right:16px; bottom:16px;
+  border-radius:50%; background:var(--border-2,#ccc);}
+.splash-dot[aria-current="true"]::after{background:var(--pine); top:14px; left:14px; right:14px; bottom:14px;}
 .splash-dot:focus-visible{outline:3px solid var(--gold-bright); outline-offset:2px;}
 .splash-nav{display:flex; gap:.6rem; align-items:center;}
 .splash-btn{min-height:48px; padding:.65rem 1.3rem; border-radius:28px;
@@ -2147,11 +2179,11 @@ body.a11y-contrast .ooc-tier,body.a11y-contrast .ooc-note .ooc-note-tag{color:#0
   position:fixed; right:1rem; bottom:4.6rem; z-index:300;
   display:inline-flex; align-items:center; gap:.5rem;
   min-height:48px; padding:.6rem 1rem;
-  background:var(--pine-lt); color:#fff; border:2px solid #fff; border-radius:30px;
+  background:var(--pine-mid); color:#fff; border:2px solid #fff; border-radius:30px;
   font-family:var(--font-sans); font-size:1rem; font-weight:700; cursor:pointer;
   box-shadow:0 3px 16px rgba(0,0,0,.28);
 }
-.splash-fab:hover{background:var(--pine-mid);}
+.splash-fab:hover{background:var(--pine);}
 .splash-fab:focus-visible{outline:3px solid var(--gold-bright); outline-offset:4px;}
 .splash-fab svg{width:20px; height:20px;}
 @media (max-width:560px){
@@ -2164,6 +2196,53 @@ body.a11y-contrast .ooc-tier,body.a11y-contrast .ooc-note .ooc-note-tag{color:#0
 @media (prefers-reduced-motion: reduce){
   .splash-rivband .rv-flow{animation:none;}
 }
+
+/* ━━━ v50 studio-agent fixes ━━━ */
+/* menu glyph: three CSS bars (no text symbol) */
+.mh-burger-bars, .mh-burger-bars::before, .mh-burger-bars::after{
+  display:block; width:22px; height:2.5px; border-radius:2px; background:#fff; content:"";}
+.mh-burger-bars{position:relative;}
+.mh-burger-bars::before{position:absolute; left:0; top:-7px;}
+.mh-burger-bars::after{position:absolute; left:0; top:7px;}
+/* closed phone drawer is not there: no taps, no Tab, no screen reader */
+.mh-drawer{visibility:hidden; transition:max-height .28s ease, visibility 0s linear .28s;}
+.mh-drawer.open{visibility:visible; transition:max-height .28s ease, visibility 0s;}
+/* page and focus padding follow the real header and bottom nav */
+html{scroll-padding-top:calc(var(--mh-h,120px) + 12px); scroll-padding-bottom:calc(var(--bnav-h,0px) + 12px);}
+@media (max-width:700px){
+  html{scroll-padding-bottom:calc(var(--bnav-h,64px) + 8.5rem);}
+  body{padding-bottom:calc(var(--bnav-h,64px) + 8.5rem);}
+  .bottom-nav-inner{flex-wrap:wrap;}
+  .bnav-btn{min-width:0; flex:1 1 auto; overflow-wrap:anywhere; text-align:center;}
+}
+/* splash tour: under the header, never over it */
+.splash-overlay{top:var(--mh-h,0px);}
+/* phone: the tour is the page for a moment. It scrolls with the page (no inner
+   scroll box), sits under the sticky header and above the bottom nav, and the
+   floating buttons step aside until it closes. */
+@media (max-width:700px){
+  .splash-overlay{position:absolute; left:0; right:0; bottom:auto; z-index:150;
+    min-height:calc(100vh - var(--mh-h,0px)); align-items:flex-start; overflow:visible;
+    padding:.75rem .75rem calc(var(--bnav-h,64px) + 1rem);}
+  .splash-card{max-height:none; overflow:visible;}
+  .splash-body{overflow:visible;}
+  .splash-foot{position:static;}
+  body.cf-tour main{display:none;}
+  /* floating buttons and their panels ride above the bottom nav, never on it */
+  body .a11y-fab, body .prog-fab, body .rnav-fab{bottom:calc(var(--bnav-h,64px) + .75rem);}
+  body .calib-fab{bottom:calc(var(--bnav-h,64px) + 4.4rem);}
+  body .splash-fab{bottom:calc(var(--bnav-h,64px) + 4.4rem);}
+  body .a11y-panel{bottom:calc(var(--bnav-h,64px) + 4.4rem);}
+  body .calib-panel{bottom:calc(var(--bnav-h,64px) + 8rem);}
+  .splash-eyebrow{overflow-wrap:anywhere;}
+  body.cf-tour .splash-fab, body.cf-tour .a11y-fab,
+  body.cf-tour .rnav-fab, body.cf-tour .calib-fab, body.cf-tour .prog-fab{visibility:hidden;}
+}
+/* long emails wrap and are full-size targets */
+a[href^="mailto:"]{overflow-wrap:anywhere; word-break:break-word;}
+.warn-box a[href^="mailto:"], .honors-placeholder a[href^="mailto:"]{
+  display:inline-flex; align-items:center; min-height:44px; max-width:100%;}
+.honors-placeholder span{max-width:100%; overflow-wrap:anywhere;}
 
 </style>
 <style>
@@ -2531,8 +2610,8 @@ body.a11y-contrast .cring-flow .gap-arc{ stroke:rgba(200,224,210,.18); }
    stroke brightens and thickens, with a soft glow that follows the
    curve. Keyboard and mouse both land here. */
 #cSvg [id^="cr"]{ outline:none; }
-#cSvg [id^="cr"]:focus,
-#cSvg [id^="cr"]:focus-visible{ outline:none; }
+#cSvg [id^="cr"]:focus:not(:focus-visible){ outline:none; }
+#cSvg [id^="cr"]:focus-visible{ outline:3px solid #e8c96a; outline-offset:3px; }
 #cSvg [id^="cr"]:hover,
 #cSvg [id^="cr"]:focus-visible{
   stroke-opacity:1;
@@ -2856,12 +2935,80 @@ h3.cg-generic{ display:none; }
 @media (prefers-reduced-motion: reduce){ .wsy-svg *{animation:none;} }
 
 </style>
+<style id="nrx-css">
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     NORMING ROUNDS  (.nrx-*)  — v49
+     Coordinator console + reader round flow. Additive on v48.
+     Floors: 18px absolute (1rem), body 1.1rem, 44px targets,
+     ink on surface only, status in words not color alone.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.nrx{margin:1.25rem 0 2rem;font-size:1.1rem;color:var(--ink-tx);line-height:1.55;}
+.nrx-card{border:2px solid var(--pine);border-radius:14px;background:var(--surface);padding:1.1rem 1.2rem;margin:1rem 0;}
+.nrx-card.quiet{border:1.5px solid var(--border-2);}
+.nrx h3{font-family:var(--font-sans);font-size:1.35rem;font-weight:800;color:var(--pine-tx);margin:0 0 .6rem;}
+.nrx h4{font-family:var(--font-sans);font-size:1.15rem;font-weight:800;color:var(--ink-tx);margin:1rem 0 .4rem;}
+.nrx p{margin:.4rem 0;}
+.nrx ol,.nrx ul{margin:.4rem 0 .4rem 1.4rem;}
+.nrx li{margin:.25rem 0;}
+.nrx-toc{border:1.5px solid var(--border-2);border-radius:12px;background:var(--pine-faint);padding:.8rem 1rem;margin:.8rem 0;}
+.nrx-toc a{color:var(--pine-tx);font-weight:700;text-underline-offset:3px;}
+.nrx-toc a:focus-visible{outline:3px solid var(--gold-bright);outline-offset:2px;}
+.nrx-field{margin:.7rem 0;}
+.nrx-field label,.nrx-label{display:block;font-weight:700;margin-bottom:.25rem;}
+.nrx-hint{display:block;font-weight:400;font-size:1rem;color:var(--ink-tx);}
+.nrx input[type=text],.nrx input[type=date],.nrx input[type=number],.nrx select,.nrx textarea{
+  width:100%;min-height:44px;font:inherit;font-size:1.1rem;color:var(--ink-tx);background:var(--surface);
+  border:1.5px solid #6b6b70;border-radius:8px;padding:.45rem .65rem;}
+.nrx textarea{min-height:96px;}
+.nrx textarea.nrx-code{font-family:var(--font-mono);font-size:1rem;min-height:84px;word-break:break-all;}
+.nrx input:focus-visible,.nrx select:focus-visible,.nrx textarea:focus-visible{outline:3px solid var(--gold-bright);outline-offset:2px;}
+.nrx-row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.7rem 0;}
+.nrx-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.4rem 1rem;}
+.nrx-btn{min-height:44px;border:none;border-radius:9px;background:var(--pine);color:#fff;font:inherit;font-weight:700;font-size:1.05rem;padding:.5rem 1rem;cursor:pointer;}
+.nrx-btn:hover{background:var(--pine-mid);}
+.nrx-btn.ghost{background:var(--surface);color:var(--pine-tx);border:2px solid var(--pine);}
+.nrx-btn.ghost:hover{background:var(--pine-faint);}
+.nrx-btn.danger{background:var(--surface);color:var(--red-tx);border:2px solid var(--red);}
+.nrx-btn:focus-visible{outline:3px solid var(--gold-bright);outline-offset:2px;}
+.nrx-btn[disabled]{opacity:.55;cursor:not-allowed;}
+.nrx-status{min-height:1.6em;font-weight:700;color:var(--pine-tx);margin:.5rem 0;}
+.nrx-warn{border-left:6px solid var(--red);background:var(--red-pale);padding:.7rem .9rem;border-radius:8px;margin:.7rem 0;}
+.nrx-note{border-left:6px solid var(--pine);background:var(--pine-faint);padding:.7rem .9rem;border-radius:8px;margin:.7rem 0;}
+.nrx-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.7rem;margin:.8rem 0;}
+.nrx-stat{border:1.5px solid var(--border-2);background:var(--pine-faint);border-radius:12px;padding:.8rem;}
+.nrx-stat-num{font-size:1.9rem;font-weight:800;color:var(--pine-tx);line-height:1.1;}
+.nrx-stat-lbl{font-weight:700;margin-top:.2rem;}
+.nrx-stat-read{font-size:1rem;margin-top:.2rem;}
+.nrx-verdict{font-size:1.2rem;font-weight:800;padding:.7rem .9rem;border-radius:10px;margin:.6rem 0;border:2px solid var(--pine);background:var(--pine-faint);color:var(--pine-tx);}
+.nrx-verdict.hold{border-color:var(--red);background:var(--red-pale);color:var(--red-tx);}
+.nrx-tablewrap{overflow-x:auto;margin:.6rem 0;}
+.nrx table{border-collapse:collapse;width:100%;font-size:1.05rem;}
+.nrx caption{text-align:left;font-weight:800;padding:.3rem 0;color:var(--ink-tx);}
+.nrx th,.nrx td{border:1px solid var(--border-2);padding:.45rem .55rem;text-align:left;vertical-align:top;}
+.nrx thead th{background:var(--pine-faint);color:var(--ink-tx);}
+.nrx-tag{display:inline-block;font-weight:800;border-radius:7px;padding:.05rem .45rem;border:2px solid currentColor;}
+.nrx-tag.ok{color:var(--pine-tx);}
+.nrx-tag.near{color:#5a3d00;}
+.nrx-tag.off{color:var(--red-tx);}
+.nrx fieldset{border:1.5px solid var(--border-2);border-radius:10px;padding:.6rem .8rem;margin:.7rem 0;}
+.nrx legend{font-weight:800;padding:0 .3rem;}
+.nrx-radios{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.3rem;}
+.nrx-radios label{display:flex;align-items:center;gap:.4rem;min-height:44px;border:1.5px solid var(--border-2);border-radius:9px;padding:.3rem .7rem;cursor:pointer;background:var(--surface);}
+.nrx-radios input{width:22px;height:22px;accent-color:var(--pine);}
+.nrx-radios input:focus-visible{outline:3px solid var(--gold-bright);outline-offset:2px;}
+.nrx details{margin:.4rem 0;}
+.nrx summary{cursor:pointer;font-weight:700;color:var(--pine-tx);min-height:44px;display:flex;align-items:center;}
+.nrx summary:focus-visible{outline:3px solid var(--gold-bright);outline-offset:2px;}
+.nrx-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;}
+@media print{ .nrx-btn,.nrx-row,.nrx-toc,textarea{display:none !important;} }
+
+</style>
 </head>
 <body>
 <a href="#main-content" class="skip-link">Skip to main content</a>
 
 <!-- ━━━ SPLASH / GUIDED WALKTHROUGH (v19) ━━━━━━━━━━━━━━━━━━━━━ -->
-<div class="splash-overlay" id="splashOverlay" role="dialog" aria-modal="true" aria-labelledby="splashTitle" aria-describedby="splashText">
+<div class="splash-overlay" id="splashOverlay" role="dialog" aria-labelledby="splashTitle" aria-describedby="splashText">
   <div class="splash-card">
     <button type="button" class="splash-skip" id="splashSkip" onclick="splashClose()">Skip tour</button>
     <div class="splash-rivband" aria-hidden="true">
@@ -3004,14 +3151,14 @@ h3.cg-generic{ display:none; }
   <div class="mh-top">
     <div class="mh-confluence-mark" aria-hidden="true"><svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5 C 11 12, 14 15, 17 17"/><path d="M4 17 L 16 17"/><path d="M5 29 C 11 22, 14 20, 17 17"/><path d="M17 17 C 23 17, 27 17, 30 17"/></svg></div>
     <div class="mh-brand">
-      <span class="mh-eyebrow">MassBay Community College · English Department · v48</span>
+      <span class="mh-eyebrow">MassBay Community College · English Department · v50</span>
       <span class="mh-name">Confluence Calibration: An Assessment Hub</span>
       <div class="mh-chips">
         <button type="button" class="mh-chip" onclick="nav('about')" title="Core runs offline. One optional feature (Scholar Review) connects to an API — opens the full note in About." aria-label="Core runs offline; one optional feature connects. Open full note in About."><span class="mhc-glyph" aria-hidden="true">&#9673;</span>Local-first</button>
         <button type="button" class="mh-chip" onclick="nav('about')" title="Pre-release prototype, not yet formally protected — opens the full note in About" aria-label="Pre-release prototype. Open full note in About."><span class="mhc-glyph" aria-hidden="true">&#9679;</span>PRE&middot;prototype</button>
       </div>
     </div>
-    <button class="mh-burger" id="menuBtn" onclick="toggleDrawer()" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mhDrawer">&#9776;</button>
+    <button class="mh-burger" id="menuBtn" onclick="toggleDrawer()" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mhDrawer"><span class="mh-burger-bars" aria-hidden="true"></span></button>
   </div>
   <nav class="mh-nav" role="tablist" aria-label="Main navigation">
     <button class="mh-tab" role="tab" aria-selected="true"  data-panel="overview"   onclick="nav('overview',this)">Overview</button>
@@ -3023,7 +3170,7 @@ h3.cg-generic{ display:none; }
     <button class="mh-tab" role="tab" aria-selected="false" data-panel="assessment" onclick="nav('assessment',this)">Assessment</button>
     <button class="mh-tab" role="tab" aria-selected="false" data-panel="samples"    onclick="nav('samples',this)">Submit</button>
     <button class="mh-tab" role="tab" aria-selected="false" data-panel="norming"    onclick="nav('norming',this)">Norming</button>
-    <button class="mh-tab" role="tab" aria-selected="false" data-panel="coordinator" onclick="nav('coordinator',this)">Coordinator Guide</button>
+    <button class="mh-tab" role="tab" aria-selected="false" data-panel="coordinator" onclick="nav('coordinator',this)">Coordinator</button>
     <button class="mh-tab" role="tab" aria-selected="false" data-panel="directory"  onclick="nav('directory',this)">Faculty</button>
     <button class="mh-tab" role="tab" aria-selected="false" data-panel="materials"  onclick="nav('materials',this)">Materials</button>
     <button class="mh-tab" role="tab" aria-selected="false" data-panel="scholars"   onclick="nav('scholars',this)">Scholars</button>
@@ -3039,7 +3186,7 @@ h3.cg-generic{ display:none; }
     <button class="mh-drawer-tab" aria-selected="false" data-panel="assessment" onclick="navMobile('assessment')">Assessment Guide</button>
     <button class="mh-drawer-tab" aria-selected="false" data-panel="samples"    onclick="navMobile('samples')">Submit Sample</button>
     <button class="mh-drawer-tab" aria-selected="false" data-panel="norming"    onclick="navMobile('norming')">Norming</button>
-    <button class="mh-drawer-tab" aria-selected="false" data-panel="coordinator" onclick="navMobile('coordinator')">Coordinator Guide</button>
+    <button class="mh-drawer-tab" aria-selected="false" data-panel="coordinator" onclick="navMobile('coordinator')">Coordinator</button>
     <button class="mh-drawer-tab" aria-selected="false" data-panel="directory"  onclick="navMobile('directory')">Faculty Directory</button>
     <button class="mh-drawer-tab" aria-selected="false" data-panel="materials"  onclick="navMobile('materials')">Materials</button>
     <button class="mh-drawer-tab" aria-selected="false" data-panel="scholars"   onclick="navMobile('scholars')">Scholars</button>
@@ -3137,31 +3284,19 @@ h3.cg-generic{ display:none; }
         <!-- ── gap rivulets: slow, low-contrast, alternating direction, always-on but subordinate.
              ride the midline of each inter-ring gap. radial tributaries (spokes) stay dim at rest
              and brighten on hover/focus of a ring (see .cring-flow CSS). ── -->
-        <g class="cring-flow" aria-hidden="true" pointer-events="none">
-          <circle class="gap-arc dir-cw a5"  cx="240" cy="240" r="202"/>
-          <circle class="gap-arc dir-ccw a4" cx="240" cy="240" r="164"/>
-          <circle class="gap-arc dir-cw a3"  cx="240" cy="240" r="125.5"/>
-          <circle class="gap-arc dir-ccw a2" cx="240" cy="240" r="89"/>
-          <circle class="gap-arc dir-cw a1"  cx="240" cy="240" r="48.5"/>
-        </g>
         <!-- radial tributaries: connect center outward along 3 spokes. dim at rest; a ring lighting
              on hover/focus brightens the tributaries via the parent <svg> data-hot attribute. -->
-        <g class="cring-trib" aria-hidden="true" pointer-events="none">
-          <path class="trib" d="M 240,240 L 240,8"/>
-          <path class="trib" d="M 240,240 L 441,356"/>
-          <path class="trib" d="M 240,240 L 39,356"/>
-        </g>
 
         <circle id="cr5" cx="240" cy="240" r="221" fill="none" stroke="url(#texCommunity)" stroke-width="30" stroke-opacity=".92" style="cursor:pointer;transition:stroke-opacity .18s,stroke-width .18s" role="button" tabindex="0" aria-label="Community ring"/>
-        <text font-family="Source Sans 3,sans-serif" font-size="10" font-weight="600" letter-spacing="3" fill="rgba(255,255,255,.65)" pointer-events="none"><textPath href="#tp5t" startOffset="10%">COMMUNITY &middot; lumi&egrave;re &middot; PUBLIC WRITING</textPath><textPath href="#tp5b" startOffset="10%">CIVIC VOICE &middot; AWARDS &middot; ALUMNI</textPath></text>
+        <text font-family="Source Sans 3,sans-serif" font-size="10" font-weight="600" letter-spacing="3" fill="#fff" stroke="#0c2a1e" stroke-opacity="1" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke" pointer-events="none"><textPath href="#tp5t" startOffset="10%">COMMUNITY &middot; lumi&egrave;re &middot; PUBLIC WRITING</textPath><textPath href="#tp5b" startOffset="10%">CIVIC VOICE &middot; AWARDS &middot; ALUMNI</textPath></text>
         <circle id="cr4" cx="240" cy="240" r="183" fill="none" stroke="url(#texGrad)" stroke-width="30" stroke-opacity=".95" style="cursor:pointer;transition:stroke-opacity .18s,stroke-width .18s" role="button" tabindex="0" aria-label="Graduation competencies ring"/>
-        <text font-family="Source Sans 3,sans-serif" font-size="9.5" font-weight="600" letter-spacing="2.5" fill="rgba(255,255,255,.65)" pointer-events="none"><textPath href="#tp4t" startOffset="8%">GRADUATION COMPETENCIES</textPath><textPath href="#tp4b" startOffset="8%">INSTITUTIONAL OUTCOMES</textPath></text>
+        <text font-family="Source Sans 3,sans-serif" font-size="9.5" font-weight="600" letter-spacing="2.5" fill="#fff" stroke="#0c2a1e" stroke-opacity="1" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke" pointer-events="none"><textPath href="#tp4t" startOffset="8%">GRADUATION COMPETENCIES</textPath><textPath href="#tp4b" startOffset="8%">INSTITUTIONAL OUTCOMES</textPath></text>
         <circle id="cr3" cx="240" cy="240" r="145" fill="none" stroke="url(#texProgram)" stroke-width="30" stroke-opacity=".95" style="cursor:pointer;transition:stroke-opacity .18s,stroke-width .18s" role="button" tabindex="0" aria-label="Program learning outcomes ring"/>
-        <text font-family="Source Sans 3,sans-serif" font-size="9" font-weight="600" letter-spacing="2.5" fill="rgba(255,255,255,.65)" pointer-events="none"><textPath href="#tp3t" startOffset="10%">PROGRAM PLOs</textPath><textPath href="#tp3b" startOffset="10%">5 OUTCOMES</textPath></text>
+        <text font-family="Source Sans 3,sans-serif" font-size="9" font-weight="600" letter-spacing="2.5" fill="#fff" stroke="#0c2a1e" stroke-opacity="1" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke" pointer-events="none"><textPath href="#tp3t" startOffset="10%">PROGRAM PLOs</textPath><textPath href="#tp3b" startOffset="10%">5 OUTCOMES</textPath></text>
         <circle id="cr2" cx="240" cy="240" r="107" fill="none" stroke="url(#texCourse)" stroke-width="28" stroke-opacity=".95" style="cursor:pointer;transition:stroke-opacity .18s,stroke-width .18s" role="button" tabindex="0" aria-label="Course learning objectives ring"/>
-        <text font-family="Source Sans 3,sans-serif" font-size="8.5" font-weight="600" letter-spacing="2" fill="rgba(255,255,255,.65)" pointer-events="none"><textPath href="#tp2t" startOffset="12%">COURSE SLOs</textPath><textPath href="#tp2b" startOffset="12%">EN101 &rarr; ESL</textPath></text>
+        <text font-family="Source Sans 3,sans-serif" font-size="8.5" font-weight="600" letter-spacing="2" fill="#fff" stroke="#0c2a1e" stroke-opacity="1" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke" pointer-events="none"><textPath href="#tp2t" startOffset="12%">COURSE SLOs</textPath><textPath href="#tp2b" startOffset="12%">EN101 &rarr; ESL</textPath></text>
         <circle id="cr1" cx="240" cy="240" r="71" fill="none" stroke="url(#texAssign)" stroke-width="28" stroke-opacity=".95" style="cursor:pointer;transition:stroke-opacity .18s,stroke-width .18s" role="button" tabindex="0" aria-label="Assignment outcomes ring"/>
-        <text font-family="Source Sans 3,sans-serif" font-size="8" font-weight="600" letter-spacing="2" fill="rgba(255,255,255,.65)" pointer-events="none"><textPath href="#tp1t" startOffset="15%">ASSIGNMENT</textPath><textPath href="#tp1b" startOffset="15%">OUTCOMES</textPath></text>
+        <text font-family="Source Sans 3,sans-serif" font-size="8" font-weight="600" letter-spacing="2" fill="#fff" stroke="#0c2a1e" stroke-opacity="1" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke" pointer-events="none"><textPath href="#tp1t" startOffset="15%">ASSIGNMENT</textPath><textPath href="#tp1b" startOffset="15%">OUTCOMES</textPath></text>
         <!-- crafty radiant center: layered auras + breathing glow + drifting motes,
              all behind the clickable disc. pointer-events:none, reduced-motion safe. -->
         <g class="cring-core" aria-hidden="true" pointer-events="none">
@@ -3170,12 +3305,11 @@ h3.cg-generic{ display:none; }
           <!-- light motes: tiny drifting flecks, the artifact catching light -->
           <circle class="mote m1" cx="240" cy="206" r="1.6" fill="#ffe9a8"/>
           <circle class="mote m2" cx="272" cy="238" r="1.3" fill="#bfeecf"/>
-          <circle class="mote m3" cx="214" cy="262" r="1.5" fill="#ffe9a8"/>
           <circle class="mote m4" cx="262" cy="216" r="1.1" fill="#bfeecf"/>
         </g>
         <circle id="cr0" cx="240" cy="240" r="40" fill="url(#cgCore)" stroke="#e8c96a" stroke-width="2.5" style="cursor:pointer;transition:filter .2s,stroke .2s" role="button" tabindex="0" aria-label="Student center"/>
-        <text x="240" y="235" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-size="13" font-weight="700" fill="#fff" pointer-events="none">Student</text>
-        <text x="240" y="250" text-anchor="middle" font-family="Source Sans 3,sans-serif" font-size="8" font-weight="600" fill="rgba(255,255,255,.55)" letter-spacing="1.5" pointer-events="none">CLICK TO ENTER</text>
+        <text x="240" y="235" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-size="13" font-weight="700" fill="#fff" stroke="#0c2a1e" stroke-opacity="1" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke" pointer-events="none">Student</text>
+        <text x="240" y="250" text-anchor="middle" font-family="Source Sans 3,sans-serif" font-size="8" font-weight="600" fill="#fff" stroke="#0c2a1e" stroke-opacity="1" stroke-width="3" stroke-linejoin="round" paint-order="stroke" letter-spacing="1.5" pointer-events="none">CLICK TO ENTER</text>
       </svg>
     </div>
   </div>
@@ -3832,8 +3966,10 @@ EN202, 3, 4, 3</div>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
 <section class="panel" id="panel-coordinator" role="tabpanel" aria-labelledby="tab-coordinator">
   <div class="eyebrow">For Assessment Coordinators</div>
-  <h2 class="page-title">Running an Annual SLO Assessment</h2>
-  <p class="page-sub">A step-by-step guide to conducting your program's annual assessment of student learning and producing the report MassBay asks for each year.</p>
+  <h2 class="page-title">Coordinator: Norming, Scoring and the Annual Report</h2>
+  <p class="page-sub">Run norming and scoring rounds, collect readers&#8217; scores, export results to Drive, and follow the step-by-step guide to MassBay&#8217;s annual assessment report.</p>
+  <div class="nrx" id="nrxCoord"><p>Loading the norming rounds console.</p></div>
+  <div class="sec-hd"><h3>Annual SLO report guide</h3></div>
 
   <!-- PROGRAM-AGNOSTIC TOGGLE -->
   <div class="cg-mode" role="group" aria-label="Choose your context">
@@ -4066,6 +4202,7 @@ EN202, 3, 4, 3</div>
   <div class="eyebrow">Norming</div>
   <h2 class="page-title">Where Readers Find Confluence</h2>
   <p class="page-sub">Score independently. Then see where others landed. Two modes: Annual PLO Assessment and Portfolio Placement Scoring. Both use the department&#8217;s verified rubrics. Your reading matters, including when it differs.</p>
+  <div class="nrx"><section class="nrx-card" aria-labelledby="nrxReaderH"><h3 id="nrxReaderH">Score in a round</h3><p>When your coordinator runs a norming or scoring round, join it here. The practice excerpts further down are open anytime.</p><div id="nrxReader"></div></section></div>
   <div class="gameplay-strip" aria-label="Norming progress">
     <div class="gp-stat"><div class="gp-stat-n" id="streakCount">0</div><div class="gp-stat-l">Sessions</div></div>
     <div class="gp-divider" aria-hidden="true"></div>
@@ -4235,7 +4372,7 @@ EN202, 3, 4, 3</div>
   <div class="info-box">
     <strong>Built by:</strong> Matt Walsh, Professor of English / lumière Faculty Coordinator<br>
     <strong>Institution:</strong> Massachusetts Bay Community College<br>
-    <strong>Version:</strong> v48 — July 2026<br>
+    <strong>Version:</strong> v50 — December 2026<br>
     <strong>Routing:</strong> mwalsh@massbay.edu (staging) → ENchair@massbay.edu (deployment — not yet created)
   </div>
   <div class="sec-hd"><h3>Open Items Before Deployment</h3></div>
@@ -4518,7 +4655,7 @@ EN202, 3, 4, 3</div>
         <circle cx="240" cy="240" r="107" fill="none" stroke="#256649" stroke-width="28" stroke-opacity=".88"/>
         <circle cx="240" cy="240" r="71" fill="none" stroke="#3d8a64" stroke-width="28" stroke-opacity=".9"/>
         <circle cx="240" cy="240" r="40" fill="#1f5239" stroke="#e8c96a" stroke-width="2.5"/>
-        <text x="240" y="245" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-size="13" font-weight="700" fill="#fff" pointer-events="none">Student</text>
+        <text x="240" y="245" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-size="13" font-weight="700" fill="#fff" stroke="#0c2a1e" stroke-opacity="1" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke" pointer-events="none">Student</text>
       </svg>
     </div>
     <p style="font-size:1rem;color:var(--ink-2);margin-top:.75rem;text-align:center;">Preserved snapshot &middot; not interactive</p>
@@ -4584,6 +4721,10 @@ function getTabByPanel(id) { return document.querySelector('.mh-tab[data-panel="
 function getDrawerTabByPanel(id) { return document.querySelector('.mh-drawer-tab[data-panel="' + id + '"]'); }
 function getBnavByPanel(id) { return document.querySelector('.bnav-btn[data-panel="' + id + '"]'); }
 
+function cfCloseTour(){
+  var ov = document.getElementById('splashOverlay');
+  if (ov && ov.classList.contains('open') && typeof splashClose === 'function') splashClose();
+}
 function nav(id, btn) {
   /* Re-clicking the Overview/Intro tab when already there is a door home:
      it reopens the guided welcome tour (the app's front screen). */
@@ -4593,6 +4734,7 @@ function nav(id, btn) {
     splashOpen(0);
     return;
   }
+  cfCloseTour();
   document.querySelectorAll('.panel').forEach(function(p) { p.classList.remove('on'); });
   document.querySelectorAll('.mh-tab').forEach(function(t) { t.setAttribute('aria-selected','false'); });
   document.querySelectorAll('.mh-drawer-tab').forEach(function(t) { t.setAttribute('aria-selected','false'); });
@@ -4620,7 +4762,7 @@ function toggleDrawer() {
   var btn = document.getElementById('menuBtn');
   if (!d) return;
   if (d.classList.contains('open')) { closeDrawer(); }
-  else { d.classList.add('open'); if (btn) btn.setAttribute('aria-expanded','true'); }
+  else { cfCloseTour(); d.classList.add('open'); if (btn) btn.setAttribute('aria-expanded','true'); }
 }
 function closeDrawer() {
   var d = document.getElementById('mhDrawer');
@@ -6383,7 +6525,7 @@ function renderNorm() {
         var active = re2 !== undefined ? re2 === sv : orig === sv;
         var btn = document.createElement('button');
         btn.className = 'score-btn' + (active ? ' sel' + sv : '');
-        btn.style.cssText = 'font-size:1rem;padding:.35rem .6rem;min-height:36px;flex:1;min-width:50px;';
+        btn.style.cssText = 'font-size:1rem;padding:.35rem .6rem;min-height:44px;flex:1;min-width:50px;';
         btn.setAttribute('aria-label', 'Rescore ' + dim.name + ' ' + sv);
         btn.innerHTML = '<strong>' + sv + '</strong><br><span style="font-size:1rem;">' + cfg2.scaleLabels[sv] + '</span>';
         btn.onclick = (function(sv_, dimid) { return function() { setNormRescore(dimid, sv_); }; })(sv, dim.id);
@@ -7229,13 +7371,18 @@ async function scGenerateAll() {
     idx = start || 0;
     lastFocus = document.activeElement;
     render();
+    if(window.cfMeasure) window.cfMeasure();
+    var cfPhone = window.matchMedia && window.matchMedia("(max-width:700px)").matches;
+    if(cfPhone){ window.scrollTo(0,0); }
+    document.body.classList.add("cf-tour");
     ov.classList.add("open");
-    document.body.style.overflow = "hidden";
+    document.body.style.overflow = cfPhone ? "" : "hidden";
     // focus the Skip control first (top-left, predictable)
     setTimeout(function(){ document.getElementById("splashSkip").focus(); }, 30);
   };
   window.splashClose = function(){
     ov.classList.remove("open");
+    document.body.classList.remove("cf-tour");
     document.body.style.overflow = "";
     try{ localStorage.setItem("confluence_splash_seen","1"); }catch(e){} /* DEPLOY: persists "seen" */
     if(lastFocus && lastFocus.focus) lastFocus.focus();
@@ -7246,14 +7393,6 @@ async function scGenerateAll() {
     if(e.key==="Escape"){ splashClose(); }
     else if(e.key==="ArrowRight"){ splashStep(1); }
     else if(e.key==="ArrowLeft"){ splashStep(-1); }
-    else if(e.key==="Tab"){
-      // simple focus trap within the card
-      var f = ov.querySelectorAll('button:not([disabled])');
-      if(!f.length) return;
-      var first=f[0], last=f[f.length-1];
-      if(e.shiftKey && document.activeElement===first){ e.preventDefault(); last.focus(); }
-      else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
-    }
   }
 
   function init(){
@@ -7275,6 +7414,28 @@ async function scGenerateAll() {
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", init);
   else init();
+})();
+</script>
+
+<!-- ━━━ v50: header and bottom-nav heights as CSS vars ━━━ -->
+<script>
+(function(){
+  function m(){
+    var r = document.documentElement.style;
+    var mh = document.querySelector('header.mh');
+    var bn = document.querySelector('.bottom-nav');
+    if (mh) r.setProperty('--mh-h', Math.ceil(mh.getBoundingClientRect().height) + 'px');
+    var bh = (bn && getComputedStyle(bn).display !== 'none') ? Math.ceil(bn.getBoundingClientRect().height) : 0;
+    r.setProperty('--bnav-h', bh + 'px');
+  }
+  window.cfMeasure = m;
+  m();
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(m);
+    var mh = document.querySelector('header.mh'); if (mh) ro.observe(mh);
+    var bn = document.querySelector('.bottom-nav'); if (bn) ro.observe(bn);
+  }
+  window.addEventListener('resize', m);
 })();
 </script>
 
@@ -8310,7 +8471,7 @@ window.dlogToggle = function(btn){
 <style>
 .rlx-panel{margin-top:1.5rem;border:2px solid var(--pine);border-radius:14px;background:#fff;padding:1.1rem 1.15rem;}
 .rlx-anchorline{background:var(--pine-faint);border-radius:10px;padding:.75rem .85rem;margin:.6rem 0;font-size:1rem;color:var(--ink-1);}
-.rlx-anchorline strong{color:var(--pine);}
+.rlx-anchorline strong{color:var(--pine-tx);}
 .rlx-agree{display:inline-block;font-weight:700;padding:.12rem .5rem;border-radius:8px;font-size:1rem;}
 .rlx-agree.exact{background:#0d3322;color:#fff;}
 .rlx-agree.adj{background:#e8c96a;color:#2a1a00;}
@@ -8319,11 +8480,11 @@ window.dlogToggle = function(btn){
 .rlx-row input[type=text]{flex:1;min-height:44px;border:1.5px solid var(--border-2);border-radius:8px;padding:.4rem .6rem;font-size:1rem;}
 .rlx-btn{min-height:44px;border:none;border-radius:9px;background:var(--pine);color:#fff;font-weight:600;padding:.5rem .9rem;font-size:1rem;cursor:pointer;}
 .rlx-btn:hover{background:var(--pine-lt);}
-.rlx-btn.ghost{background:#fff;color:var(--pine);border:1.5px solid var(--pine);}
+.rlx-btn.ghost{background:#fff;color:var(--pine-tx);border:1.5px solid var(--pine);}
 .rlx-btn:focus-visible{outline:3px solid var(--gold-bright);outline-offset:2px;}
 .rlx-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.6rem;margin:.8rem 0;}
 .rlx-stat{background:var(--pine-faint);border-radius:10px;padding:.7rem;text-align:center;}
-.rlx-stat-num{font-size:1.6rem;font-weight:800;color:var(--pine);line-height:1;}
+.rlx-stat-num{font-size:1.6rem;font-weight:800;color:var(--pine-tx);line-height:1;}
 .rlx-stat-lbl{font-size:1rem;color:var(--ink-2);margin-top:.25rem;text-transform:uppercase;letter-spacing:.03em;}
 .rlx-stat-read{font-size:1rem;color:var(--ink-1);margin-top:.3rem;}
 .rlx-await{background:#fff8e8;border:1.5px dashed var(--gold-bright);border-radius:10px;padding:.75rem;font-size:1rem;color:#5a4200;text-align:center;}
@@ -8458,5 +8619,465 @@ window.dlogToggle = function(btn){
 })();
 </script>
 
+<script id="nrx-js">
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   NORMING ROUNDS (.nrx-*) — v49, 2026-12-14
+   A round is a real object: rubric, artifacts (IDs only), readers (IDs only),
+   independent first readings locked before any reveal, optional second
+   reading after discussion kept beside the first (never overwritten),
+   rationale captured at lock. Coordinator console holds setup, collection,
+   results, discussion order, export, history and reader trends.
+   Offline, on-device (localStorage). No network. No student names or text.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+(function(){
+  'use strict';
+  var STORE='confluence_rounds_v1', MINE='confluence_my_rounds_v1', CODE_PREFIX='CONF49:';
+  var DRIVE_FOLDER='Confluence Norming and Scoring';
+  var RUBRICS={
+    reading:{label:'Reading SLO (Annual PLO, Spring 2026)', get:function(){return typeof NORM_MODE1!=='undefined'?NORM_MODE1:null;}},
+    islo5:{label:'ISLO #5 Systems of Power (Spring 2026)', get:function(){return typeof NORM_MODE3!=='undefined'?NORM_MODE3:null;}},
+    placement:{label:'Portfolio Placement (1 to 6)', get:function(){return typeof NORM_MODE2!=='undefined'?NORM_MODE2:null;}}
+  };
+  var RATIONALE_Q='What in the writing made you land there?';
+
+  /* ---------- small helpers ---------- */
+  function $(id){return document.getElementById(id);}
+  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function load(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(e){return d;}}
+  function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
+  function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+  function rid(){var c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',s='';for(var i=0;i<4;i++)s+=c[Math.floor(Math.random()*c.length)];return s;}
+  function pct(n,d){return d?Math.round(100*n/d):null;}
+  function fmtPct(p){return p==null?'none yet':p+'%';}
+  function num(v){return typeof v==='number'&&isFinite(v);}
+  function say(id,msg){var el=$(id);if(el){el.textContent='';setTimeout(function(){el.textContent=msg;},30);}}
+  function enc(o){return CODE_PREFIX+btoa(unescape(encodeURIComponent(JSON.stringify(o))));}
+  function dec(s){s=String(s||'').trim();if(s.indexOf(CODE_PREFIX)!==0)throw new Error('code');return JSON.parse(decodeURIComponent(escape(atob(s.slice(CODE_PREFIX.length).replace(/\s+/g,'')))));}
+  function download(name,text,type){var b=new Blob([text],{type:type||'text/plain'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);}
+  function copyText(text,statusId){
+    function fallback(){var t=document.createElement('textarea');t.value=text;t.setAttribute('readonly','');t.style.position='absolute';t.style.left='-9999px';document.body.appendChild(t);t.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}t.remove();say(statusId,ok?'Copied.':'Copy did not work here. Select the text and copy it yourself.');}
+    if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(function(){say(statusId,'Copied.');},fallback);}else fallback();
+  }
+  function slug(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'round';}
+  function rubricOf(key){var r=RUBRICS[key];return r?r.get():null;}
+  function levels(cfg){return (cfg&&cfg.scale||[]).filter(num);}
+  function allowsNA(cfg){return (cfg&&cfg.scale||[]).indexOf('NA')>=0;}
+  function levelLabel(cfg,v){if(v==='NA')return 'N/A';var l=cfg&&cfg.scaleLabels&&cfg.scaleLabels[v];return l?v+' '+l:String(v);}
+  function dimsOf(cfg){return (cfg&&cfg.dimensions)||[];}
+  function median(a){var s=a.slice().sort(function(x,y){return x-y;});var n=s.length;if(!n)return null;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2;}
+
+  /* ---------- store ---------- */
+  function db(){var d=load(STORE,null);if(!d||!d.rounds)d={v:1,rounds:[],current:null};return d;}
+  function putDb(d){if(!save(STORE,d))say('nrxStatus','This browser would not save. Check that it is not in private mode.');}
+  function getRound(d,id){for(var i=0;i<d.rounds.length;i++)if(d.rounds[i].id===id)return d.rounds[i];return null;}
+  function mergeReadings(r,list){
+    var key=function(x){return x.rater+'|'+x.artifact+'|'+x.reading;};var map={},added=0;
+    r.readings.forEach(function(x){map[key(x)]=x;});
+    list.forEach(function(x){if(!x||!x.rater||!x.artifact||!x.scores)return;var k=key(x);if(!map[k]||(x.ts||0)>(map[k].ts||0)){if(!map[k])added++;map[k]=x;}});
+    r.readings=Object.keys(map).map(function(k){return map[k];});
+    return added;
+  }
+
+  /* ---------- statistics (descriptive; honest about size) ---------- */
+  function firstByItem(r){ // item = artifact|dim -> {rater:score}, independent first readings only
+    var items={};
+    r.readings.forEach(function(x){if(x.reading!==1)return;Object.keys(x.scores||{}).forEach(function(dim){var v=x.scores[dim];if(!num(v))return;var k=x.artifact+'|'+dim;(items[k]=items[k]||{})[x.rater]=v;});});
+    return items;
+  }
+  function anchorStats(r,reading,raterFilter){
+    var exact=0,near=0,total=0,signed=0,na=0;
+    var anchors={};r.artifacts.forEach(function(a){anchors[a.id]=a.anchor||null;});
+    r.readings.forEach(function(x){
+      if(x.reading!==reading)return; if(raterFilter&&x.rater!==raterFilter)return;
+      var an=anchors[x.artifact]; if(!an)return;
+      Object.keys(x.scores||{}).forEach(function(dim){var v=x.scores[dim],a=an[dim];if(v==='NA'){na++;return;}if(!num(v)||!num(a))return;total++;var d=v-a;signed+=d;if(d===0)exact++;else if(Math.abs(d)===1)near++;});
+    });
+    return {total:total,exact:exact,within:exact+near,exactPct:pct(exact,total),withinPct:pct(exact+near,total),lean:total?signed/total:null,na:na};
+  }
+  function pairStats(items){
+    var pairs=0,ex=0,wi=0;
+    Object.keys(items).forEach(function(k){var v=Object.keys(items[k]).map(function(rr){return items[k][rr];});for(var i=0;i<v.length;i++)for(var j=i+1;j<v.length;j++){pairs++;var d=Math.abs(v[i]-v[j]);if(d===0)ex++;if(d<=1)wi++;}});
+    return {pairs:pairs,exactPct:pct(ex,pairs),withinPct:pct(wi,pairs)};
+  }
+  function gwetAC1(items,cats){ // Gwet 2008, multi-rater, nominal categories
+    var keys=Object.keys(items).filter(function(k){return Object.keys(items[k]).length>=2;});
+    var n=keys.length,q=cats.length; if(n<1||q<2)return {n:n,value:null};
+    var paSum=0,piSum={};cats.forEach(function(c){piSum[c]=0;});
+    keys.forEach(function(k){var vals=Object.keys(items[k]).map(function(rr){return items[k][rr];});var ri=vals.length,cnt={};vals.forEach(function(v){cnt[v]=(cnt[v]||0)+1;});var s=0;Object.keys(cnt).forEach(function(c){s+=cnt[c]*(cnt[c]-1);});paSum+=s/(ri*(ri-1));cats.forEach(function(c){piSum[c]+=(cnt[c]||0)/ri;});});
+    var pa=paSum/n,pe=0;cats.forEach(function(c){var p=piSum[c]/n;pe+=p*(1-p);});pe=pe/(q-1);
+    var v=pe>=1?null:(pa-pe)/(1-pe);return {n:n,value:v};
+  }
+  function ac1Reading(a){
+    if(a.value==null)return 'Not enough readings yet.';
+    var band=a.value>=0.8?'strong':a.value>=0.6?'good':a.value>=0.4?'moderate':a.value>=0.2?'weak':'poor';
+    var s='Agreement beyond chance looks '+band+'.';
+    if(a.n<10)s+=' Based on only '+a.n+' scored items, so treat this as rough and lean on the percentages.';
+    return s;
+  }
+  function itemTable(r,cfg){ // per artifact x dimension
+    var rows=[];var items=firstByItem(r);
+    r.artifacts.forEach(function(a){dimsOf(cfg).forEach(function(d){
+      var m=items[a.id+'|'+d.id]||{};var raters=Object.keys(m).sort();var vals=raters.map(function(x){return m[x];});
+      var an=a.anchor&&num(a.anchor[d.id])?a.anchor[d.id]:null;
+      var spread=vals.length?Math.max.apply(null,vals)-Math.min.apply(null,vals):null;
+      var off=an==null?0:vals.filter(function(v){return Math.abs(v-an)>=2;}).length;
+      rows.push({artifact:a.id,dim:d,raters:raters,vals:vals,anchor:an,spread:spread,off:off,median:median(vals)});
+    });});
+    return rows;
+  }
+  function raterTrend(rounds,cfgFor){
+    var t={};
+    rounds.forEach(function(r){if(r.type!=='norming')return;var seen={};r.readings.forEach(function(x){if(x.reading===1)seen[x.rater]=1;});
+      Object.keys(seen).forEach(function(id){var s=anchorStats(r,1,id);if(!s.total)return;var e=t[id]=t[id]||{rounds:[],total:0,within:0,signed:0};e.rounds.push({name:r.name,date:r.date,withinPct:s.withinPct});e.total+=s.total;e.within+=s.within;e.signed+=s.lean*s.total;});});
+    return t;
+  }
+  function leanWords(l){if(l==null)return 'no anchor readings';if(Math.abs(l)<0.25)return 'close to the anchors';return (l>0?'scores higher':'scores lower')+' than the anchors by '+Math.abs(l).toFixed(1)+' on average';}
+
+  /* ---------- exports ---------- */
+  function csvCell(v){var s=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(s)&&!/^-?\d+(\.\d+)?$/.test(s))s="'"+s;return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+  function roundCSV(rounds){
+    var head=['round_id','round_name','round_type','rubric','round_date','artifact_id','reader_id','reading','dimension','score','anchor','difference_from_anchor','rationale','recorded_at'];
+    var lines=[head.join(',')];
+    rounds.forEach(function(r){var cfg=rubricOf(r.rubric);var anchors={};r.artifacts.forEach(function(a){anchors[a.id]=a.anchor||{};});
+      r.readings.slice().sort(function(a,b){return (a.artifact+a.rater+a.reading).localeCompare(b.artifact+b.rater+b.reading);}).forEach(function(x){
+        dimsOf(cfg).forEach(function(d){if(!(d.id in (x.scores||{})))return;var v=x.scores[d.id],an=anchors[x.artifact][d.id];
+          lines.push([r.id,r.name,r.type,RUBRICS[r.rubric]?RUBRICS[r.rubric].label:r.rubric,r.date,x.artifact,x.rater,x.reading===2?'2 after discussion':'1 independent',d.name,v,num(an)?an:'',(num(v)&&num(an))?v-an:'',x.rationale||'',x.ts?new Date(x.ts).toISOString():''].map(csvCell).join(','));});
+      });});
+    return lines.join('\r\n');
+  }
+  function summaryHTML(r){
+    var cfg=rubricOf(r.rubric);var rows=itemTable(r,cfg);var items=firstByItem(r);var ps=pairStats(items);var ac=gwetAC1(items,levels(cfg));
+    var readers={};r.readings.forEach(function(x){readers[x.rater]=1;});var nReaders=Object.keys(readers).length;
+    var h='<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light"><title>'+esc(r.name)+' round summary</title><style>body{font-family:system-ui,sans-serif;font-size:20px;line-height:1.55;color:#1c1c1e;background:#fdfcfa;max-width:60rem;margin:2rem auto;padding:0 1rem}h1,h2{color:#1a4a35}table{border-collapse:collapse;width:100%;margin:.6rem 0}th,td{border:1px solid #999;padding:.4rem .5rem;text-align:left;vertical-align:top}thead th{background:#eaf2ee}caption{text-align:left;font-weight:700}</style></head><body>';
+    h+='<h1>'+esc(r.name)+'</h1><p>'+esc(r.type==='norming'?'Norming round':'Scoring round')+' &middot; '+esc(RUBRICS[r.rubric]?RUBRICS[r.rubric].label:r.rubric)+' &middot; '+esc(r.date)+' &middot; '+nReaders+' readers &middot; '+r.artifacts.length+' artifacts &middot; Round ID '+esc(r.id)+'</p>';
+    h+='<p>Readers and artifacts appear by ID only. No student names or student writing are in this file.</p>';
+    if(r.type==='norming'){var b=anchorStats(r,1),a=anchorStats(r,2);
+      h+='<h2>Agreement with the anchor scores</h2><ul><li>Before discussion: '+fmtPct(b.withinPct)+' of '+b.total+' scores within one point of the anchor; '+fmtPct(b.exactPct)+' exact. Target: '+r.target+'% within one point.</li>';
+      if(a.total)h+='<li>After discussion: '+fmtPct(a.withinPct)+' within one point; '+fmtPct(a.exactPct)+' exact ('+a.total+' second readings).</li>';
+      h+='<li>Readers as a group '+esc(leanWords(b.lean))+'.</li></ul>';
+      h+='<p><strong>'+(b.withinPct!=null&&b.withinPct>=r.target?'Met the target. The group is ready to score.':'Below the target. Recalibrate before scoring.')+'</strong></p>';}
+    h+='<h2>Agreement among readers (independent readings)</h2><ul><li>'+fmtPct(ps.withinPct)+' of '+ps.pairs+' reader pairs within one point; '+fmtPct(ps.exactPct)+' exact.</li><li>Gwet&#39;s AC1: '+(ac.value==null?'not enough readings':ac.value.toFixed(2))+'. '+esc(ac1Reading(ac))+'</li></ul>';
+    if(r.type==='scoring'){h+=scoringSummaryHTML(r,cfg,rows);}
+    h+='<table><caption>Scores by artifact and dimension (independent readings)</caption><thead><tr><th scope="col">Artifact</th><th scope="col">Dimension</th><th scope="col">Readings</th>'+(r.type==='norming'?'<th scope="col">Anchor</th>':'<th scope="col">Median</th>')+'<th scope="col">Spread</th></tr></thead><tbody>';
+    rows.forEach(function(x){h+='<tr><td>'+esc(x.artifact)+'</td><td>'+esc(x.dim.name)+'</td><td>'+esc(x.raters.map(function(id,i){return id+': '+x.vals[i];}).join(', ')||'none')+'</td><td>'+(r.type==='norming'?(x.anchor==null?'none':x.anchor):(x.median==null?'none':x.median))+'</td><td>'+(x.spread==null?'':x.spread)+(x.spread!=null&&x.spread>=2?' (discuss)':'')+'</td></tr>';});
+    h+='</tbody></table>';
+    var rats=r.readings.filter(function(x){return x.rationale;});
+    if(rats.length){h+='<h2>Reasons readers gave</h2><ul>';rats.forEach(function(x){h+='<li>'+esc(x.artifact)+', '+esc(x.rater)+(x.reading===2?' (after discussion)':'')+': '+esc(x.rationale)+'</li>';});h+='</ul>';}
+    h+='<h2>What these figures can and cannot say</h2><p>They describe how closely these readers agreed on these artifacts with this rubric. '+(r.type==='norming'?'They do not measure student learning.':'Scores describe the artifacts that were read, not every student in the program.')+' With few readers or artifacts, small changes move the percentages a lot.</p>';
+    h+='<p>Made with Confluence v50 on '+esc(today())+'.</p></body></html>';
+    return h;
+  }
+  function scoringSummaryHTML(r,cfg,rows){
+    var h='<h2>Scores for the report</h2><table><caption>Final scores by dimension (median of independent readings; artifacts needing a third reading left out)</caption><thead><tr><th scope="col">Dimension</th><th scope="col">Artifacts with a final score</th><th scope="col">At or above '+esc(levelLabel(cfg,r.meets))+'</th></tr></thead><tbody>';
+    dimsOf(cfg).forEach(function(d){var f=rows.filter(function(x){return x.dim.id===d.id&&x.vals.length&&!needsThird(x);});var hit=f.filter(function(x){return x.median>=r.meets;}).length;h+='<tr><td>'+esc(d.name)+'</td><td>'+f.length+'</td><td>'+hit+' ('+fmtPct(pct(hit,f.length))+')</td></tr>';});
+    h+='</tbody></table>';
+    var third=rows.filter(needsThird);h+='<p>'+(third.length?(third.length===1?'1 score still needs':third.length+' scores still need')+' a third reading: '+esc(third.map(function(x){return x.artifact+' ('+x.dim.name+')';}).join('; '))+'.':'No artifact needs a third reading.')+'</p>';
+    return h;
+  }
+  function needsThird(x){return x.vals.length===2&&x.spread>=2;}
+
+  /* ---------- coordinator console ---------- */
+  function CO(){return $('nrxCoord');}
+  function renderCoordinator(){
+    var host=CO();if(!host)return;var d=db();var r=d.current?getRound(d,d.current):null;
+    var h='';
+    h+='<div class="nrx-note"><strong>Everything for running norming and scoring is in this section.</strong> Set up a round, give readers the round code, collect their files, read the results, export them to the <strong>'+esc(DRIVE_FOLDER)+'</strong> folder in Drive, and watch agreement over time. The annual report guide continues below.</div>';
+    h+='<nav class="nrx-toc" aria-label="Norming rounds sections"><strong>On this part of the page</strong><ol>'+
+      ['nrxSecSetup:1. Start or choose a round','nrxSecInvite:2. Give readers the round code','nrxSecCollect:3. Collect readings','nrxSecResults:4. Results','nrxSecDiscuss:5. What to discuss first','nrxSecExport:6. Export and save to Drive','nrxSecHistory:7. History and reader trends','nrxSecDay:8. Norming day checklist','nrxSecData:9. Data and privacy'].map(function(s){var p=s.split(':');return '<li><a href="#'+p[0]+'">'+esc(p[1])+'</a></li>';}).join('')+'</ol></nav>';
+    h+='<div id="nrxStatus" class="nrx-status" role="status" aria-live="polite"></div>';
+    // 1 setup
+    h+='<section class="nrx-card" id="nrxSecSetup" aria-labelledby="nrxH1"><h3 id="nrxH1">1. Start or choose a round</h3>';
+    if(d.rounds.length){h+='<div class="nrx-field"><label for="nrxPick">Working round</label><select id="nrxPick">'+d.rounds.slice().reverse().map(function(x){return '<option value="'+esc(x.id)+'"'+(r&&x.id===r.id?' selected':'')+'>'+esc(x.date+' · '+x.name+' ('+(x.type==='norming'?'norming':'scoring')+')')+'</option>';}).join('')+'</select></div>';}
+    h+='<details'+(d.rounds.length?'':' open')+'><summary>Start a new round</summary>'+setupForm()+'</details></section>';
+    if(r){h+=inviteSec(r)+collectSec(r)+resultsSec(r)+discussSec(r)+exportSec(r);}
+    else{h+='<section class="nrx-card quiet" id="nrxSecInvite"><h3>2 to 6. Round steps</h3><p>Start a round above to see the round code, collection, results and export.</p></section><span id="nrxSecCollect"></span><span id="nrxSecResults"></span><span id="nrxSecDiscuss"></span><span id="nrxSecExport"></span>';}
+    h+=historySec(d)+daySec()+dataSec(d);
+    host.innerHTML=h;wireCoordinator();
+  }
+  function setupForm(){
+    var opts=Object.keys(RUBRICS).map(function(k){return '<option value="'+k+'">'+esc(RUBRICS[k].label)+'</option>';}).join('');
+    return '<form id="nrxNew" novalidate>'+
+      '<div class="nrx-grid2">'+
+      '<div class="nrx-field"><label for="nrxName">Round name</label><input type="text" id="nrxName" required placeholder="Spring 2027 Reading SLO norming"></div>'+
+      '<div class="nrx-field"><label for="nrxDate">Date</label><input type="date" id="nrxDate" value="'+today()+'"></div>'+
+      '<div class="nrx-field"><label for="nrxType">Kind of round<span class="nrx-hint">Norming checks readers against anchor scores. Scoring records real scores for the report.</span></label><select id="nrxType"><option value="norming">Norming (with anchor scores)</option><option value="scoring">Scoring (artifacts for the report)</option></select></div>'+
+      '<div class="nrx-field"><label for="nrxRubric">Rubric</label><select id="nrxRubric">'+opts+'</select></div>'+
+      '<div class="nrx-field"><label for="nrxReaders">Number of readers</label><input type="number" id="nrxReaders" min="2" max="40" value="4"></div>'+
+      '<div class="nrx-field"><label for="nrxTarget">Agreement target (percent within one point)</label><input type="number" id="nrxTarget" min="50" max="100" value="80"></div>'+
+      '<div class="nrx-field"><label for="nrxMeets">Score that meets the outcome (scoring rounds)</label><select id="nrxMeets"></select></div>'+
+      '</div>'+
+      '<fieldset><legend>Artifacts in this round</legend>'+
+      '<div class="nrx-radios"><label><input type="radio" name="nrxArtSrc" value="builtin" checked> Use the rubric&#8217;s built-in anchor set</label><label><input type="radio" name="nrxArtSrc" value="own"> Enter my own artifact IDs</label></div>'+
+      '<div class="nrx-field"><label for="nrxArts">Your artifact IDs, one per line<span class="nrx-hint">IDs only, such as PLO1-07. Never a student name. For a norming round, add anchor scores after a colon in rubric order, such as PLO1-07: 3 2 2</span></label><textarea id="nrxArts" placeholder="PLO1-07: 3 2 2&#10;PLO1-12: 4 3 3"></textarea></div>'+
+      '</fieldset>'+
+      '<div class="nrx-row"><button type="submit" class="nrx-btn">Create round</button></div></form>';
+  }
+  function inviteSec(r){
+    var code=enc({v:1,i:r.id,n:r.name,t:r.type,m:r.rubric,d:r.date,a:r.artifacts.map(function(a){return r.type==='norming'?{id:a.id,k:a.anchor||null}:{id:a.id};})});
+    var invite='You are a reader in the Confluence round "'+r.name+'" on '+r.date+'.\n\n'+
+      '1. Open the Confluence file (v49) from the "'+DRIVE_FOLDER+'" folder in Google Drive. Download it and open it in your browser.\n'+
+      '2. Go to the Norming tab and find "Score in a round".\n'+
+      '3. Paste this round code and enter your reader number:\n\n'+code+'\n\n'+
+      '4. Score each artifact on your own and lock your scores before any discussion.\n'+
+      '5. When you finish, press "Download my readings" and put the file in the "Rater files" folder inside "'+DRIVE_FOLDER+'".';
+    var h='<section class="nrx-card" id="nrxSecInvite" aria-labelledby="nrxH2"><h3 id="nrxH2">2. Give readers the round code</h3>';
+    h+='<p><strong>'+esc(r.name)+'</strong> &middot; '+esc(r.type==='norming'?'Norming':'Scoring')+' &middot; '+esc(RUBRICS[r.rubric]?RUBRICS[r.rubric].label:r.rubric)+' &middot; '+esc(r.date)+' &middot; Round ID '+esc(r.id)+'</p>';
+    h+='<div class="nrx-field"><label for="nrxCode">Round code</label><textarea id="nrxCode" class="nrx-code" readonly>'+esc(code)+'</textarea></div>';
+    h+='<div class="nrx-row"><button type="button" class="nrx-btn" id="nrxCopyCode">Copy round code</button><button type="button" class="nrx-btn ghost" id="nrxCopyInvite">Copy reader instructions</button></div>';
+    h+='<textarea id="nrxInviteText" class="nrx-sr" readonly aria-hidden="true" tabindex="-1">'+esc(invite)+'</textarea>';
+    h+='<h4>Readers</h4><p>Give each person one reader number and keep it the same every term, so trends stay honest. Private notes stay on this device and in the backup file, never in exports.</p><div class="nrx-tablewrap"><table><caption>Reader numbers for this round</caption><thead><tr><th scope="col">Reader</th><th scope="col">Private note (optional)</th></tr></thead><tbody>';
+    r.raters.forEach(function(x,i){h+='<tr><th scope="row">'+esc(x.id)+'</th><td><label class="nrx-sr" for="nrxNote'+i+'">Private note for '+esc(x.id)+'</label><input type="text" id="nrxNote'+i+'" data-nrx-note="'+i+'" value="'+esc(x.note||'')+'"></td></tr>';});
+    h+='</tbody></table></div><div class="nrx-row"><button type="button" class="nrx-btn ghost" id="nrxAddReader">Add a reader</button></div></section>';
+    return h;
+  }
+  function collectSec(r){
+    var h='<section class="nrx-card" id="nrxSecCollect" aria-labelledby="nrxH3"><h3 id="nrxH3">3. Collect readings</h3>';
+    h+='<p>Readers send one file each. Download their files from the Rater files folder in Drive, then add them here. Readers who score on this device are added on their own.</p>';
+    h+='<div class="nrx-field"><label for="nrxFiles">Add reader files</label><input type="file" id="nrxFiles" accept=".json,.txt,application/json,text/plain" multiple></div>';
+    h+='<div class="nrx-field"><label for="nrxPaste">Or paste a reader&#8217;s copied readings</label><textarea id="nrxPaste" class="nrx-code"></textarea></div><div class="nrx-row"><button type="button" class="nrx-btn" id="nrxPasteAdd">Add pasted readings</button></div>';
+    var by={};r.readings.forEach(function(x){var e=by[x.rater]=by[x.rater]||{one:{},two:{},last:0};(x.reading===2?e.two:e.one)[x.artifact]=1;e.last=Math.max(e.last,x.ts||0);});
+    var ids=r.raters.map(function(x){return x.id;});Object.keys(by).forEach(function(id){if(ids.indexOf(id)<0)ids.push(id);});
+    h+='<div class="nrx-tablewrap"><table><caption>Who has sent readings ('+r.artifacts.length+' artifacts in the round)</caption><thead><tr><th scope="col">Reader</th><th scope="col">Independent readings</th>'+(r.type==='norming'?'<th scope="col">After discussion</th>':'')+'<th scope="col">Last received</th></tr></thead><tbody>';
+    ids.forEach(function(id){var e=by[id];h+='<tr><th scope="row">'+esc(id)+'</th><td>'+(e?Object.keys(e.one).length:0)+' of '+r.artifacts.length+'</td>'+(r.type==='norming'?'<td>'+(e?Object.keys(e.two).length:0)+'</td>':'')+'<td>'+(e&&e.last?esc(new Date(e.last).toLocaleString()):'nothing yet')+'</td></tr>';});
+    h+='</tbody></table></div></section>';
+    return h;
+  }
+  function resultsSec(r){
+    var cfg=rubricOf(r.rubric);var items=firstByItem(r);var ps=pairStats(items);var ac=gwetAC1(items,levels(cfg));
+    var h='<section class="nrx-card" id="nrxSecResults" aria-labelledby="nrxH4"><h3 id="nrxH4">4. Results</h3>';
+    if(!r.readings.length){return h+'<p>No readings yet. Results appear as soon as readings come in.</p></section>';}
+    if(r.type==='norming'){
+      var b=anchorStats(r,1),a=anchorStats(r,2);var met=b.withinPct!=null&&b.withinPct>=r.target;
+      h+='<p class="nrx-verdict'+(met?'':' hold')+'">'+(met?'Ready to score: ':'Recalibrate before scoring: ')+fmtPct(b.withinPct)+' of independent scores were within one point of the anchor. Target '+r.target+'%.</p>';
+      h+='<div class="nrx-stats">'+stat(fmtPct(b.withinPct),'Within one point of anchor','Before discussion, '+b.total+' scores')+stat(fmtPct(b.exactPct),'Exact match with anchor','Before discussion')+(a.total?stat(fmtPct(a.withinPct),'Within one point after discussion',a.total+' second readings'):'')+stat(fmtPct(ps.withinPct),'Readers within one point of each other',ps.pairs+' reader pairs')+stat(ac.value==null?'none yet':ac.value.toFixed(2),'Gwet&#39;s AC1',esc(ac1Reading(ac)))+'</div>';
+      h+='<p>As a group, readers '+esc(leanWords(b.lean))+'.'+(b.na?' '+b.na+' N/A choices were left out of the figures.':'')+'</p>';
+      var ids={};r.readings.forEach(function(x){ids[x.rater]=1;});
+      h+='<div class="nrx-tablewrap"><table><caption>Each reader against the anchors (for you only)</caption><thead><tr><th scope="col">Reader</th><th scope="col">Within one point</th><th scope="col">Exact</th><th scope="col">Tendency</th><th scope="col">Meets target</th></tr></thead><tbody>';
+      Object.keys(ids).sort().forEach(function(id){var s=anchorStats(r,1,id);h+='<tr><th scope="row">'+esc(id)+'</th><td>'+fmtPct(s.withinPct)+' of '+s.total+'</td><td>'+fmtPct(s.exactPct)+'</td><td>'+esc(leanWords(s.lean))+'</td><td>'+(s.withinPct==null?'no readings':s.withinPct>=r.target?'Yes':'No, talk with this reader')+'</td></tr>';});
+      h+='</tbody></table></div>';
+    } else {
+      var rows=itemTable(r,cfg);var third=rows.filter(needsThird);var scored={};rows.forEach(function(x){if(x.vals.length)scored[x.artifact]=1;});
+      h+='<div class="nrx-stats">'+stat(Object.keys(scored).length+' of '+r.artifacts.length,'Artifacts read','')+stat(fmtPct(ps.withinPct),'Readers within one point of each other',ps.pairs+' reader pairs')+stat(ac.value==null?'none yet':ac.value.toFixed(2),'Gwet&#39;s AC1',esc(ac1Reading(ac)))+stat(String(third.length),'Scores needing a third reading','Two readers two or more points apart')+'</div>';
+      h+='<div class="nrx-tablewrap">'+scoringSummaryHTML(r,cfg,rows).replace('<h2>Scores for the report</h2>','<h4>Scores for the report</h4>')+'</div>';
+    }
+    h+='<details><summary>Show every score by artifact and dimension</summary><div class="nrx-tablewrap"><table><caption>Independent readings</caption><thead><tr><th scope="col">Artifact</th><th scope="col">Dimension</th><th scope="col">Readings</th><th scope="col">'+(r.type==='norming'?'Anchor':'Median')+'</th><th scope="col">Spread</th></tr></thead><tbody>';
+    itemTable(r,cfg).forEach(function(x){h+='<tr><td>'+esc(x.artifact)+'</td><td>'+esc(x.dim.name)+'</td><td>'+esc(x.raters.map(function(id,i){return id+': '+x.vals[i];}).join(', ')||'none')+'</td><td>'+(r.type==='norming'?(x.anchor==null?'none':x.anchor):(x.median==null?'none':x.median))+'</td><td>'+(x.spread==null?'':x.spread+(x.spread>=2?' (discuss)':''))+'</td></tr>';});
+    h+='</tbody></table></div></details></section>';
+    return h;
+  }
+  function stat(n,l,read){return '<div class="nrx-stat"><div class="nrx-stat-num">'+n+'</div><div class="nrx-stat-lbl">'+l+'</div>'+(read?'<div class="nrx-stat-read">'+read+'</div>':'')+'</div>';}
+  function discussSec(r){
+    var cfg=rubricOf(r.rubric);var rows=itemTable(r,cfg).filter(function(x){return x.vals.length>1||x.off;});
+    rows.sort(function(a,b){return (b.off-a.off)||((b.spread||0)-(a.spread||0));});
+    var h='<section class="nrx-card" id="nrxSecDiscuss" aria-labelledby="nrxH5"><h3 id="nrxH5">5. What to discuss first</h3>';
+    var hot=rows.filter(function(x){return x.off||x.spread>=2;});
+    if(!hot.length){return h+'<p>'+(r.readings.length?'No artifact has readers two or more points apart'+(r.type==='norming'?' or off the anchor':'')+'. Spend discussion time on the closest calls.':'Discussion order appears once readings come in.')+'</p></section>';}
+    h+='<p>Start with the widest gaps. Ask each reader: <em>'+esc(RATIONALE_Q)+'</em></p><ol>';
+    var order=[],byArt={};hot.forEach(function(x){if(!byArt[x.artifact]){byArt[x.artifact]=[];order.push(x.artifact);}byArt[x.artifact].push(x);});
+    order.slice(0,6).forEach(function(aid){
+      var parts=byArt[aid].map(function(x){var why=[];if(x.off)why.push(x.off+' reader'+(x.off>1?'s':'')+' two or more off the anchor of '+x.anchor);if(x.spread>=2)why.push('readings from '+Math.min.apply(null,x.vals)+' to '+Math.max.apply(null,x.vals));return '<li>'+esc(x.dim.name)+': '+esc(why.join('; '))+'</li>';}).join('');
+      var reasons=r.readings.filter(function(y){return y.artifact===aid&&y.reading===1&&y.rationale;});
+      h+='<li><strong>'+esc(aid)+'</strong><ul>'+parts+'</ul>'+(reasons.length?'<p>Reasons readers gave:</p><ul>'+reasons.map(function(y){return '<li>'+esc(y.rater)+': '+esc(y.rationale)+'</li>';}).join('')+'</ul>':'')+'</li>';});
+    h+='</ol>'+(r.type==='norming'?'<p>After discussion, readers can record a second reading. It is kept beside the first and never replaces it.</p>':'<p>For a score that needs a third reading, give the artifact to a reader who has not read it. Their reading counts like any other, and the final score is the median.</p>')+'</section>';
+    return h;
+  }
+  function exportSec(r){
+    var base=slug(r.date+'-'+r.name);
+    return '<section class="nrx-card" id="nrxSecExport" aria-labelledby="nrxH6"><h3 id="nrxH6">6. Export and save to Drive</h3>'+
+      '<div class="nrx-row"><button type="button" class="nrx-btn" id="nrxExpCSV">Download readings (spreadsheet)</button><button type="button" class="nrx-btn" id="nrxExpSum">Download summary (readable page)</button><button type="button" class="nrx-btn ghost" id="nrxExpBak">Download round backup</button><button type="button" class="nrx-btn ghost" id="nrxPrint">Print summary</button></div>'+
+      '<h4>Save to Google Drive</h4><ol>'+
+      '<li>Open the <strong>'+esc(DRIVE_FOLDER)+'</strong> folder in your MassBay Google Drive, then open <strong>Exports</strong>.</li>'+
+      '<li>Drag in the three files you downloaded: <strong>'+esc(base)+'-readings.csv</strong>, <strong>'+esc(base)+'-summary.html</strong> and <strong>'+esc(base)+'-backup.json</strong>.</li>'+
+      '<li>To work with the scores, right-click the readings file and choose <strong>Open with</strong>, then <strong>Google Sheets</strong>.</li>'+
+      '<li>To edit or share the summary, right-click it and choose <strong>Open with</strong>, then <strong>Google Docs</strong>.</li>'+
+      '<li>Keep the backup file. Load it here on any computer to bring the round back.</li></ol>'+
+      '<p>Exports show reader and artifact IDs only. Private reader notes stay out of the spreadsheet and the summary.</p></section>';
+  }
+  function historySec(d){
+    var h='<section class="nrx-card" id="nrxSecHistory" aria-labelledby="nrxH7"><h3 id="nrxH7">7. History and reader trends</h3>';
+    if(!d.rounds.length)return h+'<p>Rounds you run appear here, oldest first, so you can see whether agreement is improving.</p></section>';
+    h+='<div class="nrx-tablewrap"><table><caption>All rounds on this device</caption><thead><tr><th scope="col">Date</th><th scope="col">Round</th><th scope="col">Kind</th><th scope="col">Readers</th><th scope="col">Within one of anchor</th><th scope="col">Readers within one of each other</th><th scope="col">AC1</th></tr></thead><tbody>';
+    d.rounds.slice().sort(function(a,b){return a.date.localeCompare(b.date);}).forEach(function(r){var cfg=rubricOf(r.rubric);var items=firstByItem(r);var ps=pairStats(items);var ac=gwetAC1(items,levels(cfg));var rd={};r.readings.forEach(function(x){rd[x.rater]=1;});var b=r.type==='norming'?anchorStats(r,1):null;
+      h+='<tr><td>'+esc(r.date)+'</td><td>'+esc(r.name)+'</td><td>'+(r.type==='norming'?'Norming':'Scoring')+'</td><td>'+Object.keys(rd).length+'</td><td>'+(b?fmtPct(b.withinPct)+(b.withinPct!=null?(b.withinPct>=r.target?' (met '+r.target+'%)':' (below '+r.target+'%)'):''):'not a norming round')+'</td><td>'+fmtPct(ps.withinPct)+'</td><td>'+(ac.value==null?'none':ac.value.toFixed(2)+(ac.n<10?' (rough)':''))+'</td></tr>';});
+    h+='</tbody></table></div>';
+    var t=raterTrend(d.rounds);var ids=Object.keys(t).sort();
+    if(ids.length){h+='<div class="nrx-tablewrap"><table><caption>Reader trends across norming rounds (for you only)</caption><thead><tr><th scope="col">Reader</th><th scope="col">Rounds</th><th scope="col">Within one of anchor, round by round</th><th scope="col">Overall tendency</th></tr></thead><tbody>';
+      ids.forEach(function(id){var e=t[id];h+='<tr><th scope="row">'+esc(id)+'</th><td>'+e.rounds.length+'</td><td>'+esc(e.rounds.map(function(x){return x.date+': '+fmtPct(x.withinPct);}).join('; '))+'</td><td>'+esc(leanWords(e.total?e.signed/e.total:null))+'</td></tr>';});
+      h+='</tbody></table></div><p>Trends only hold if each person keeps the same reader number from round to round.</p>';}
+    h+='<div class="nrx-row"><button type="button" class="nrx-btn ghost" id="nrxExpAll">Download all rounds (spreadsheet)</button></div>';
+    h+='<p>Past norming results from SurveyMonkey can be added by entering them as a round with the same reader numbers.</p></section>';
+    return h;
+  }
+  function daySec(){
+    return '<section class="nrx-card quiet" id="nrxSecDay" aria-labelledby="nrxH8"><h3 id="nrxH8">8. Norming day checklist</h3>'+
+      '<h4>Before</h4><ol><li>Pick the rubric and the anchor set. Load real, de-identified anchor papers if you have them.</li><li>Create the round here and copy the reader instructions into your invitation email.</li><li>Put the v50 file and the paper or PDF artifacts in the Drive folder. Label artifacts by ID only.</li></ol>'+
+      '<h4>During</h4><ol><li>Readers score alone and lock before anyone talks.</li><li>Open Results and Discussion order here. Start with the widest gaps.</li><li>Ask each reader the same question: '+esc(RATIONALE_Q)+'</li><li>Readers record a second reading if their view changed.</li></ol>'+
+      '<h4>After</h4><ol><li>Collect any reader files you do not have yet.</li><li>If the group missed the target, plan a short recalibration before scoring.</li><li>Export the three files and save them in the Exports folder.</li></ol></section>';
+  }
+  function dataSec(d){
+    return '<section class="nrx-card quiet" id="nrxSecData" aria-labelledby="nrxH9"><h3 id="nrxH9">9. Data and privacy</h3>'+
+      '<ul><li>Rounds live only in this browser on this computer. Nothing is sent anywhere by this app.</li><li>Reader files hold reader numbers, artifact IDs, scores and the reasons readers typed. They hold no student names or student writing.</li><li>Readers are asked not to name students in their reasons. Check reasons before sharing a summary.</li><li>Anyone using this computer can open this tab. Use your own computer for coordinator work.</li><li>Clearing the browser&#8217;s site data erases rounds. Keep the backup file in Drive.</li></ul>'+
+      '<div class="nrx-field"><label for="nrxBakFile">Load a round backup</label><input type="file" id="nrxBakFile" accept=".json,application/json"></div>'+
+      (d.current?'<div class="nrx-row"><button type="button" class="nrx-btn danger" id="nrxDelete">Delete the working round from this device</button></div>':'')+'</section>';
+  }
+  function wireCoordinator(){
+    var d=db();
+    var pick=$('nrxPick');if(pick)pick.onchange=function(){var dd=db();dd.current=this.value;putDb(dd);renderCoordinator();say('nrxStatus','Working round changed.');};
+    var typeSel=$('nrxType'),rubSel=$('nrxRubric'),meets=$('nrxMeets');
+    function fillMeets(){var cfg=rubricOf(rubSel.value);var lv=levels(cfg);meets.innerHTML=lv.map(function(v){return '<option value="'+v+'"'+(v===(lv.length>5?5:3)?' selected':'')+'>'+esc(levelLabel(cfg,v))+'</option>';}).join('');}
+    if(rubSel){rubSel.onchange=fillMeets;fillMeets();}
+    var form=$('nrxNew');if(form)form.onsubmit=function(e){e.preventDefault();createRound();};
+    var bind=function(id,fn){var el=$(id);if(el)el.onclick=fn;};
+    var r=d.current?getRound(d,d.current):null;
+    bind('nrxCopyCode',function(){copyText($('nrxCode').value,'nrxStatus');});
+    bind('nrxCopyInvite',function(){copyText($('nrxInviteText').value,'nrxStatus');});
+    document.querySelectorAll('[data-nrx-note]').forEach(function(inp){inp.onchange=function(){var dd=db();var rr=getRound(dd,dd.current);rr.raters[+this.getAttribute('data-nrx-note')].note=this.value;putDb(dd);say('nrxStatus','Note saved on this device.');};});
+    bind('nrxAddReader',function(){var dd=db();var rr=getRound(dd,dd.current);rr.raters.push({id:'Reader '+(rr.raters.length+1),note:''});putDb(dd);renderCoordinator();say('nrxStatus','Reader '+rr.raters.length+' added.');});
+    var files=$('nrxFiles');if(files)files.onchange=function(){readFiles(this.files);};
+    bind('nrxPasteAdd',function(){addPayloads([$('nrxPaste').value]);});
+    bind('nrxExpCSV',function(){download(slug(r.date+'-'+r.name)+'-readings.csv','﻿'+roundCSV([r]),'text/csv');say('nrxStatus','Readings downloaded.');});
+    bind('nrxExpSum',function(){download(slug(r.date+'-'+r.name)+'-summary.html',summaryHTML(r),'text/html');say('nrxStatus','Summary downloaded.');});
+    bind('nrxExpBak',function(){download(slug(r.date+'-'+r.name)+'-backup.json',JSON.stringify({kind:'confluence-round-backup',v:1,round:r},null,2),'application/json');say('nrxStatus','Backup downloaded.');});
+    bind('nrxPrint',function(){var w=window.open('','_blank');if(!w){say('nrxStatus','The browser blocked the print window. Download the summary and print it instead.');return;}w.document.write(summaryHTML(r));w.document.close();w.focus();w.print();});
+    bind('nrxExpAll',function(){download('confluence-all-rounds-'+today()+'.csv','﻿'+roundCSV(db().rounds),'text/csv');say('nrxStatus','All rounds downloaded.');});
+    var bak=$('nrxBakFile');if(bak)bak.onchange=function(){var f=this.files[0];if(!f)return;var fr=new FileReader();fr.onload=function(){try{var o=JSON.parse(fr.result);if(o.kind!=='confluence-round-backup'||!o.round||!o.round.id)throw 0;var dd=db();var ex=getRound(dd,o.round.id);if(ex){mergeReadings(ex,o.round.readings||[]);}else{dd.rounds.push(o.round);}dd.current=o.round.id;putDb(dd);renderCoordinator();say('nrxStatus','Round "'+o.round.name+'" loaded.');}catch(e){say('nrxStatus','That file is not a Confluence round backup.');}};fr.readAsText(f);};
+    bind('nrxDelete',function(){var dd=db();var rr=getRound(dd,dd.current);if(!rr)return;if(!confirm('Delete "'+rr.name+'" and all its readings from this device? Download a backup first if you may need it.'))return;dd.rounds=dd.rounds.filter(function(x){return x.id!==rr.id;});dd.current=dd.rounds.length?dd.rounds[dd.rounds.length-1].id:null;putDb(dd);renderCoordinator();say('nrxStatus','Round deleted from this device.');});
+  }
+  function createRound(){
+    var name=$('nrxName').value.trim();if(!name){say('nrxStatus','Give the round a name first.');$('nrxName').focus();return;}
+    var type=$('nrxType').value,rub=$('nrxRubric').value,cfg=rubricOf(rub);if(!cfg){say('nrxStatus','That rubric could not be loaded.');return;}
+    var nR=Math.max(2,Math.min(40,parseInt($('nrxReaders').value,10)||4));var target=Math.max(50,Math.min(100,parseInt($('nrxTarget').value,10)||80));
+    var src=(document.querySelector('input[name="nrxArtSrc"]:checked')||{}).value;var arts=[];var dims=dimsOf(cfg);var lv=levels(cfg);var bad=[];
+    if(src==='own'){
+      $('nrxArts').value.split(/\n+/).forEach(function(line){line=line.trim();if(!line)return;var p=line.split(':');var id=p[0].trim().slice(0,60);if(!id)return;var anchor=null;
+        if(p[1]&&type==='norming'){var vs=p[1].trim().split(/[\s,]+/).filter(Boolean);anchor={};dims.forEach(function(dm,i){var v=vs[i];if(v&&/^n\/?a$/i.test(v))anchor[dm.id]='NA';else if(v!=null&&lv.indexOf(+v)>=0)anchor[dm.id]=+v;else bad.push(id);});}
+        arts.push({id:id,anchor:anchor});});
+      if(!arts.length){say('nrxStatus','Add at least one artifact ID, or use the built-in anchor set.');return;}
+      if(type==='norming'&&arts.some(function(a){return !a.anchor;})){say('nrxStatus','A norming round needs anchor scores for every artifact. Add them after a colon.');return;}
+      if(bad.length){say('nrxStatus','Check the anchor scores for: '+bad.filter(function(v,i,a){return a.indexOf(v)===i;}).join(', ')+'. Each needs one score per dimension, using the rubric’s levels.');return;}
+    } else {
+      arts=cfg.excerpts.map(function(ex){return {id:ex.label,anchor:type==='norming'?JSON.parse(JSON.stringify(ex.anchor||{})):null};});
+    }
+    var raters=[];for(var i=1;i<=nR;i++)raters.push({id:'Reader '+i,note:''});
+    var r={id:$('nrxDate').value.replace(/-/g,'').slice(2)+'-'+rid(),name:name.slice(0,120),type:type,rubric:rub,date:$('nrxDate').value||today(),target:target,meets:parseInt($('nrxMeets').value,10),raters:raters,artifacts:arts,readings:[],created:Date.now()};
+    var d=db();d.rounds.push(r);d.current=r.id;putDb(d);renderCoordinator();say('nrxStatus','Round "'+r.name+'" created. Copy the round code for your readers.');
+    var c=$('nrxSecInvite');if(c&&c.scrollIntoView)c.scrollIntoView({block:'start'});
+  }
+  function readFiles(fl){var list=[].slice.call(fl||[]),out=[],left=list.length;if(!left)return;list.forEach(function(f){var fr=new FileReader();fr.onload=function(){out.push(fr.result);if(--left===0)addPayloads(out);};fr.onerror=function(){if(--left===0)addPayloads(out);};fr.readAsText(f);});}
+  function addPayloads(texts){
+    var d=db();var added=0,skipped=0,wrong=0,unknown=0;
+    texts.forEach(function(t){var o;try{o=JSON.parse(String(t||'').trim());}catch(e){skipped++;return;}
+      if(!o||o.kind!=='confluence-readings'||!Array.isArray(o.readings)){skipped++;return;}
+      var r=getRound(d,o.roundId);if(!r){unknown++;return;}
+      if(d.current&&o.roundId!==d.current)wrong++;
+      var clean=o.readings.filter(function(x){return x&&r.artifacts.some(function(a){return a.id===x.artifact;});}).map(function(x){return {rater:String(o.rater||x.rater).slice(0,40),artifact:x.artifact,reading:x.reading===2?2:1,scores:x.scores||{},rationale:String(x.rationale||'').slice(0,1200),ts:x.ts||Date.now()};});
+      added+=mergeReadings(r,clean);
+      if(!r.raters.some(function(z){return z.id===String(o.rater);}))r.raters.push({id:String(o.rater).slice(0,40),note:''});
+    });
+    putDb(d);renderCoordinator();
+    var msg=added+' new reading'+(added===1?'':'s')+' added.';if(wrong)msg+=' Some went to a different round than the one shown.';if(unknown)msg+=' '+unknown+' file'+(unknown>1?'s were':' was')+' for a round not on this device. Load that round’s backup first.';if(skipped)msg+=' '+skipped+' item'+(skipped>1?'s were':' was')+' not Confluence reader files.';
+    say('nrxStatus',msg);
+  }
+
+  /* ---------- reader flow (Norming tab) ---------- */
+  var cur={round:null,artifact:null,reading:1};
+  function mine(){return load(MINE,{});}
+  function putMine(m){save(MINE,m);}
+  function RD(){return $('nrxReader');}
+  function renderReader(){
+    var host=RD();if(!host)return;var m=mine();var h='';
+    h+='<div id="nrxRStatus" class="nrx-status" role="status" aria-live="polite"></div>';
+    var active=cur.round&&m[cur.round]?m[cur.round]:null;
+    if(!active){
+      h+='<p>Your coordinator gives you a round code and a reader number. Your scores stay on this computer until you send them.</p>';
+      h+='<div class="nrx-field"><label for="nrxJoinCode">Round code</label><textarea id="nrxJoinCode" class="nrx-code" placeholder="CONF49:..."></textarea></div>';
+      h+='<div class="nrx-field"><label for="nrxJoinId">Your reader number<span class="nrx-hint">For example Reader 3. Use the same one every time.</span></label><input type="text" id="nrxJoinId" placeholder="Reader 3"></div>';
+      h+='<div class="nrx-row"><button type="button" class="nrx-btn" id="nrxJoin">Join round</button></div>';
+      var ids=Object.keys(m);if(ids.length){h+='<h4>Rounds you have joined on this computer</h4><ul>'+ids.map(function(id){var x=m[id];return '<li><button type="button" class="nrx-btn ghost" data-nrx-open="'+esc(id)+'">Open '+esc(x.round.n)+' as '+esc(x.rater)+'</button></li>';}).join('')+'</ul>';}
+      host.innerHTML=h;wireReader();return;
+    }
+    var R=active.round,cfg=rubricOf(R.m);
+    h+='<p><strong>'+esc(R.n)+'</strong> &middot; '+esc(R.t==='norming'?'Norming':'Scoring')+' &middot; '+esc(RUBRICS[R.m]?RUBRICS[R.m].label:R.m)+' &middot; You are <strong>'+esc(active.rater)+'</strong></p>';
+    var done1=function(id){return active.readings.some(function(x){return x.artifact===id&&x.reading===1;});};
+    var done2=function(id){return active.readings.some(function(x){return x.artifact===id&&x.reading===2;});};
+    h+='<div class="nrx-field"><label for="nrxArtPick">Artifact</label><select id="nrxArtPick">'+R.a.map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===cur.artifact?' selected':'')+'>'+esc(a.id)+' ('+(done2(a.id)?'second reading recorded':done1(a.id)?'locked':'not scored yet')+')</option>';}).join('')+'</select></div>';
+    if(!cur.artifact)cur.artifact=R.a[0]&&R.a[0].id;
+    var art=R.a.filter(function(a){return a.id===cur.artifact;})[0];
+    if(art){
+      var builtin=cfg&&cfg.excerpts.filter(function(ex){return ex.label===art.id;})[0];
+      if(builtin&&builtin.intro)h+='<p>'+esc(builtin.intro)+'</p>';
+      var first=active.readings.filter(function(x){return x.artifact===art.id&&x.reading===1;})[0];
+      var second=active.readings.filter(function(x){return x.artifact===art.id&&x.reading===2;})[0];
+      if(!first||cur.reading===2&&!second){h+=scoreForm(cfg,art,first?2:1);}
+      else{h+=lockedView(R,cfg,art,first,second,builtin);}
+    }
+    var n1=R.a.filter(function(a){return done1(a.id);}).length;
+    h+='<h4>Send your readings</h4><p>You have locked '+n1+' of '+R.a.length+' artifacts.'+(active.sentAt?' Last sent '+esc(new Date(active.sentAt).toLocaleString())+'.':'')+'</p>';
+    h+='<div class="nrx-row"><button type="button" class="nrx-btn" id="nrxSendFile">Download my readings</button><button type="button" class="nrx-btn ghost" id="nrxSendCopy">Copy my readings</button><button type="button" class="nrx-btn ghost" id="nrxLeave">Back to round list</button></div>';
+    h+='<p>Put the downloaded file in the <strong>Rater files</strong> folder inside <strong>'+esc(DRIVE_FOLDER)+'</strong> in Drive, or send it to your coordinator.</p>';
+    host.innerHTML=h;wireReader();
+  }
+  function scoreForm(cfg,art,reading){
+    var h='<form id="nrxScore" novalidate><h4>'+(reading===2?'Second reading after discussion: ':'Your independent reading: ')+esc(art.id)+'</h4>';
+    if(reading===1)h+='<p>Score on your own. Nothing is shown until you lock.</p>';else h+='<p>Your first reading stays as it was. This one is recorded beside it.</p>';
+    dimsOf(cfg).forEach(function(dm,i){
+      var opts=levels(cfg).map(function(v){return v;});if(allowsNA(cfg))opts.push('NA');
+      h+='<fieldset><legend>'+esc(dm.name)+'</legend>';
+      if(dm.definition)h+='<p>'+esc(dm.definition)+'</p>';
+      h+='<div class="nrx-radios">'+opts.map(function(v){return '<label><input type="radio" name="nrxDim'+i+'" value="'+esc(v)+'"> '+esc(levelLabel(cfg,v))+'</label>';}).join('')+'</div>';
+      if(dm.descriptors){h+='<details><summary>What each level means for '+esc(dm.name)+'</summary><ul>'+levels(cfg).map(function(v){return dm.descriptors[v]?'<li><strong>'+esc(levelLabel(cfg,v))+':</strong> '+esc(dm.descriptors[v])+'</li>':'';}).join('')+'</ul></details>';}
+      h+='</fieldset>';
+    });
+    h+='<div class="nrx-field"><label for="nrxWhy">'+esc(RATIONALE_Q)+'<span class="nrx-hint">A sentence or two. Do not name the student or paste their writing.</span></label><textarea id="nrxWhy" maxlength="1200"></textarea></div>';
+    h+='<div class="nrx-row"><button type="submit" class="nrx-btn">'+(reading===2?'Record second reading':'Lock my scores')+'</button>'+(reading===2?'<button type="button" class="nrx-btn ghost" id="nrxCancel2">Cancel</button>':'')+'</div></form>';
+    cur.reading=reading;return h;
+  }
+  function lockedView(R,cfg,art,first,second,builtin){
+    var h='<h4>Locked: '+esc(art.id)+'</h4>';
+    if(R.t==='norming'&&art.k){
+      h+='<div class="nrx-tablewrap"><table><caption>Your scores and the anchor</caption><thead><tr><th scope="col">Dimension</th><th scope="col">First reading</th>'+(second?'<th scope="col">Second reading</th>':'')+'<th scope="col">Anchor</th><th scope="col">Result</th></tr></thead><tbody>';
+      dimsOf(cfg).forEach(function(dm){var v=first.scores[dm.id],a=art.k[dm.id],res='';if(num(v)&&num(a)){var df=Math.abs(v-a);res=df===0?'<span class="nrx-tag ok">Exact match</span>':df===1?'<span class="nrx-tag near">One point off</span>':'<span class="nrx-tag off">'+df+' points off, discuss</span>';}else res='Not counted';
+        h+='<tr><th scope="row">'+esc(dm.name)+'</th><td>'+esc(v==null?'none':levelLabel(cfg,v))+'</td>'+(second?'<td>'+esc(second.scores[dm.id]==null?'none':levelLabel(cfg,second.scores[dm.id]))+'</td>':'')+'<td>'+esc(a==null?'none':levelLabel(cfg,a))+'</td><td>'+res+'</td></tr>';});
+      h+='</tbody></table></div>';
+      if(builtin&&builtin.discussion)h+='<details><summary>Why the anchor landed there</summary><p style="white-space:pre-line">'+esc(builtin.discussion)+'</p></details>';
+      if(!second)h+='<div class="nrx-row"><button type="button" class="nrx-btn ghost" id="nrxSecond">Record a second reading after discussion</button></div>';
+    } else {
+      h+='<p>Your scores are locked: '+esc(dimsOf(cfg).map(function(dm){return dm.name+' '+(first.scores[dm.id]==null?'none':levelLabel(cfg,first.scores[dm.id]));}).join('; '))+'. Your coordinator compares readings.</p>';
+    }
+    return h;
+  }
+  function wireReader(){
+    var bind=function(id,fn){var el=$(id);if(el)el.onclick=fn;};
+    bind('nrxJoin',function(){var code=$('nrxJoinCode').value,id=$('nrxJoinId').value.trim();var R;try{R=dec(code);}catch(e){say('nrxRStatus','That round code did not work. Copy the whole code, starting with CONF49.');return;}
+      if(!id){say('nrxRStatus','Enter the reader number your coordinator gave you.');$('nrxJoinId').focus();return;}
+      if(!RUBRICS[R.m]||!rubricOf(R.m)){say('nrxRStatus','This round uses a rubric this file does not have. Ask for the current Confluence file.');return;}
+      var m=mine();if(!m[R.i])m[R.i]={round:R,rater:id.slice(0,40),readings:[]};else m[R.i].rater=id.slice(0,40);putMine(m);cur={round:R.i,artifact:R.a[0]&&R.a[0].id,reading:1};renderReader();say('nrxRStatus','Joined '+R.n+' as '+id+'.');});
+    document.querySelectorAll('[data-nrx-open]').forEach(function(b){b.onclick=function(){var id=this.getAttribute('data-nrx-open');var m=mine();cur={round:id,artifact:m[id].round.a[0]&&m[id].round.a[0].id,reading:1};renderReader();};});
+    var ap=$('nrxArtPick');if(ap)ap.onchange=function(){cur.artifact=this.value;cur.reading=1;renderReader();say('nrxRStatus','Showing '+this.value+'.');};
+    var f=$('nrxScore');if(f)f.onsubmit=function(e){e.preventDefault();lockScores();};
+    bind('nrxCancel2',function(){cur.reading=1;renderReader();});
+    bind('nrxSecond',function(){cur.reading=2;renderReader();var g=$('nrxScore');if(g){var first=g.querySelector('input');if(first)first.focus();}});
+    bind('nrxSendFile',function(){var p=payload();download(slug(p.roundId+'-'+p.rater)+'-readings.json',JSON.stringify(p,null,2),'application/json');markSent();say('nrxRStatus','Your readings downloaded. Put the file in the Rater files folder in Drive.');});
+    bind('nrxSendCopy',function(){copyText(JSON.stringify(payload()),'nrxRStatus');markSent();});
+    bind('nrxLeave',function(){cur={round:null,artifact:null,reading:1};renderReader();});
+  }
+  function lockScores(){
+    var m=mine(),a=m[cur.round];if(!a)return;var cfg=rubricOf(a.round.m);var scores={},missing=[];
+    dimsOf(cfg).forEach(function(dm,i){var c=document.querySelector('input[name="nrxDim'+i+'"]:checked');if(!c){missing.push(dm.name);return;}scores[dm.id]=c.value==='NA'?'NA':+c.value;});
+    if(missing.length){say('nrxRStatus','Choose a score for: '+missing.join(', ')+'.');var idx=dimsOf(cfg).map(function(dm){return dm.name;}).indexOf(missing[0]);var fi=document.querySelector('input[name="nrxDim'+idx+'"]');if(fi)fi.focus();return;}
+    var rec={rater:a.rater,artifact:cur.artifact,reading:cur.reading,scores:scores,rationale:($('nrxWhy').value||'').trim().slice(0,1200),ts:Date.now()};
+    a.readings=a.readings.filter(function(x){return !(x.artifact===rec.artifact&&x.reading===rec.reading);});a.readings.push(rec);putMine(m);
+    var d=db(),r=getRound(d,cur.round),local='';if(r){mergeReadings(r,[rec]);if(!r.raters.some(function(z){return z.id===a.rater;}))r.raters.push({id:a.rater,note:''});putDb(d);local=' Also added to the coordinator’s round on this computer.';if(CO())renderCoordinator();}
+    var was=cur.reading;cur.reading=1;renderReader();say('nrxRStatus',(was===2?'Second reading recorded for ':'Scores locked for ')+rec.artifact+'.'+local);
+  }
+  function payload(){var a=mine()[cur.round];return {kind:'confluence-readings',v:1,app:'Confluence v50',roundId:a.round.i,roundName:a.round.n,rater:a.rater,readings:a.readings};}
+  function markSent(){var m=mine();if(m[cur.round]){m[cur.round].sentAt=Date.now();putMine(m);}}
+
+  window.NRX={renderCoordinator:renderCoordinator,renderReader:renderReader,_stats:{gwetAC1:gwetAC1,anchorStats:anchorStats,pairStats:pairStats,firstByItem:firstByItem,roundCSV:roundCSV,summaryHTML:summaryHTML,enc:enc,dec:dec}};
+  function boot(){try{renderCoordinator();}catch(e){var c=CO();if(c)c.innerHTML='<p class="nrx-warn">The norming rounds console could not load in this browser.</p>';}try{renderReader();}catch(e){var r=RD();if(r)r.innerHTML='<p class="nrx-warn">Round scoring could not load in this browser.</p>';}}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
+</script>
 </body>
 </html>
