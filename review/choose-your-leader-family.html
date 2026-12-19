@@ -87,7 +87,8 @@ table.res th,table.res td{border-bottom:1px solid var(--line);padding:7px 4px;te
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (max-width:420px){h1.ttl{font-size:18px}.se-home{padding:6px 9px}}
 .stage{position:relative;height:auto;aspect-ratio:11/7;max-height:46vh;overflow:hidden;background:#2b2620}
-@media (min-width:700px){.stage{max-height:58vh}}
+@media (min-width:700px){.stage{max-height:50vh}}
+.panel h2:focus{outline:none}
 .stage.dim img.plate{filter:brightness(.42) saturate(.7)!important}
 .stage svg.cutlayer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .card ul{margin:6px 0 0;padding-left:20px}.card li{margin:4px 0}
@@ -317,9 +318,9 @@ const CAPSULE='<svg class="capsule" viewBox="0 0 150 84" aria-hidden="true"><rec
 
 /* ── 1. which house ── */
 function sHome(){
-  scene('room','e60','1960');
+  scene(S.start===2012?'room12':'room',S.start===2012?'e12':'e60',S.start===2012?'2012':'1960');
   show('home','<p class="eyebrow">Two chapters · 1960 to 2023</p><h2>Which house is yours?</h2>'
-   +'<p class="lede">One family, six elections, sixty years. You start as a child in 1960. The same front room, every year.</p>'
+   +'<p class="lede">One family, six elections, sixty years. '+(S.start===2012?'You start in 2012, at fifty-eight, in the room you grew up in.':'You start as a child in 1960.')+' The same front room, every year.</p>'
    +Object.keys(HOMES).map(k=>'<button class="btn" id="h-'+k+'"><b>'+esc(HOMES[k].name)+'</b><br><span class="quiet">'+esc(HOMES[k].line)+'</span></button>').join('')
    +'<button class="btn" id="h-2012" aria-pressed="'+(S.start===2012)+'">'+(S.start===2012?'Starting in 2012, chapter 2. Tap to start in 1960 instead.':'Played chapter 1 already? Tap here, then pick a house, to start in 2012.')+'</button>');
   Object.keys(HOMES).forEach(k=>on('h-'+k,()=>{S.home=k; if(S.start===2012){S.house=HOMES[k].buyOpen?'buy':'rent'; put(HOMES[k].buyOpen?'choice':'policy',HOMES[k].buyOpen?'1963: Your parents bought the house on the new street.':'1963: The new street was closed to your family. They kept renting.','house'); go(sOpen2)} else go(()=>sBooth(1960))}));
@@ -343,7 +344,7 @@ function sResult(y){
    +'<table class="res"><thead><tr><th>Candidate</th><th>Party</th><th>Electoral</th><th>Popular</th></tr></thead><tbody>'
    +B.rows.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
    +'<p class="quiet">'+esc(B.note)+'</p><p class="quiet">Source: American Presidency Project, UCSB, election statistics.</p>'
-   +'<div class=\"act\"><button class=\"btn primary\" id=\"next\">Who said what</button></div>');
+   +'<div class=\"act\"><button class=\"btn primary\" id=\"next\">'+(B.summary?'Who promised what':'Who said what')+'</button></div>');
   on('next',()=>go(()=>sReveal(y)));
 }
 function sReveal(y){
@@ -351,7 +352,7 @@ function sReveal(y){
   scene(B.plate||'room',B.era,String(y));
   const mine=r===null?'You left it blank.':'Your read: Candidate '+String.fromCharCode(65+B.order.indexOf(r))+'. That was '+B.lines[r].who+', who '+(r===B.winner?'won.':'lost.');
   show('reveal','<p class="eyebrow">The reveal · '+y+'</p><h2>'+(B.summary?'Who promised what':'Who said what')+'</h2>'
-   +B.order.map((i,n)=>'<div class="card"><p class="quiet">Candidate '+String.fromCharCode(65+n)+(i===r?' · your read':'')+'</p><p class="quote">'+qt(B,B.lines[i].q)+'</p><p><b>'+esc(B.lines[i].who)+'</b>, '+esc(B.lines[i].party)+'</p><p class="src">'+(B.summary?'Our summary of the ':'')+esc(B.lines[i].src)+'</p></div>').join('')
+   +B.order.map((i,n)=>'<div class="card"><p class="quiet">Candidate '+String.fromCharCode(65+n)+(i===r?' · your read':'')+'</p><p class="quote">'+qt(B,B.lines[i].q)+'</p><p><b>'+esc(B.lines[i].who)+'</b>, '+esc(B.lines[i].party)+'</p><p class="src">'+(B.summary?'Our summary of the '+esc(B.lines[i].src.charAt(0).toLowerCase()+B.lines[i].src.slice(1)):esc(B.lines[i].src))+'</p></div>').join('')
    +'<p class="lede"><b>'+esc(mine)+'</b> The vote did not change history. It was your read.</p>'
    +'<div class=\"act\"><button class=\"btn primary\" id=\"next\">Back to the house</button></div>');
   on('next',()=>go(AFTER[y]));
