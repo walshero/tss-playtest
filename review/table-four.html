@@ -45,15 +45,15 @@ body{color:var(--ink);font:20px/1.4 var(--serif)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;color:var(--ink);background:var(--paper)}
 
 /* chrome: Studio + Cabinet on top, Back + Home at the bottom (repo standing rule) */
-.se-chrome{display:flex;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top)) 12px 8px;background:var(--band)}
+.se-chrome{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top)) 12px 8px;background:var(--band)}
 .tab{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;background:var(--paper);color:var(--ink);
   font:700 18px/1 var(--mono);letter-spacing:.04em;text-decoration:none;border:0;cursor:pointer}
-.ttl{margin:0 0 0 auto;font:700 18px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--onband)}
+.ttl{margin:0 0 0 auto;text-align:right;font:700 18px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--onband)}
 .ver{font-weight:400;opacity:1}
 
 .room{display:block;width:100%;height:auto;max-height:54vh;max-height:54dvh;touch-action:manipulation}
 .tb{cursor:pointer;outline:none}
-.tb:focus-visible .ring{stroke:var(--glow);stroke-width:6;opacity:1}
+.tb:focus-visible .ring{stroke:#231F20;stroke-width:6;stroke-dasharray:9 5;opacity:1}
 .ring{fill:none;stroke:var(--glow);stroke-width:5;opacity:0}
 .tb.now .ring{opacity:1}
 .tb .tick{opacity:0}
@@ -86,7 +86,7 @@ button:focus-visible,.tab:focus-visible,.moment:focus-visible{outline:3px solid 
 .hidden{display:none!important}
 .more{margin-top:10px;border-top:2px dashed var(--rule)}
 .more summary{min-height:48px;display:flex;align-items:center;font:700 18px/1.2 var(--mono);letter-spacing:.04em;cursor:pointer}
-.more summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.more summary:focus-visible{outline:3px solid var(--rule);outline-offset:2px}
 .more .src{border-top:0;margin-top:0;padding-top:0}
 
 .se-rail{margin-top:auto;display:flex;gap:10px;justify-content:center;padding:14px 12px max(14px,env(safe-area-inset-bottom));background:var(--band)}
@@ -400,11 +400,12 @@ function chairs(t){ var s='', out=(t.id==="T4");
   if(t.seats===2){ s+=chair(t.cx-t.rx-4,t.cy+2)+chair(t.cx+t.rx+4,t.cy+2); }
   else { s+=chair(t.cx-t.rx+10,t.cy-t.ry-2)+chair(t.cx+t.rx-10,t.cy-t.ry-2)+chair(t.cx-t.rx+6,t.cy+t.ry+5,out)+chair(t.cx+t.rx-10,t.cy+t.ry+5); }
   return s; }
-function tent(t,n,ready){ var x=t.cx-t.rx+8, y=t.cy-t.ry-14, ticks='', w=22+n*9+(n?6:0);
-  for(var i=0;i<n;i++) ticks+='<path d="M'+(x+26+i*9)+' '+(y+10)+' l3 4 l6 -9" style="fill:none;stroke:var(--il-k);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"/>';
-  var dot=ready?'<circle cx="'+(x+w+10)+'" cy="'+(y+11)+'" r="9" style="fill:var(--glow);stroke:var(--il-k);stroke-width:2.4"/>':'';
-  return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="22" style="fill:var(--il-w);stroke:var(--il-k);stroke-width:2.2"/>'+
-    '<text x="'+(x+11)+'" y="'+(y+17.5)+'" text-anchor="middle" style="font:700 18px Georgia,serif;fill:#231F20">'+t.label+'</text>'+ticks+dot; }
+/* v14: the tent is 30 tall so the number's whole line box sits on white (studio-eyes samples that box) */
+function tent(t,n,ready){ var x=t.cx-t.rx+6, y=t.cy-t.ry-20, ticks='', w=26+n*9+(n?6:0);
+  for(var i=0;i<n;i++) ticks+='<path d="M'+(x+29+i*9)+' '+(y+13)+' l3 4 l6 -9" style="fill:none;stroke:var(--il-k);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"/>';
+  var dot=ready?'<circle cx="'+(x+w+11)+'" cy="'+(y+15)+'" r="9" style="fill:var(--glow);stroke:var(--il-k);stroke-width:2.4"/>':'';
+  return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="30" style="fill:var(--il-w);stroke:var(--il-k);stroke-width:2.2"/>'+
+    '<text x="'+(x+13)+'" y="'+(y+21.5)+'" text-anchor="middle" style="font:700 18px Georgia,serif;fill:#231F20">'+t.label+'</text>'+ticks+dot; }
 function tipped(x,y,w){ return '<use class="tipp" href="#tip" x="'+(x-w/2)+'" y="'+(y-w*0.37)+'" width="'+w+'" height="'+(w*0.74)+'"/>'; }
 
 function forgedAt(id){ if(S.mended[id]) return 0; var n=0; S.seq.forEach(function(e){ if(e.out==="missed" && BEATS[e.b].dem===id) n++; }); return n; }
