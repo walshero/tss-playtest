@@ -200,8 +200,11 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 let lv=1,G=null,timer=0;
 
 // sound
-let ac=null,MUTED=false;
-function tone(f,d,type='sine',v=.16,w=0){if(MUTED)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+w,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+let ac=null,MUTED=false,mg=null;
+/* fix batch 2026-12-22 (Dec 17 senses, ears E2): every tone runs through one master gain,
+   so Sound off drops the speaker to silence at once; the context is suspended a moment later. */
+function master(){if(!mg){mg=ac.createGain();mg.connect(ac.destination)}return mg}
+function tone(f,d,type='sine',v=.16,w=0){if(MUTED)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+w,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(master());o.start(t);o.stop(t+d)}catch(e){}}
 const sfx={msg(){tone(880,.07,'sine',.06)},ok(){tone(700,.12,'triangle');tone(1050,.16,'triangle',.12,.06)},bad(){tone(150,.3,'square',.07)},thump(){tone(90,.18,'sine',.25)},out(){[500,400,300].forEach((f,i)=>tone(f,.25,'sawtooth',.06,i*.12))},win(){[523,659,784,1046].forEach((f,i)=>tone(f,.35,'triangle',.14,i*.12))},tick(){tone(1500,.03,'square',.03)}};
 function speak(t){if(MUTED||!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.95;speechSynthesis.speak(u)}
 function announce(t){$('say').textContent=t}
@@ -347,7 +350,7 @@ document.addEventListener('keydown',e=>{
   else if(e.key==' '&&G.sel!=null){e.preventDefault();toggleEs(G.sel)}
   else if((e.key=='r'||e.key=='R')&&G.sel!=null){const m=p.inbox.find(x=>x.id==G.sel);if(m)speak(m.en)}
 });
-$('sndBtn').onclick=()=>{MUTED=!MUTED;const b=$('sndBtn');b.setAttribute('aria-pressed',String(!MUTED));b.textContent=MUTED?'Sound off':'Sound on';if(ac){MUTED?ac.suspend():ac.resume()}if(MUTED&&'speechSynthesis' in window)speechSynthesis.cancel();announce(MUTED?'Sound off':'Sound on')};
+$('sndBtn').onclick=()=>{MUTED=!MUTED;const b=$('sndBtn');b.setAttribute('aria-pressed',String(!MUTED));b.textContent=MUTED?'Sound off':'Sound on';if(ac){if(MUTED){master().gain.setValueAtTime(0,ac.currentTime);setTimeout(()=>{if(MUTED&&ac)ac.suspend()},400)}else{ac.resume();master().gain.setValueAtTime(1,ac.currentTime)}}if(MUTED&&'speechSynthesis' in window)speechSynthesis.cancel();announce(MUTED?'Sound off':'Sound on')};
 $('readBtn').onclick=()=>{if(!G)return;const m=mine().inbox.find(x=>x.id==G.sel);if(m)speak(m.en)};
 document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{lv=+b.dataset.lv;document.querySelectorAll('[data-lv]').forEach(x=>x.classList.toggle('on',x==b))});
 $('ready').onclick=start;$('again').onclick=start;
