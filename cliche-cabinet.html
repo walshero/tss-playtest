@@ -48,6 +48,9 @@
   .titles h1 b{color:var(--amber-ink);font-weight:400}
   .tagline{font-size:clamp(11px,1.5vw,15px);letter-spacing:.34em;text-transform:uppercase;color:var(--dim)}
   .studio{margin-left:auto;text-align:right;font-size:clamp(10px,1.3vw,12px);letter-spacing:.28em;text-transform:uppercase;color:var(--dim);line-height:1.7}
+  /* fix batch 2026-12-22 (Dec 17 senses, eyes ESCAPED_TEXT at 150-200% zoom): on a narrow screen the
+     studio line drops under the title and wraps inside the marquee instead of running past it. */
+  @media (max-width:520px){ .marquee{flex-wrap:wrap;padding:16px 16px 12px} .studio{min-width:0;max-width:100%;letter-spacing:.18em} }
 
   /* CARTRIDGE ROW */
   .rack{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,1.8vw,22px);
@@ -94,6 +97,8 @@
   }
   .rotate{display:none}
   @media (orientation:portrait) and (pointer:coarse){
+    /* fix batch 2026-12-22 (Dec 17 senses, top floor T1): the Studio and Cabinet bar stays on top of the sideways notice */
+    header.se-chrome{z-index:101} .se-stamp{position:relative;z-index:101}
     .rotate{display:flex;position:fixed;inset:0;z-index:100;align-items:center;justify-content:center;text-align:center;background:#100e0d;color:var(--amber-ink);font-family:"Helvetica Neue",Arial,sans-serif;font-size:clamp(18px,6vw,26px);letter-spacing:.06em;line-height:1.6;padding:14vw}
   }
 
@@ -326,5 +331,8 @@
   if(bk)bk.addEventListener('click',function(){history.back();});
 })();
 </script>
+<script>/* fix batch 2026-12-22 (top floor T1): the sideways notice starts under the Studio and Cabinet bar, so neither covers the other */
+(function(){function f(){var r=document.querySelector('.rotate'),s=document.querySelector('.se-stamp')||document.querySelector('.se-chrome');if(r&&s)r.style.top=Math.ceil(s.getBoundingClientRect().bottom)+'px';}
+addEventListener('resize',f);addEventListener('orientationchange',f);if(document.readyState!=='loading')f();else addEventListener('DOMContentLoaded',f);})();</script>
 </body>
 </html>
