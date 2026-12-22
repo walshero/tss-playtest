@@ -97,7 +97,6 @@ button:focus-visible,.tab:focus-visible,.moment:focus-visible{outline:3px solid 
 .mend button{min-height:48px;text-align:left;padding:10px 14px;background:var(--paper);color:var(--ink);border:3px solid var(--rule);font:700 18px/1.2 var(--mono);cursor:pointer}
 .mend button[disabled]{opacity:1;border-style:dotted;cursor:default}
 .mend button.quiet{border-width:2px;font-weight:400}
-.tb.gone{opacity:.55}
 .go:focus-visible,.mend button:focus-visible{outline:3px solid var(--glow);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){ .tb{transition:none} }
 </style>
@@ -387,8 +386,8 @@ function chair(x,y,out){ return '<ellipse cx="'+x+'" cy="'+y+'" rx="11" ry="6.5"
 function umbrella(x,y){ var s='<polygon points="'; for(var i=0;i<8;i++){var a=i*Math.PI/4; s+=(x+13*Math.cos(a)).toFixed(1)+','+(y+9*Math.sin(a)).toFixed(1)+' ';}
   s+='" style="fill:var(--il-k);stroke:var(--il-k);stroke-width:2"/>'; for(var j=0;j<8;j++){var b=j*Math.PI/4; s+='<path d="M'+x+' '+y+' L'+(x+12*Math.cos(b)).toFixed(1)+' '+(y+8.2*Math.sin(b)).toFixed(1)+'" style="stroke:var(--il-w);stroke-width:1"/>';} return s+E(x,y,1.8,1.4); }
 /* v14: a folded card that says the table was set before anyone asked */
-function heldCard(x,y){ return '<path d="M'+(x-11)+' '+(y+6)+' L'+(x-7)+' '+(y-8)+' H'+(x+7)+' L'+(x+11)+' '+(y+6)+'Z" style="fill:var(--glow);stroke:var(--il-k);stroke-width:2.2"/>'+
-  '<path d="M'+(x-4)+' '+(y-1)+' l3 4 l6 -8" style="fill:none;stroke:#231F20;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"/>'; }
+function heldCard(x,y){ return '<path d="M'+(x-16)+' '+(y+9)+' L'+(x-10)+' '+(y-11)+' H'+(x+10)+' L'+(x+16)+' '+(y+9)+'Z" style="fill:var(--glow);stroke:var(--il-k);stroke-width:2.6"/>'+
+  '<path d="M'+(x-6)+' '+(y-1)+' l4 5 l8 -11" style="fill:none;stroke:#231F20;stroke-width:3;stroke-linecap:round;stroke-linejoin:round"/>'; }
 
 var ART={
   T1:function(t,st){ return menu(t.cx-14,t.cy-2,-12)+(st.forged?'':menu(t.cx+14,t.cy+1,9))+shakers(t.cx+2,t.cy-8)+glass(t.cx-26,t.cy+6)+glass(t.cx+28,t.cy+5); },
@@ -464,7 +463,7 @@ function drawTables(){
     g+='<ellipse cx="'+t.cx+'" cy="'+t.cy+'" rx="'+t.rx+'" ry="'+t.ry+'" style="fill:var(--il-w);stroke:var(--il-k);stroke-width:2.8"/>';
     if(!gone) g+='<g class="obj">'+ART[t.id](t,{forged:f})+'</g>';
     else g+=shakers(t.cx,t.cy-4);
-    if(held && !gone) g+=heldCard(t.cx-t.rx+2,t.cy+t.ry-4);
+    if(held && !gone) g+=heldCard(t.cx+t.rx-12,t.cy-t.ry+4);
     for(var k=0;k<f;k++) g+=tipped(t.cx+t.rx-14-k*46,t.cy+t.ry+2+k*6,64);
     g+=tent(t,n,ready);
     g+='</g>';
@@ -495,14 +494,14 @@ function $(id){ return document.getElementById(id); }
 function render(){
   var fri='Friday '+WORDS[G.night]+' of three';
   var setup=(S.phase==="setup");
-  $("beatNo").textContent = setup ? fri+' · before the doors open' : fri+' · beat '+(S.step+1);
+  $("beatNo").textContent = setup ? fri : fri+' · beat '+(S.step+1);
   $("beatLine").textContent = setup ? 'Before the doors open.' : BEATS[S.cur].line;
   $("gapSetup").classList.toggle("hidden", !setup);
   $("gapSetup").textContent = 'Your line: Friday '+WORDS[G.night]+', before the doors open';
   var sl=$("slip");
   if(S.slip){ sl.innerHTML=S.slip; sl.classList.remove("hidden"); } else sl.classList.add("hidden");
   var h=$("hint");
-  if(setup){ h.textContent='Tap a table you remember to set it. Two at most.'; h.classList.remove("hidden"); }
+  if(setup){ h.textContent='Tap a table you remember. Two at most.'; h.classList.remove("hidden"); }
   else { h.textContent='Tap a table.'; h.classList.toggle("hidden", S.touched); }
   $("openBtn").classList.toggle("hidden", !setup);
   var m=$("mend");
@@ -543,8 +542,8 @@ function endNight(){
     if(e.out==="missed" && !(table(d) && S.mended[d])) EDGES.forEach(function(x){ if(x.from===d) carry[x.to]=(carry[x.to]||0)+1; }); });
   G.nights.push({covers:covers, arc:arc, ahead:ahead, made:made, leaving:leaving, seq:S.seq.slice()});
   G.carry=carry;
-  leaving.forEach(function(id){ G.status[id]="gone"; });
   drawFixtures(); drawTables();
+  leaving.forEach(function(id){ G.status[id]="gone"; });
 
   var li="", lit=0, awaySaid={};
   S.seq.forEach(function(e){ var b=BEATS[e.b], d=b.dem, txt;
