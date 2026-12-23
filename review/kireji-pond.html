@@ -1646,9 +1646,10 @@ function entryS(){
 }
 let lastSpawn=0;
 // v5.19: after a line locks or drops, lines the poem can no longer take rush off, unspent; the next phrase comes at once
-function streamFollow(){
+function streamFollow(drop){
   if(S.mode==='creek'||S.phase!=='play') return 0;
-  const want=wantLen(); lastSpawn=0; if(!want) return 0;
+  const want=wantLen(); lastSpawn=0;
+  if(!want){if(drop&&S.still&&evenLen()) dealList(); return 0} // a dropped line mixes the bank again too
   let n=0;
   tiles.forEach(t=>{
     if(t.gone||t.held||t.fast||t.p.s===want) return;
@@ -1870,7 +1871,7 @@ $('#slots').addEventListener('click',e=>{
   const i=+b.dataset.i;
   if(b.classList.contains('rm')){
     const p=S.slots[i]; if(!p) return;
-    const was=wantLen(); S.slots[i]=null; returned.push(p); renderSlots(); streamFollow(); // v5.19
+    const was=wantLen(); S.slots[i]=null; returned.push(p); renderSlots(); streamFollow(true); // v5.19
     say(`“${p.t}” goes back to the stream.${was&&!wantLen()?' Fives and sevens both float down again.':''}`);
     const next=$$('.slot')[i].closest('li'); (next.querySelector('.rm:not([hidden])')||$('#msg')).focus?.();
   } else if(b.classList.contains('mv')){
