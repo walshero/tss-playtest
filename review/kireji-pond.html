@@ -5,7 +5,14 @@
 <meta name="spec-source" content="claude/SPEC-KIREJI-ICEBOX-v5.3-2026-09-25.md">
 <meta name="audience" content="MassBay EN195 students writing their first haiku; the founder as first player">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kireji Pond v5.18</title>
+<title>Kireji Pond v5.19</title>
+<!-- v5.19 2026-12-23 (founder): "If you have your 7 syllable locked only show 5 syllables on the stream, and vice versa.
+     Dropping the held line will diversify the stream." In the pond (not Cliché Creek) the stream deals only the length
+     the poem can still take: line 2 full, only fives float down; lines 1 and 3 full, only sevens. Images, turns and
+     clichés come at both lengths, so the count still cannot sort a cliché. Lines of the other length already floating
+     rush off downstream and go back to the front of the deck, unspent. Send a line back from the poem and both lengths
+     float down again. With all three lines full (a poem the frog refused), the stream mixes both lengths.
+-->
 <!-- v5.18 2026-11-06 (founder): "the cliche creek mode should not allow ANY cliches into the next stage. The player has
      to have all 9 correct lines of the level's 3 haikus. Dont allow cliches in! In the regular seasonal levels we need more
      variation. More options without repeating." Cliché Creek is now four levels of three haiku: thirty-six lines in the
@@ -676,11 +683,14 @@ a.fzb{display:inline-flex;align-items:center;text-decoration:none}
 /* ZOOM FIT (2026-12-14, Studio Senses): at 200% zoom a phone is about 195px wide
    and Basho's three vertical lines ran 22px past the frame. There they set a size
    smaller and the English wraps below. */
-@media (max-width:300px){.basho{flex-wrap:wrap}.jp{font-size:21px;letter-spacing:.04em}}
+/* ZOOM FIT (2026-12-14): at 200% zoom a phone is about 195px wide. The vertical column
+   cannot fit beside the romaji there, so the Japanese lines run across, above the romaji. */
+@media (max-width:300px){.basho{flex-direction:column;gap:10px}.jp{writing-mode:horizontal-tb;font-size:19px;line-height:1.5;letter-spacing:.02em}
+  .rom{min-width:0;gap:8px}.rom .ro{font-size:15px}.rom .gl{font-size:15px}.rom p{overflow-wrap:anywhere}}
 </style>
 </head>
 <body>
-<h1 class="sr">Kireji Pond <span class="ver">v5.18</span> <span class="status">In build</span></h1>
+<h1 class="sr">Kireji Pond <span class="ver">v5.19</span> <span class="status">In build</span></h1>
 <div class="app touring" id="app">
   <div class="scene" id="scene" aria-label="Woodblock scene: a stream runs down into an old pond where a frog sits on a stone.">
     <svg class="bg" id="sceneSvg" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -1571,18 +1581,34 @@ function seenMark(p){
 }
 function dealSeason(){const a=shuffle(SEASONS[S.round].phrases.slice()), seen=new Set(SEEN[SEASONS[S.round].name]||[]);
   deck=a.filter(x=>!seen.has(x.t)).concat(a.filter(x=>seen.has(x.t)));deckRound=S.round;returned=[];sinceTurn=0}
+// v5.19 (founder 2026-12-23): the stream follows the poem. 7 = only sevens fit, 5 = only fives, 0 = both (or neither)
+function wantLen(){
+  if(S.mode==='creek'||S.phase!=='play') return 0;
+  const o7=!S.slots[1], o5=!S.slots[0]||!S.slots[2];
+  return o7&&!o5?7:(o5&&!o7?5:0);
+}
+// v5.19: with both lengths open, a stream leaning two or more lines one way deals the other length until it evens out
+// (so a dropped line brings real variety back after a run of one length)
+function evenLen(){
+  if(S.mode==='creek'||S.phase!=='play') return 0;
+  let f=0,v=0; tiles.forEach(t=>{if(!t.gone&&!t.fast){if(t.p.s===5)f++;else if(t.p.s===7)v++}});
+  return f-v>=2?7:(v-f>=2?5:0);
+}
 function pick(){
   if(deckRound!==S.round) dealSeason();
   const used=new Set([...tiles.filter(t=>!t.gone).map(t=>t.p),...plist.filter(t=>!t.gone).map(t=>t.p),...S.slots.filter(Boolean),...(S.mode==='creek'?CK.basket:[])]);
   deck=deck.filter(x=>!isGone(x)); returned=returned.filter(x=>!isGone(x));
+  const want=wantLen()||evenLen(), fit=x=>!want||x.s===want; // v5.19: skip, never spend, a phrase of the other length
   let p=null;
-  while(returned.length&&!p){const r=returned.shift();if(!used.has(r))p=r}
+  if(!want){while(returned.length&&!p){const r=returned.shift();if(!used.has(r))p=r}}
+  else {returned=returned.filter(x=>!used.has(x)); const j=returned.findIndex(fit); if(j>=0) p=returned.splice(j,1)[0];}
   if(!p){
+    if(want&&!deck.some(x=>fit(x)&&!used.has(x))){deck=deck.concat(shuffle(SEASONS[S.round].phrases.filter(x=>fit(x)&&!used.has(x)&&!isGone(x)&&!deck.includes(x)&&!returned.includes(x)))); if(S.phase==='play') say('Every phrase this season has floated past once. The stream starts its second pass.')}
     if(!deck.length){deck=shuffle((S.mode==='creek'?CK.pool:SEASONS[S.round].phrases).filter(x=>!used.has(x)&&!isGone(x))); if(S.phase==='play') say(S.mode==='creek'?'Every line has floated past once. The river comes round again, and the real lines with it.':'Every phrase this season has floated past once. The stream starts its second pass.')}
     let i=0;
     const hot=S.mode==='creek'?'r':'t'; // v5.6: in the creek, a real line comes at least every fourth line
-    if(sinceTurn>=3){const j=deck.findIndex(x=>x.k===hot&&!used.has(x));if(j>=0)i=j}
-    while(i<deck.length&&used.has(deck[i]))i++;
+    if(sinceTurn>=3){const j=deck.findIndex(x=>x.k===hot&&!used.has(x)&&fit(x));if(j>=0)i=j}
+    while(i<deck.length&&(used.has(deck[i])||!fit(deck[i])))i++;
     if(i>=deck.length) return null;
     p=deck.splice(i,1)[0];
   }
@@ -1619,6 +1645,20 @@ function entryS(){
   return 0;
 }
 let lastSpawn=0;
+// v5.19: after a line locks or drops, lines the poem can no longer take rush off, unspent; the next phrase comes at once
+function streamFollow(){
+  if(S.mode==='creek'||S.phase!=='play') return 0;
+  const want=wantLen(); lastSpawn=0; if(!want) return 0;
+  let n=0;
+  tiles.forEach(t=>{
+    if(t.gone||t.held||t.fast||t.p.s===want) return;
+    n++; deck.unshift(t.p);
+    if(reduce){closeChoice(t); t.gone=true; t.el.remove(); return}
+    t.fast=true; t.el.classList.add('going'); t.el.querySelectorAll('button').forEach(b=>b.disabled=true);
+  });
+  if(S.still&&plist.some(t=>!t.gone&&t.p.s!==want)) dealList();
+  return n;
+}
 function maybeSpawn(){
   const live=tiles.filter(t=>!t.gone&&!t.fast);
   const minS=live.reduce((m,t)=>Math.min(m,t.s),Infinity);
@@ -1787,7 +1827,8 @@ function onTile(t){
     t.el.classList.remove('nope'); void t.el.offsetWidth; t.el.classList.add('nope'); return;
   }
   S.slots[idx]=p; Snd.tock(); retire(t,'take'); renderSlots(idx);
-  if(S.slots.every(Boolean)) evaluate(); else say(`Caught: “${p.t}.”`);
+  streamFollow(); const w=wantLen(); // v5.19
+  if(S.slots.every(Boolean)) evaluate(); else say(`Caught: “${p.t}.”${w?` The stream now brings only ${w===5?'five':'seven'}-syllable lines.`:''}`);
 }
 function clicheHit(t){
   Snd.sink(); retire(t,'sink'); S.kept++;
@@ -1829,7 +1870,8 @@ $('#slots').addEventListener('click',e=>{
   const i=+b.dataset.i;
   if(b.classList.contains('rm')){
     const p=S.slots[i]; if(!p) return;
-    S.slots[i]=null; returned.push(p); renderSlots(); say(`“${p.t}” goes back to the stream.`);
+    const was=wantLen(); S.slots[i]=null; returned.push(p); renderSlots(); streamFollow(); // v5.19
+    say(`“${p.t}” goes back to the stream.${was&&!wantLen()?' Fives and sevens both float down again.':''}`);
     const next=$$('.slot')[i].closest('li'); (next.querySelector('.rm:not([hidden])')||$('#msg')).focus?.();
   } else if(b.classList.contains('mv')){
     const j=i===0?2:0;
