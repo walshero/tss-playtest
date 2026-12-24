@@ -3939,11 +3939,13 @@ function stormScore(){let s=0,sm=0,h=0,hm=0;const got=[];sites.forEach(q=>{const
   sm+=Math.max(...op.map(x=>x.soak||0));hm+=Math.max(...op.map(x=>x.hab||0));if(c&&q.state==='grown'){s+=c.soak||0;h+=c.hab||0;got.push(c)}});
  const n=v=>String(Math.round(v*2)/2);got.sort((a,b)=>(b.soak||0)-(a.soak||0));
  return{s,sm,h,hm,txt:'soaked '+n(s)+' of '+n(sm),htxt:n(h)+' of '+n(hm),most:got.length>1&&got[0].soak>got[got.length-1].soak?got[0]:null,least:got.length>1&&got[0].soak>got[got.length-1].soak?got[got.length-1]:null}}
-function drawStormTest(){const k=stormK();if(k<=0)return;const a=cam.x-60,b=cam.x+viewW+60,ph=RM?.37:T;
- sites.forEach((s,i)=>{const c=CH[s.choice];if(!c||s.state!=='grown'||s.x+s.w<a||s.x>b)return;const q=clamp((c.soak||0)/3,0,1),x0=s.x-14,x1=s.x+s.w+14,d=(1-q)*40*k+3;
-  ctx.globalAlpha=1;[['#3f8cb2',0,1],['#6fbcd8',.42,.55]].forEach(([col,o,sc])=>{const pts=[[x0,GY+6]];for(let x=x0;x<=x1;x+=16){const w=(x-x0)/16;pts.push([x,GY+4-d*sc-(w%2?5:0)*(RM?1:.6+.4*Math.sin(ph*3+w+i))])}pts.push([x1,GY+6]);shape(pts,col,{lw:1.3})});
-  const nd=Math.round((c.soak||0)*4);for(let j=0;j<nd;j++){const u=((ph*.55+j/Math.max(1,nd)+hr(i*13+j)*.3)%1),px=s.x+18+hr(i*7+j)*(s.w-36),py=GY-40+u*70;if(py<GY-d+4)continue;ctx.globalAlpha=k*Math.min(1,(1-u)*4);shape([[px-3,py-11],[px+3,py-11],[px+2,py+8],[px-2,py+8]],'#2f6f9e',{lw:.8})}
-  ctx.globalAlpha=1;for(let j=0;j<(c.hab||0)*2;j++)flutter(s.cx-30+j*22+(RM?0:Math.sin(ph*1.7+j)*10),GY-110-d-hr(i*5+j)*40,j%2?'#ffd23f':'#f08a3c',i*3+j,1)});
+function stormAt(x){for(let i=0;i<5;i++){const q=sites[i];if(!q||x<q.x-24||x>q.x+q.w+24)continue;const c=CH[q.choice];if(c&&q.state==='grown')return Math.max(.06,1-(c.soak||0)/3)}return .3}
+function drawStormTest(){const k=stormK();if(k<=0)return;const a=Math.floor((cam.x-60)/26)*26,b=cam.x+viewW+60,ph=RM?.37:T,dep=x=>(stormAt(x-70)+stormAt(x)*2+stormAt(x+70))/4*50*k,
+  sheet=(kk,col,p2,sp,amp)=>{const pts=[[a,GY+16]];for(let x=a;x<=b;x+=26)pts.push([x,GY+5-dep(x)*kk+(RM?0:Math.sin(x*.045+ph*sp+p2)*amp*k)]);pts.push([b,GY+16]);shape(pts,col,{lw:1.9,sh:1})};
+ sheet(.82,'#3f8cb2',2.2,-2.7,2.4);sheet(.55,'#6fbcd8',4.1,-3.4,1.8);
+ sites.forEach((s,i)=>{const c=CH[s.choice];if(!c||s.state!=='grown'||s.x+s.w<a||s.x>b)return;const top=GY+5-dep(s.cx)*.82;
+  const nd=Math.round((c.soak||0)*4);for(let j=0;j<nd;j++){const u=((ph*.55+j/Math.max(1,nd)+hr(i*13+j)*.3)%1),px=s.x+18+hr(i*7+j)*(s.w-36),py=top-70+u*(GY+30-top+70);ctx.globalAlpha=k*Math.min(1,(1-u)*4,u*6);shape([[px-3,py-11],[px+3,py-11],[px+2,py+8],[px-2,py+8]],'#2f6f9e',{lw:.8})}
+  ctx.globalAlpha=1;for(let j=0;j<(c.hab||0)*2;j++)flutter(s.cx-30+j*22+(RM?0:Math.sin(ph*1.7+j)*10),top-110-hr(i*5+j)*40,j%2?'#ffd23f':'#f08a3c',i*3+j,1)});
  ctx.globalAlpha=1}
 function drawRainFlow(){if(rain<=0&&flood<=0)return;const a=cam.x-60,b=cam.x+viewW+60,k=rain>0?Math.min(1,(5-rain)/1.2):floodEnv();sites.slice(0,5).forEach((s,i)=>{if(s.x+s.w<a||s.x>b)return;const hard=(s.state==='standing'||s.state==='toppling')&&(s.id!=='dam'||s.paved),c=CH[s.choice],soak=!hard&&c&&(s.state==='grown'||s.state==='growing')&&c.soak>=1;
   if(hard){ctx.globalAlpha=.85*k;for(let r=0;r<3;r++){ctx.strokeStyle=r?'#8a6a48':'#6b4a30';ctx.lineWidth=3-r*.6;ctx.beginPath();for(let x=s.x-70;x<=s.x+s.w+70;x+=10){const y=GY-3+r*3+Math.sin(x*.09+T*7+r)*1.6;x===s.x-70?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke()}[-1,1].forEach(d=>{const ex=d<0?s.x:s.x+s.w,top=GY-s.rows.length*s.fh;for(let q=0;q<5;q++){const u=(T*1.6+q/5)%1;dot(ex+d*(6+u*26),top+u*(GY-top),3,'#8a6a48')}for(let q=0;q<4;q++){const u=(T*.9+q/4)%1;shape([[ex+d*(40+u*90),GY-9],[ex+d*(52+u*90),GY-5],[ex+d*(40+u*90),GY-1]],'#8a6a48',{ln:false})}});ctx.globalAlpha=1}
