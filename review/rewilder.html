@@ -8,7 +8,7 @@
 <meta name="audience" content="Founder playtest first; phone-first players, teens and college students. Lab build.">
 <!-- TSP build: Rewilder v1.25 | LAB | 2026-12-24
      v1.25: mute is instant. The sound button used to stop the music and new sounds, but a sound already playing (a crash,
-     the rain) ran on to its end. Now muting also pauses the whole sound engine, and unmuting wakes it. Found by the studio
+     the rain) ran on to its end. Now muting also pauses the whole sound engine, and unmuting wakes it (also from the interrupted state iPhones use). Found by the studio
      play-testing agents (ears E2), checked by hand in the cloud browser.
      v1.24 (founder 2026-12-14: "1 rec. but ignore animals must be side by side"; 2026-12-24: "Go with both"): the closing
      storm. When the last site of a level grows, a storm crosses the city during the camera drift. Water stands deep over
@@ -1269,7 +1269,7 @@ resetWorld();
 
 /* ---------- sound ---------- */
 let AC=null;
-function ac(){if(!soundOn||state==='title')return null;if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==='suspended')AC.resume();return AC}
+function ac(){if(!soundOn||state==='title')return null;if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state!=='running')AC.resume().catch(()=>{});return AC}
 function tone(f,d,type,v,slide,delay){const a=ac();if(!a)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v||.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
 function noise(d,v,lp){const a=ac();if(!a)return;const n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=lp||800;g.gain.value=v||.3;s.connect(f).connect(g).connect(a.destination);s.start()}
 let combo=0,comboT=0;
