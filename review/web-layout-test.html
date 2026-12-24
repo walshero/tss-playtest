@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Web layout test</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700;800&family=Londrina+Solid&display=swap">
+<style>:root{color-scheme:light;--g0:#1459b3;--g1:#104b99;--g2:#0c3d80;--g3:#082f66;--onG:#fff;--paper:#fff;--ink:#07182f;--sky:#cfe6ff;--sun:#ffd02e;--page:#f3f8ff;--line:#7c93b3;--link:#0b428f;--shade:#041c40}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--g0:#0d3e80;--g1:#0b346d;--g2:#092a59;--g3:#062047;--page:#051833;--line:#6f8cb5;--link:#a9d3ff;--shade:#020d20}}
+:root[data-theme=dark]{color-scheme:dark;--g0:#0d3e80;--g1:#0b346d;--g2:#092a59;--g3:#062047;--page:#051833;--line:#6f8cb5;--link:#a9d3ff;--shade:#020d20}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+html{overflow-y:scroll}
+body{margin:0;background:var(--field);color:var(--text);font:18px/1.5 "Atkinson Hyperlegible Next","Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}
+h1,.big{font-family:"Londrina Solid","Arial Narrow",sans-serif;font-weight:400;letter-spacing:.01em}
+h1{font-size:clamp(34px,5vw,48px)}.big{font-size:clamp(30px,4vw,42px)}
+p{margin:0}a{color:inherit}
+.band{padding:clamp(20px,3vw,48px) max(16px,calc((100vw - 1240px)/2),3vw)}
+header.top{padding:8px max(16px,3vw) 6px}
+h1{font-size:30px}header p{font-size:18px;line-height:1.3}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:4px solid var(--focus);outline-offset:3px;border-radius:6px}
+[tabindex="-1"]:focus{outline:none}
+.up{margin-top:22px}.up a{font-weight:800;font-size:19px;padding:10px 0;display:inline-block}
+
+/* first layer: plain words on thin lines, small dots, open field */
+:root{--field:#fdfbf5;--text:#17131f;--wire:#77706a;--rim:#17131f;--shown:#0b5cad;--graded:#7a4b00;--gradedf:#ffd02e;--gap:#b3261e;--obj:#5b3a8e;--focus:#8a2500;--edge:#7d6d55}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--field:#0d1c2c;--text:#fff8ea;--wire:#8fa3b3;--rim:#fff8ea;--shown:#8cc4ff;--graded:#ffd166;--gradedf:#ffd166;--gap:#ff9d8f;--obj:#cdb4ff;--focus:#ffd166;--edge:#5f7f98}}
+:root[data-theme=dark]{--field:#0d1c2c;--text:#fff8ea;--wire:#8fa3b3;--rim:#fff8ea;--shown:#8cc4ff;--graded:#ffd166;--gradedf:#ffd166;--gap:#ff9d8f;--obj:#cdb4ff;--focus:#ffd166;--edge:#5f7f98}
+.web{position:relative;overflow:hidden;isolation:isolate;height:600px;background:var(--field)}
+#strings{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#strings line{stroke:var(--wire);stroke-width:2.5}
+#strings .gapline{stroke:var(--gap);stroke-width:4;stroke-linecap:round}
+.node{position:absolute;left:0;top:0;border:0;padding:0;margin:0;background:none;color:var(--text);text-align:center;font-size:20px;line-height:1.12}
+.node .nm{display:block;text-wrap:balance;overflow-wrap:break-word;background:var(--field)}
+.gliding .nm,.gliding .mid h2,.gliding .mid p{background:none}
+.word{display:grid;place-items:center;min-height:48px;min-width:48px;padding:0 2px;max-width:min(164px,40vw)}
+.word .nm{padding:1px 4px 2px}
+.gapw{color:var(--gap);font-weight:700}
+.knot{display:flex;align-items:center;justify-content:center;gap:3px;font-weight:700}
+.knot .nm{padding:0 3px 1px;max-width:min(140px,33vw);flex:none}
+.knot[data-side="l"]{flex-direction:row-reverse}
+.knot[data-side="a"]{flex-direction:column-reverse;justify-content:flex-start}
+.knot[data-side="b"]{flex-direction:column;justify-content:flex-start}
+.word:hover .nm,.knot:hover .nm,.word:focus-visible .nm,.knot:focus-visible .nm{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px}
+/* circle = shown, square = graded, open ring = gap, diamond = objective */
+.dot{flex:none;width:24px;height:24px;border:2.5px solid var(--rim)}
+.mk{display:inline-block;width:14px;height:14px;border:2px solid var(--rim);margin-right:6px;vertical-align:-1px}
+.knot.shown .dot,.mk.shown{border-radius:50%;background:var(--shown)}
+.knot.graded .dot,.mk.graded{background:var(--gradedf)}
+.knot.gap .dot,.mk.gap{border-radius:50%;background:var(--field);border:4px dotted var(--gap)}
+.knot.gap .dot{border-width:5px}
+.knot.objective .dot,.mk.objective{background:var(--obj);transform:rotate(45deg) scale(.82)}
+.knot.shown{color:var(--shown)}.knot.graded{color:var(--graded)}.knot.gap{color:var(--gap)}.knot.objective{color:var(--obj)}
+.mid{display:grid;align-content:center;min-height:48px;justify-items:center;max-width:min(250px,60vw);padding:0 4px;cursor:default;z-index:1}
+.mid h2{font-size:34px;font-weight:800;line-height:1.02;letter-spacing:-.01em;text-wrap:balance;overflow-wrap:break-word;background:var(--field);padding:0 4px 3px}
+.mid h2.lng{font-size:27px;line-height:1.06}
+.mid p{font-size:18px;line-height:1.2;background:var(--field);padding:0 4px 2px}
+#dock{display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px;border-top:2px solid var(--edge);justify-content:center}
+#dock button,#dock a{flex:0 1 190px;display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:6px 14px;border:2px solid var(--edge);border-radius:10px;background:transparent;font-weight:700;text-decoration:none}
+#dock button:disabled{border-style:dashed;font-weight:400;cursor:default}
+#dock button:not(:disabled):hover,#dock a:hover{background:var(--text);color:var(--field)}
+#legend{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:center;padding:10px 16px 18px;font-size:18px}
+#legend p{flex-basis:100%;text-align:center;font-weight:700}
+#legend span{display:inline-flex;align-items:center;gap:8px}#legend .mk{width:18px;height:18px;margin:0;vertical-align:0}
+#legend svg{width:44px;height:6px}#legend line{stroke:var(--text);stroke-width:4}
+@media(max-width:640px){#dock{gap:6px;padding:7px 8px}#dock button,#dock a{flex:1 1 45%;padding:6px}#dock button,#dock a{min-height:48px}}
+@media(max-width:360px){.node{font-size:18px}.mid h2{font-size:29px}.mid h2.lng{font-size:23px}}
+@media(min-width:1240px){.node{font-size:21px}.word{max-width:230px}.knot .nm{max-width:200px}.mid{max-width:380px}.mid h2{font-size:50px}.mid h2.lng{font-size:38px}.mid p{font-size:20px}}
+
+/* second layer: the thing in the middle, up close */
+#plate{background:var(--g0);color:#fff;display:grid;gap:20px 40px;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center}
+#art{width:min(230px,56vw)}#art svg{display:block;width:100%;height:auto}
+#side{width:100%}
+@media(min-width:760px){#plate{grid-template-columns:minmax(180px,280px) minmax(0,1fr)}#art{width:100%}}
+#side{display:grid;gap:16px;align-content:start}
+.sheet{background:var(--paper);color:var(--ink);padding:18px 20px;box-shadow:5px 6px 0 var(--shade)}
+.sheet h3{font-size:20px;margin-bottom:6px}
+.sheet .src{margin-top:8px;font-size:16px}
+.gapbox{background:var(--shade);border:3px dashed #fff;border-radius:10px;padding:16px 18px}
+.gapbox h3{font-size:21px;margin-bottom:6px;color:var(--sun)}
+
+#proof{background:var(--page);color:var(--pt)}
+:root{--pt:#07182f}:root[data-theme=dark]{--pt:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--pt:#fff}}
+.cols{display:grid;gap:28px 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));margin-top:18px}
+.cols h3{font-size:24px;margin-bottom:4px}
+.cols ul{list-style:none;margin:0;padding:0}
+.cols li{padding:14px 0;border-top:2px solid var(--line)}
+.cols li p{max-width:62ch}
+.cols li .at{font-size:17px}
+.go{display:inline-flex;align-items:center;min-height:44px;border:0;padding:0;background:none;color:var(--link);font-weight:800;font-size:19px;text-align:left;text-decoration:underline;text-underline-offset:4px}
+q{quotes:"“" "”"}
+.tag{display:inline-block;font-weight:700;font-size:16px;padding:1px 9px;border:2px solid currentColor;border-radius:5px;margin-right:6px}
+.tag.i{border-style:dashed}
+#proof a,#list a,#sources a{color:var(--link);display:inline-block;padding:4px 0}
+
+#gaps{background:var(--sun);color:#07182f}
+#gaps .grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));margin-top:20px}
+#gaps article{background:#082f66;color:#fff;border:3px dashed #fff;border-radius:10px;padding:18px 20px;box-shadow:inset 5px 6px 0 #041c40}
+#gaps article h3{font-size:23px;color:#ffd02e;margin-bottom:4px}
+#gaps .go{color:#fff}
+#list,#fall,#sources{background:var(--page);color:var(--pt)}
+#list h3{font-size:24px;margin:34px 0 4px}
+#list .words{max-width:70ch}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-top:2px solid var(--line)}
+th{font-size:17px}td:first-child{font-weight:700;width:27%}td:nth-child(2){width:15%}td:nth-child(4){width:12%}
+#fall{background:var(--sky);color:#07182f}
+#fall ul,#sources ul{padding-left:1.1em;max-width:74ch}#fall li,#sources li{margin:8px 0}
+@media(max-width:640px){table,tbody,tr,td{display:block}thead{display:none}tr{border-top:3px solid var(--line);padding:10px 0}td{border:0;padding:2px 0;width:auto!important}td:first-child{font-size:20px}td[data-l]::before{content:attr(data-l) ": ";font-weight:700}}
+</style>
+</head>
+<body>
+<div id="top">
+<header class="top"><h1>Of000 particular in</h1><p>Paper to waterfall an light at garden, Window 0000 an garden</p></header>
+<div class="web" id="stage" role="group" ><svg id="strings" aria-hidden="true" focusable="false"></svg></div>
+<nav id="dock" aria-label="Move around the web"><button id="back">At</button><button id="home">Cloud of</button><a href="#gaps">An in</a><a href="#list">Stone to</a></nav>
+<div id="legend"><p id="tip"></p>
+<span><i class="mk shown"></i>Cloud an sheet</span><span><i class="mk graded"></i>Yellow</span><span><i class="mk gap"></i>To</span>
+<span><svg aria-hidden="true"><line x1="0" y1="3" x2="44" y2="3"/></svg>Window an a mountain</span><span><svg aria-hidden="true"><line x1="0" y1="3" x2="44" y2="3" stroke-dasharray="8 8"/></svg>Building, morning an mountain</span></div>
+</div>
+<main>
+  <section class="band" id="plate" aria-label="Up close"><div id="art"></div><div id="side"></div></section>
+  <section class="band" id="proof" hidden></section>
+  <section class="band" id="gaps">
+    <h2 class="big">At to river i in</h2>
+    <p>Cloud to of an garden beautiful cloud. Particular an in at to of.</p>
+    <div class="grid" id="gapgrid"></div>
+  </section>
+  <section class="band" id="list">
+    <h2 class="big">An in at i light an</h2>
+    <p class="words">In window building stone light particular garden sheet waterfall. “Garden” light at building sheet an stone window. “Mountain” paper an river at a mountain an sheet.</p>
+    <div id="tables"></div>
+    <p class="up"><a href="#top">At to of an</a></p>
+  </section>
+  <section class="band" id="fall">
+    <h2 class="big">In at To 0000 garden picture in temperature</h2>
+    <p>Picture 000 yellow an in particular, to sheet yellow, in picture to of beautiful particular. Stone light yellow:</p>
+    <ul>
+      <li>Building 0 in river morning of 000 an 0,000 paper, at a stone light in 0,000 at 0,000.</li>
+      <li>Sheet of an light mountain, to picture lantern mountain, particular mountain of sheet building at to. I morning in a stone light an building at yellow Mountain 0.</li>
+      <li>An mountain garden mountain of an picture: mountain particular, picture an garden, at mountain of sheet particular. At to of paper particular at mountain of an garden neighborhood to.</li>
+      <li>Mountain an in at window a an window Mountain 0. To window building in at to of window in.</li>
+      <li>At building of an Sheet At Morning picture.</li>
+    </ul>
+  </section>
+  <section class="band" id="sources">
+    <h2 class="big">Waterfall in</h2>
+    <ul id="doclist"></ul>
+    <p>At yellow mountain an cloud morning i of morning in cloud building. Of An 0000 In000-000 building to building mountain in temperature light. Of temperature window at to of cloud afternoon, at to of light.</p>
+    <p class="up"><a href="#top">In at to of</a></p>
+  </section>
+</main>
+<script>window.WEB={"start":"n0","sub":"Garden 0000, at yellow","docs":{"d0":{"name":"Window 0000 In000-000 Garden Building"},"d1":{"name":"Yellow 0000 An000-000 Mountain"},"d2":{"name":"At Mountain Picture Yellow Building"},"d3":{"name":"Picture to Particular Particular Cloud Temperature"},"d4":{"name":"Picture of Particular Building Lantern Temperature"},"d5":{"name":"Mountain Lantern Afternoon Particular"},"d6":{"name":"Mountain 0: Building Particular Building Neighborhood"},"d7":{"name":"Light Cloud Building Neighborhood"},"d8":{"name":"At000 Morning Of Particular"}},"nodes":[{"id":"n0","kind":"course","art":"web","name":"To000 Mountain Lantern","note":"In window particular, of an River At Picture lantern an picture 000 lantern."},{"id":"n1","kind":"objective","art":"lens","name":"Morning building cloud","src":["d1","Garden Particular, 0"],"note":"Morning at waterfall, temperature an cloud at mountain river an a lantern to mountain yellow"},{"id":"n2","kind":"objective","art":"pen","name":"Lantern of an yellow","src":["d1","Window Particular, 0"],"note":"Morning building of paper temperature temperature garden of an garden at building morning — building particular, garden, to 00-yellow an, in cloud morning"},{"id":"n3","kind":"objective","art":"scissors","name":"Morning at yellow","src":["d1","Yellow Particular, 0"],"note":"Paper i lantern at beautiful of particular in particular to building mountain building at"},{"id":"n4","kind":"objective","art":"talk","name":"Building yellow at","src":["d1","Window Particular, 0"],"note":"Picture building, neighborhood beautiful at garden of river stone-building particular of particular in stone"},{"id":"n5","kind":"objective","art":"folio","name":"Afternoon in yellow afternoon","src":["d1","Window Particular, 0"],"note":"Picture i building beautiful to mountain picture, waterfall at window waterfall an building at to particular, waterfall garden, light to neighborhood an in garden"},{"id":"n6","kind":"objective","art":"door","name":"An in at to picture","src":["d1","In Building Morning"],"note":"Mountain in sheet to of an i particular particular of morning in yellow neighborhood of river mountain at mountain of particular neighborhood at to Lantern afternoon"},{"id":"n7","kind":"work","art":"pen","name":"Building particular garden","note":"Window River (0.00) of Window Yellow (0.00), 000 at 0,000 sheet of. An in lantern to Mountain 0 (0.00)."},{"id":"n8","kind":"work","art":"pen","name":"An stone","note":"Light To Of (0.00) an a at light of (0.00), 000 paper in at to. Of an in Mountain 0 (0.00)."},{"id":"n9","kind":"work","art":"pen","name":"00-yellow of","note":"0,000 an 0,000 cloud, afternoon mountain of Mountain 0 (0.00)."},{"id":"n10","kind":"work","art":"pen","name":"Light cloud","note":"0,000 to 0,000 sheet, waterfall mountain at Mountain 0 (00.00)."},{"id":"n11","kind":"work","art":"room","name":"Of-sheet lantern","note":"At light of an sheet (at 0), garden picture (an 0), a at-waterfall stone (an 0) in at picture (of 00)."},{"id":"n12","kind":"work","art":"room","name":"Morning picture mountain","note":"Paper-sheet an stone-light mountain of window yellow, at window, cloud an i at, stone 0 of 0."},{"id":"n13","kind":"work","art":"room","name":"Particular building at river","note":"I light yellow at window of mountain (in 0), cloud garden mountain an in at cloud garden (an 0) in stone to waterfall paper (in 0)."},{"id":"n14","kind":"work","art":"room","name":"At stone building","note":"Cloud in at river of light in paper 0 to 00."},{"id":"n15","kind":"work","art":"talk","name":"River 0: morning picture","note":"000 cloud to of an Afternoon light lantern of an waterfall at picture yellow (0.00), an in lantern (0.00)."},{"id":"n16","kind":"work","art":"talk","name":"Stone 0: a an building","note":"000 sheet to of an “I Morning Sheet of An Window Mountain” (0.00), to of lantern (0.00)."},{"id":"n17","kind":"work","art":"talk","name":"Stone 0: at cloud a an","note":"000 river at to of morning in neighborhood garden (0.00), of an morning (0.00)."},{"id":"n18","kind":"work","art":"talk","name":"Sheet 0: lantern of light","note":"000 cloud at to of an in at to sheet 00-yellow stone (0.00), at to morning (0.00)."},{"id":"n19","kind":"work","art":"talk","name":"Sheet 0: yellow stone","note":"000 light of an beautiful at garden light (0.00), an in picture (00.00)."},{"id":"n20","kind":"work","art":"talk","name":"River 0: i picture cloud","note":"000 paper to of an “In Yellow” to “Sheet” (00.00), an in picture (00.00)."},{"id":"n21","kind":"work","art":"talk","name":"Cloud 0: garden particular","note":"000 river at to of an window yellow (00.00), to of lantern (00.00)."},{"id":"n22","kind":"work","art":"talk","name":"Building 0 mountain","note":"Building particular. An in at window building an a 000 at 000 to mountain an in light to of sheet (0.00)."},{"id":"n23","kind":"work","art":"talk","name":"Building 0 mountain","note":"Window. Of an in yellow mountain of i 000 in 000 at building of an in at to river (0.00)."},{"id":"n24","kind":"work","art":"talk","name":"Mountain 0 building","note":"00-yellow paper. Of an in window mountain of i 000 in 000 at building of an in (0.00 at 00.00)."},{"id":"n25","kind":"work","art":"talk","name":"Mountain 0 building","note":"Cloud morning. At to of window mountain, garden to river, an a mountain to 000 sheet an in (00.00)."},{"id":"n26","kind":"work","art":"scissors","name":"Building to","note":"Of an river at window of an (00.00) in at stone (00.00)."},{"id":"n27","kind":"work","art":"folio","name":"Of waterfall garden","note":"At river of an mountain at i of an, picture at garden (00.00)."},{"id":"n28","kind":"work","art":"folio","name":"Window waterfall","note":"000 stone at to, garden an in stone to of afternoon (00.00)."},{"id":"n29","kind":"work","art":"door","name":"Picture at","note":"000 stone of an in at waterfall morning, light in particular (0.00), to building an temperature cloud (0.00 to 0.00)."},{"id":"n30","kind":"work","art":"door","name":"Window an garden building","note":"To paper an in at toèof garden, in building to light an paper at to of an (in 00)."},{"id":"n31","kind":"grade","art":"seal","name":"Paper window: of an","note":"In at 0 to i lantern 0 garden. At to of an-in at to 000 cloud an in at stone building an in mountain to of picture."},{"id":"n32","kind":"grade","art":"seal","name":"Cloud garden: picture","note":"Of an 0 in i morning 0 window. An in at lantern of 000 sheet in at to yellow an mountain a temperature of."},{"id":"n33","kind":"grade","art":"seal","name":"Lantern garden: temperature","note":"To of window cloud, garden 0 to 0."},{"id":"n34","kind":"grade","art":"seal","name":"Lantern garden: in lantern paper","note":"Sheet, particular in temperature, temperature, morning, an building. At to yellow 0 an 0."},{"id":"n35","kind":"grade","art":"seal","name":"Picture yellow: stone","note":"Of an garden sheet, yellow 0 of 0."},{"id":"n36","kind":"grade","art":"seal","name":"Picture yellow: building","note":"To of garden light, yellow 0 to 0."},{"id":"n37","kind":"grade","art":"seal","name":"Mountain river","note":"In picture cloud of an lantern, at light waterfall a sheet at to of mountain particular. Mountain river of an in building picture."},{"id":"n38","kind":"grade","art":"seal","name":"Waterfall stone","note":"Building at a sheet, an in light cloud a an river morning to. Cloud an in river to."},{"id":"n39","kind":"grade","art":"seal","name":"Particular an a I","note":"To mountain particular i A to building an in at, to, picture neighborhood, in beautiful to garden an neighborhood neighborhood."}],"links":[["n1","n12","shown",1,"d0","To cloud, paper 0 in 0","River stone, light cloud building"],["n1","n17","shown",0,"d0","0.00","At river garden window?"],["n1","n18","shown",0,"d0","0.00","In building mountain of an building, at to of an, in picture to of an in at light"],["n1","n19","shown",0,"d0","0.00","Yellow an window river to of Yellow Paper Beautiful to morning an lantern."],["n1","n20","shown",1,"d0","00.00","At neighborhood of an in cloud to sheet an stone at cloud?"],["n1","n31","graded",0,"d3","Morning an","In neighborhood temperature temperature an mountain"],["n2","n7","shown",1,"d0","0.00, 0.00 at 0.00","mountain particular an building particular river mountain"],["n2","n8","shown",1,"d0","0.00, 0.00 an 0.00","cloud a to river an in i paper of an mountain"],["n2","n9","shown",1,"d0","0.00","Window i of-window in at Building #0"],["n2","n10","shown",1,"d0","00.00","Yellow an mountain 0000-0000 at stone light an Building #0."],["n2","n11","shown",0,"d0","At river, stone 0, 0, 0 an 00","Cloud a sheet river an in cloud paper mountain an stone particular."],["n2","n27","shown",1,"d5","Cloud 0 of 0","An in at to of an mountain at to building lantern"],["n2","n33","graded",1,"d4","Temperature","at temperature of an particular building to of mountain light"],["n2","n34","graded",0,"d4","Cloud morning Mountain","an stone at to of window in particular"],["n2","n38","graded",0,"d0","Picture of, an 00","i river to of waterfall"],["n3","n15","shown",0,"d0","0.00","In at to of picture lantern/garden to of an?"],["n3","n7","shown",1,"d0","0.00","window/yellow to of building"],["n3","n14","shown",0,"d0","0.00 in at cloud, paper 0 an 00","A garden beautiful of an picture a stone picture"],["n3","n26","shown",1,"d0","00.00 an 00.00","in at to of an waterfall at to river"],["n3","n27","shown",1,"d5","Morning picture","At temperature window yellow in picture to garden an in at to of morning"],["n3","n28","shown",1,"d5","Window Waterfall","morning building lantern paper beautiful yellow of an in at"],["n3","n36","graded",1,"d4","Mountain","of stone building at temperature mountain, neighborhood in picture"],["n3","n35","graded",1,"d4","Cloud","of sheet building at to yellow an mountain particular to of yellow"],["n3","n38","graded",0,"d0","Morning at, to 00","i light in at beautiful"],["n4","n16","shown",0,"d0","0.00","Of stone in Lantern, Morning 0, particular an Morning At to Paper picture, in at building of an beautiful?"],["n4","n13","shown",1,"d0","At stone, light 0 an 0","In at temperature Of A Cloud at picture of an in at To Particular"],["n4","n22","shown",1,"d6","0.00","river particular, window, to particular mountain in stone to cloud an sheet at to picture"],["n4","n23","shown",1,"d0","0.00","An in picture to stone an in morning to of mountain light"],["n4","n24","shown",1,"d0","0.00 at 00.00","To of lantern in at cloud of an lantern at to cloud"],["n4","n25","shown",1,"d7","00.00","afternoon in neighborhood mountain (beautiful cloud in temperature), waterfall of an cloud at sheet"],["n4","n37","graded",1,"d0","0.00","Building mountain in yellow Morning of an mountain picture to of window"],["n4","n39","graded",1,"d1","Lantern, afternoon 0","picture neighborhood an picture at to beautiful"],["n5","n27","shown",1,"d5","Lantern morning","At river afternoon an lantern a sheet of, i light at building, of yellow afternoon, at to garden an lantern"],["n5","n28","shown",1,"d5","Garden Beautiful","Of Garden Beautiful at i building waterfall in at waterfall."],["n5","n38","graded",1,"d0","Morning an, in 00","building to of afternoon, a cloud to of waterfall"],["n6","n29","shown",0,"d8","0.00","In particular cloud of an yellow at light?"],["n6","n21","shown",0,"d0","00.00","of temperature in yellow to particular neighborhood, neighborhood, at yellow"],["n6","n30","shown",0,"d0","Of 00 an 00.00","Lantern at to 0 lantern an in at to mountain river in at to of an in."],["n6","n39","graded",0,"d1","Morning, beautiful 0","Yellow an in river neighborhood."],["n15","n31","graded",1,"d0","0.00","Of an Particular Sheet Lantern Morning"],["n15","n32","graded",1,"d3","Picture","Lantern building to of stone 0 building"],["n16","n31","graded",1,"d0","0.00","Particular Paper Picture Lantern"],["n16","n32","graded",1,"d3","Morning","Picture mountain of an river 0 mountain"],["n17","n31","graded",1,"d0","0.00","Particular Cloud Morning Picture"],["n17","n32","graded",1,"d3","Lantern","Morning building an in sheet 0 building"],["n18","n31","graded",1,"d0","0.00","Particular Light Lantern Morning"],["n18","n32","graded",1,"d3","Picture","Lantern mountain in at paper 0 mountain"],["n19","n31","graded",1,"d0","0.00","An in at yellow of particular river morning window."],["n19","n32","graded",1,"d3","Lantern","Morning mountain at to light 0 mountain"],["n20","n31","graded",1,"d0","00.00","Particular Sheet Lantern Morning"],["n20","n32","graded",1,"d3","Picture","Lantern building to of stone 0 building"],["n21","n31","graded",0,"d0","00.00","Lantern To (000+ sheet)."],["n21","n32","graded",0,"d0","00.00","lantern 0 morning at 000+ cloud"],["n22","n37","graded",1,"d0","0.00","morning an lantern mountain light of an picture"],["n23","n37","graded",1,"d0","0.00","lantern to picture mountain paper at to morning"],["n24","n37","graded",1,"d0","0.00","picture in morning mountain river an in lantern"],["n25","n37","graded",1,"d0","0.00","morning of lantern mountain light to of picture"],["n27","n38","graded",1,"d0","Lantern at, to 00","i paper in at afternoon"],["n28","n38","graded",0,"d0","Picture an, in 00","i river of an waterfall"],["n7","n33","graded",1,"d4","Temperature","to temperature an in particular building of an mountain light"],["n7","n34","graded",1,"d4","Cloud morning Mountain","in morning temperature lantern an picture"],["n7","n35","graded",1,"d4","River","to light mountain in at yellow of building particular at to yellow"],["n7","n36","graded",1,"d4","Mountain","in cloud building of temperature mountain, neighborhood to morning"],["n8","n33","graded",1,"d4","Temperature","in temperature to of particular mountain at to building cloud"],["n8","n34","graded",1,"d4","Paper picture Building","of picture temperature morning to lantern"],["n8","n35","graded",1,"d4","Stone","in cloud building of an garden at mountain particular an in garden"],["n8","n36","graded",1,"d4","Building","of paper mountain at temperature building, neighborhood in picture"],["n9","n33","graded",1,"d4","Temperature","of temperature in at particular building an in mountain paper"],["n9","n34","graded",1,"d4","Sheet lantern Mountain","at lantern temperature picture in morning"],["n9","n35","graded",1,"d4","Light","of paper mountain at to window an building particular to of window"],["n9","n36","graded",1,"d4","Mountain","at sheet building an temperature mountain, neighborhood of lantern"],["n10","n33","graded",1,"d4","Temperature","at temperature of an particular mountain to of building sheet"],["n10","n34","graded",1,"d4","River morning Building","an morning temperature lantern of picture"],["n10","n35","graded",1,"d4","Cloud","at sheet building an in yellow to mountain particular in at yellow"],["n10","n36","graded",1,"d4","Building","an river mountain to temperature building, neighborhood at morning"]],"gaps":[{"of":"n1","name":"Particular mountain paper window","text":"Yellow 0 of 0 light mountain at sheet, river, stone in lantern. Building particular an in light to of an. Building morning to mountain an sheet, at to light an garden at to. Of light yellow at picture “building” morning window waterfall, temperature of river."},{"of":"n3","name":"Mountain window yellow of picture","text":"In mountain to cloud building in river (00.00 to 00.00), of lantern in at building of an yellow at. To of-stone light at paper 00 of 00 an stone. Building to of an in garden to of morning window, at to building mountain morning at to of an, in at beautiful of garden beautiful."},{"of":"n4","name":"At morning mountain yellow stone","text":"At to of an waterfall afternoon, to mountain paper in at to building lantern. In mountain to i building yellow at to Particular, stone window at to of yellow. In light mountain paper an “river-mountain particular” of garden."},{"of":"n5","name":"In river to of waterfall garden sheet to","text":"Of beautiful cloud at particular of afternoon window. At afternoon particular an stone building, waterfall of an in at picture of, an picture lantern. To window an in beautiful to of window waterfall garden to, of an in cloud paper sheet lantern in."},{"of":"n6","name":"Picture cloud of picture","text":"In particular to yellow building in River To Picture lantern. In mountain building of window waterfall at to of an picture at paper. Sheet an stone at to building."}]}</script>
+<script>/* Paper-cut pictures for the middle of the web. Each shape is a sheet with a flat shadow. */
+window.ART = (() => {
+  const P = (d, f, x = 4, y = 5) => `<path d="${d}" fill="#041c40" opacity=".45" transform="translate(${x} ${y})"/><path d="${d}" fill="${f}"/>`;
+  const L = (d, c = "#0c3d80", w = 4) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const W = "#fff", S = "#bcdcff", Y = "#ffd02e", B = "#0c3d80", R = "#ff6a4a", M = "#6fa8ea";
+  const plate = (() => { // a paper plate with a hand-cut scalloped edge
+    let d = ""; const n = 22;
+    for (let i = 0; i < n; i++) {
+      const a = i / n * 2 * Math.PI, b = (i + 1) / n * 2 * Math.PI, m = (a + b) / 2, r = 108, k = 121 + (i % 3) * 2;
+      const p = (t, q) => `${(130 + Math.cos(t) * q).toFixed(1)} ${(130 + Math.sin(t) * q).toFixed(1)}`;
+      d += (i ? "" : `M${p(a, r)}`) + `Q${p(m, k + 8)} ${p(b, r)}`;
+    }
+    return P(d + "Z", M, 6, 8) + `<path d="${d}Z" fill="#a9d1ff" transform="translate(13 13) scale(.9)"/>`;
+  })();
+  const pic = {
+    lens: P("M34 92Q82 70 128 96V186Q82 160 34 182Z", W) + P("M222 92Q174 70 128 96V186Q174 160 222 182Z", S) +
+      L("M52 108Q84 96 110 108M52 128Q84 116 110 128M52 148Q84 136 110 148M146 108Q176 96 204 106M146 128Q170 118 184 122") +
+      P("M176 108A40 40 0 1 1 175.9 108ZM176 121A27 27 0 1 0 176.1 121Z", Y) + `<path d="M176 121A27 27 0 1 1 175.9 121Z" fill="#fff" opacity=".55"/>` + P("M200 176L212 164L240 196Q243 207 230 208Z", R),
+    pen: P("M52 70H150L172 92V206H52Z", W) + L("M70 104H140M70 126H152M70 148H128M70 170H112") + P("M226 40L240 54Q216 122 166 166L132 178L146 146Q180 84 226 40Z", Y) + P("M166 166L132 178L146 146Q158 146 166 166Z", B, 2, 3) + L("M136 174L172 124", W, 3) + P("M226 40L240 54L230 80L200 66Z", R, 2, 3),
+    scissors: P("M44 60H190V118L176 124L160 118L146 126L130 119L114 126L98 119L82 126L66 119L44 126Z", W) + L("M62 80H168M62 100H140") +
+      P("M44 150L66 143L82 150L98 143L114 150L130 143L146 150L160 142L176 148L190 142V212H44Z", S) + L("M62 172H168M62 192H128") +
+      P("M96 128L206 160Q214 170 204 174L92 142Z", Y) + P("M96 142L206 104Q214 94 202 90L90 128Z", W) +
+      P("M206 158Q240 158 238 186Q230 208 206 200Q190 184 206 158ZM212 170Q202 184 212 190Q226 190 226 180Q224 170 212 170Z", R) + P("M202 106Q188 82 204 66Q230 58 238 80Q238 106 202 106ZM208 94Q224 94 226 82Q222 72 210 76Q202 84 208 94Z", R),
+    talk: P("M36 62H160V146H92L62 176V146H36Z", W) + L("M54 84H140M54 104H122M54 124H134") + P("M100 116H228V196H206V224L176 196H100Z", Y) + L("M120 138H208M120 157H190M120 176H200"),
+    folio: P("M58 52H196V170H58Z", W) + L("M76 72H176M76 90H150") + P("M70 66L206 58L212 180L76 186Z", S) + P("M38 96H100L114 112H222V216H38Z", Y) + P("M38 150Q84 142 130 160Q176 142 222 150V164Q176 156 130 174Q84 156 38 164Z", R, 2, 3) + P("M130 160Q100 130 92 150Q92 170 130 167Q168 170 168 150Q160 130 130 160Z", R, 2, 3),
+    door: P("M66 210V108Q66 44 130 44Q194 44 194 108V210Z", W) + P("M82 210V110Q82 60 130 60Q178 60 178 110V210Z", B, 0, 0) + P("M82 210V110Q82 62 126 60V226Z", Y) + P("M178 210L126 210L100 236H226Z", S) + P("M144 210V160L154 146L164 160V210Z", R, 2, 2) + `<path d="M112 146h8v14h-8z" fill="${B}"/>` + P("M34 210Q34 168 48 150Q62 168 62 210Z", W) + P("M198 210Q198 176 212 158Q226 176 226 210Z", W),
+    web: (() => {
+      const pt = (i, r) => { const a = i / 8 * 2 * Math.PI - 1.57; return `${(130 + Math.cos(a) * r).toFixed(1)} ${(130 + Math.sin(a) * r).toFixed(1)}`; };
+      let s = ""; for (let i = 0; i < 8; i++) s += `M130 130L${pt(i, 92)}`;
+      for (const r of [38, 64, 88]) for (let i = 0; i < 8; i++) s += `M${pt(i, r)}Q${pt(i + .5, r * .78)} ${pt(i + 1, r)}`;
+      const sheets = [0, 3, 5].map((i, k) => { const [x, y] = pt(i, 70).split(" ").map(Number); return P(`M${x - 19} ${y - 15}h28l10 10v22h-38z`, [Y, W, R][k], 3, 4); }).join("");
+      return `<g transform="translate(3 4)" opacity=".45">${L(s, "#041c40", 5)}</g>` + L(s, W, 5) + sheets + P("M100 112H150L160 122V152H100Z", W) + L("M110 124H142M110 138H148", B, 4);
+    })(),
+    room: P("M48 56H212V150H48Z", B) + P("M56 64H204V142H56Z", W, 0, 0) + L("M72 84H150M72 104H186M72 124H130") + P("M40 176H220L230 194H30Z", Y) + P("M52 194H66L62 226H50ZM194 194H208L212 226H200Z", Y, 3, 4) + P("M92 176L98 156H132L128 176Z", S, 2, 3) + P("M150 176V152H180V176Z", R, 2, 3),
+    seal: (() => {
+      let d = ""; for (let i = 0; i < 32; i++) { const r = i % 2 ? 74 : 88, a = i / 32 * 6.2832; d += `${i ? "L" : "M"}${(130 + Math.cos(a) * r).toFixed(1)} ${(116 + Math.sin(a) * r).toFixed(1)}`; }
+      return P("M92 176L78 236L106 220L124 240L132 180Z", R) + P("M168 176L182 236L154 220L136 240L128 180Z", R) + P(d + "Z", Y) + L("M94 118L120 146L168 90", B, 15);
+    })()
+  };
+  return (name) => `<svg viewBox="0 0 260 260" aria-hidden="true">${plate}${pic[name] || pic.pen}</svg>`;
+})();
+</script>
+<script>/* TSP word web v0.2. The first layer: plain words on thin lines, small dots where the lines branch.
+   Knows nothing about books, themes or objectives. Give it a middle and a list of things tied to it:
+     var ww = WordWeb(stageElement, svgElement);
+     ww.show({ key, node },                                  the middle: its key and its element
+             [{ key, node, kind:'dot'|'word', to:parentKey, dash:bool, last:n }],   last: on a crowded screen the highest goes first
+             { from:key, more:[[keyA,keyB,dash]] });   from: what was picked, so the web glides from there
+   A dot's element must hold one child with class "dot" and one with class "nm".
+   Everything is placed by rule from the keys and the size, so the same middle always draws the same web. */
+(function(){
+'use strict';
+var SV='http://www.w3.org/2000/svg';
+function rng(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}
+ return function(){h+=0x6D2B79F5;var t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+/* how much of the line a-b runs through box r (0 if it misses) */
+function through(ax,ay,bx,by,r,p){var t0=0,t1=1,dx=bx-ax,dy=by-ay,P=[-dx,dx,-dy,dy],Q=[ax-(r.l-p),r.r+p-ax,ay-(r.t-p),r.b+p-ay];
+ for(var i=0;i<4;i++){if(P[i]===0){if(Q[i]<0)return 0}else{var t=Q[i]/P[i];if(P[i]<0){if(t>t1)return 0;if(t>t0)t0=t}else{if(t<t0)return 0;if(t<t1)t1=t}}}
+ return(t1-t0)*Math.sqrt(dx*dx+dy*dy)}
+function cross(a,b,c,d){function o(p,q,r){return(q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x)}return o(a,b,c)*o(a,b,d)<0&&o(c,d,a)*o(c,d,b)<0}
+/* n[0] is the middle. Each node: w,h (words) or s:[{w,h,dx,dy}] (a dot with its name on one of four sides), up: parent index */
+function layout(n,W,H,seed){
+ var N=n.length,R=rng(seed),kids=n.map(function(){return[]}),i,j,M=5,narrow=W<700,Z=Math.max(1,Math.min(1.7,Math.min(W/1265,H/616)));
+ for(i=1;i<N;i++)kids[n[i].up].push(i);
+ function box(v){var s=v.s?v.s[v.side]:v,cx=v.x+(v.s?s.dx:0),cy=v.y+(v.s?s.dy:0);v.l=cx-s.w/2;v.r=cx+s.w/2;v.t=cy-s.h/2;v.b=cy+s.h/2}
+ function edgeCost(e){ /* one line against every word, and against every other line */
+  var v=n[e],u=n[v.up],c=0,k,dx=v.x-u.x,dy=v.y-u.y,d=Math.sqrt(dx*dx+dy*dy)||1;
+  for(k=0;k<N;k++)if(k!==e&&k!==v.up){var q=through(u.x,u.y,v.x,v.y,n[k],2);if(q)c+=400+q*8}
+  var own=0;if(v.s)own+=through(u.x,u.y,v.x,v.y,nameBox(v),0);else own=through(u.x,u.y,v.x,v.y,v,0);
+  var par=u.s?through(u.x,u.y,v.x,v.y,nameBox(u),0):v.up===0?through(u.x,u.y,v.x,v.y,u,0):0;
+  if(v.s&&own>3)c+=160+own*4;if(u.s&&par>3)c+=160+par*4;
+  var seen=d-(v.s?12:own)-(u.s?12:par),lo=(v.up===0?(narrow?26:46):(narrow?16:30))*(narrow?1:Z*Z),hi=(v.up===0?(v.s?(narrow?150:230):(narrow?230:360)):(narrow?120:150))*Z;
+  if(seen<lo)c+=(lo-seen)*(lo-seen)*.9+40;if(d-(v.s?0:own*.6)>hi)c+=(d-(v.s?0:own*.6)-hi)*1.3;
+  if(v.up){var p=n[u.up],ax=u.x-p.x,ay=u.y-p.y,co=(ax*dx+ay*dy)/((Math.sqrt(ax*ax+ay*ay)||1)*d);if(co<.15)c+=(.15-co)*170}
+  for(k=1;k<N;k++)if(k!==e&&n[k].up!==v.up&&k!==v.up&&n[k].up!==e&&cross(u,v,n[n[k].up],n[k]))c+=500;
+  return c}
+ function nameBox(v){var s=v.s[v.side];return{l:v.x+s.nx-s.nw/2,r:v.x+s.nx+s.nw/2,t:v.y+s.ny-s.nh/2,b:v.y+s.ny+s.nh/2}}
+ function nodeCost(i){var v=n[i],c=0,k;
+  if(v.l<M)c+=300+(M-v.l)*30;if(v.r>W-M)c+=300+(v.r-W+M)*30;if(v.t<M)c+=300+(M-v.t)*30;if(v.b>H-M)c+=300+(v.b-H+M)*30;
+  for(k=0;k<N;k++)if(k!==i){var o=n[k],gx=Math.max(o.l-v.r,v.l-o.r),gy=Math.max(o.t-v.b,v.t-o.b);
+   if(gx<5&&gy<4)c+=400+Math.min(5-gx,60)*Math.min(4-gy,60);
+   else{var g=Math.max(gx,0)+Math.max(gy,0);if(g<44*Z)c+=(44*Z-g)*.35}}
+  return c}
+ function touch(S){ /* everything the moved nodes S can change */
+  var c=0,k,done={};S.forEach(function(i){c+=nodeCost(i);if(i&&!done[i]){done[i]=1;c+=edgeCost(i)}kids[i].forEach(function(q){if(!done[q]){done[q]=1;c+=edgeCost(q)}})});
+  for(k=1;k<N;k++)if(!done[k]){var v=n[k],u=n[v.up];S.forEach(function(i){if(i!==v.up){var q=through(u.x,u.y,v.x,v.y,n[i],2);if(q)c+=400+q*8}})}
+  return c}
+ function total(){var c=0;for(var i=0;i<N;i++){c+=nodeCost(i);if(i)c+=edgeCost(i)}return c}
+ function start(turn){ /* each branch gets its own slice of the circle, wider for bigger branches */
+  n[0].x=W/2;n[0].y=H/2;box(n[0]);var top=kids[0],wt=top.map(function(i){return 1+kids[i].length*.8}),sum=wt.reduce(function(a,b){return a+b},0),a=turn;
+  top.forEach(function(i,q){var sl=wt[q]/sum*Math.PI*2,m=a+sl/2,f=n[i].s?.52:.72;a+=sl;
+   n[i].x=W/2+Math.cos(m)*W*.5*f;n[i].y=H/2+Math.sin(m)*H*.5*f;if(n[i].s)n[i].side=Math.cos(m)>0?0:1;box(n[i]);
+   kids[i].forEach(function(c,z){var K=kids[i].length,b=m+sl*((z+.5)/K-.5)*.9;n[c].x=W/2+Math.cos(b)*W*.4;n[c].y=H/2+Math.sin(b)*H*.44;box(n[c])})})}
+ function run(steps){var cost=total(),best=cost,keep=n.map(function(v){return[v.x,v.y,v.side]}),T;
+  for(var s=0;s<steps;s++){T=1-s/steps;var i=1+Math.floor(R()*(N-1)),v=n[i],S=[i],old,mode=R();
+   if(v.s&&mode<.45)S=S.concat(kids[i]);
+   old=S.map(function(k){return[n[k].x,n[k].y,n[k].side]});var before=touch(S);
+   if(v.s&&mode>.8){v.side=Math.floor(R()*4);box(v)}
+   else{var amp=(narrow?90:150)*T*T+5,dx=(R()-.5)*2*amp,dy=(R()-.5)*2*amp;S.forEach(function(k){n[k].x+=dx;n[k].y+=dy;box(n[k])})}
+   var d=touch(S)-before;
+   if(d<=0||R()<Math.exp(-d/(60*T*T+.5)))cost+=d;
+   else S.forEach(function(k,q){n[k].x=old[q][0];n[k].y=old[q][1];n[k].side=old[q][2];box(n[k])});
+   if(s>steps*.6&&cost<best-1){best=cost;keep=n.map(function(v){return[v.x,v.y,v.side]})}}
+  n.forEach(function(v,q){v.x=keep[q][0];v.y=keep[q][1];v.side=keep[q][2];box(v)});return total()}
+ function faults(){ /* what a reader would see as wrong */
+  var c=0,i,k;for(i=0;i<N;i++){var v=n[i];if(v.l<0||v.t<0||v.r>W||v.b>H)c++;for(k=0;k<i;k++){var o=n[k];if(Math.min(v.r,o.r)-Math.max(v.l,o.l)>1&&Math.min(v.b,o.b)-Math.max(v.t,o.t)>1)c++}
+   if(i){var u=n[v.up];for(k=0;k<N;k++)if(k!==i&&k!==v.up&&through(u.x,u.y,v.x,v.y,n[k],0)>2)c++;
+    var d=Math.hypot(v.x-u.x,v.y-u.y)-(v.s?12:through(u.x,u.y,v.x,v.y,v,0))-(u.s?12:through(u.x,u.y,v.x,v.y,u,0));if(d<13)c++;
+    if(v.s&&through(u.x,u.y,v.x,v.y,nameBox(v),0)>4)c++;if(u.s&&through(u.x,u.y,v.x,v.y,nameBox(u),0)>4)c++;
+    for(k=1;k<i;k++)if(n[k].up!==v.up&&k!==v.up&&n[k].up!==i&&cross(u,v,n[n[k].up],n[k]))c++}}
+  return c}
+ var good=null;
+ for(var t=0;t<8;t++){start(-Math.PI/2+t*.45+R()*.3);var c=run(1500+N*110),f=faults();c+=f*1000;if(!good||c<good.c)good={c:c,f:f,p:n.map(function(v){return[v.x,v.y,v.side]})};if(!good.f&&(t||good.c<330))break}
+ n.forEach(function(v,q){v.x=good.p[q][0];v.y=good.p[q][1];v.side=good.p[q][2];box(v)});
+ return good.f}
+window.WordWeb=function(stage,svg){
+ var pos={},live={},lines=[],raf=0,mid=null;
+ var still=function(){return matchMedia('(prefers-reduced-motion:reduce)').matches};
+ function sides(el){var d=el.querySelector('.dot'),nm=el.querySelector('.nm'),D=d.offsetWidth,w=nm.offsetWidth,h=nm.offsetHeight,g=3,m=Math.max;
+  /* name to the right, left, above, below. The whole of it is one target at least 48 high */
+  function flat(k){var W=D+g+w,Hh=m(48,h,D);return{w:W+8,h:Hh,dx:k*(W/2-D/2),dy:0,nx:k*(D/2+g+w/2),ny:0,nw:w,nh:h}}
+  function tall(k){var Hh=m(48,D+g+h),W=m(48,w,D);return{w:W,h:Hh,dx:0,dy:k*(Hh/2-D/2),nx:0,ny:k*(D/2+g+h/2),nw:w,nh:h}}
+  return[flat(1),flat(-1),tall(-1),tall(1)]}
+ function place(k,x,y,sc,op){var L=live[k],v=L.v,s=v.s?v.s[v.side]:null,w=s?s.w:v.w,h=s?s.h:v.h,X=x+(s?s.dx:0)-w/2,Y=y+(s?s.dy:0)-h/2;
+  L.el.style.transform='translate('+X.toFixed(1)+'px,'+Y.toFixed(1)+'px)'+(sc!==1?' scale('+sc.toFixed(3)+')':'');L.el.style.opacity=op}
+ function wire(P){lines.forEach(function(l){var a=P[l.a],b=P[l.b];if(!a||!b)return;l.el.setAttribute('x1',a[0]);l.el.setAttribute('y1',a[1]);l.el.setAttribute('x2',b[0]);l.el.setAttribute('y2',b[1]);l.el.style.opacity=Math.min(a[2],b[2])})}
+ function show(m,list,opt){opt=opt||{};cancelAnimationFrame(raf);
+  var W=stage.clientWidth,H=stage.clientHeight,old=pos,oldLive=live,oldMid=mid,idx={},n;
+  Object.keys(oldLive).forEach(function(k){if(oldLive[k].gone){oldLive[k].el.remove();delete oldLive[k]}});
+  live={};mid=m.key;
+  var all=[m].concat(list),cost,shy=0;all.forEach(function(x,i){idx[x.key]=i;x.node.style.transform='none';stage.appendChild(x.node)});
+  /* shrink each wrapped name to the words themselves, so a line runs all the way up to the text */
+  var tight=[];all.forEach(function(x){x.node.querySelectorAll('.nm,h2,p').forEach(function(e){var g=document.createRange(),c=getComputedStyle(e);g.selectNodeContents(e);tight.push([e,Math.ceil(g.getBoundingClientRect().width+parseFloat(c.paddingLeft)+parseFloat(c.paddingRight)+.5)])})});
+  tight.forEach(function(q){q[0].style.width=q[1]+'px'});
+  n=all.map(function(x,i){var v={up:i?idx[x.to]:-1};if(x.kind==='dot'){v.s=sides(x.node);v.side=0}else{v.w=x.node.offsetWidth;v.h=x.node.offsetHeight}return v});
+  /* too crowded for this screen: let the last words go, one at a time */
+  while((cost=layout(n,W,H,m.key+'|'+all.map(function(x){return x.key}).join()+'|'+Math.round(W/4)))&&shy<5){var z=-1;for(var q=all.length-1;q>0;q--)if(all[q].kind==='word'&&(z<0||all[q].last>all[z].last))z=q;if(z<0||all.length<7)break;
+   shy++;all[z].node.remove();all.splice(z,1);n.splice(z,1);n.forEach(function(v){if(v.up>z)v.up--});idx={};all.forEach(function(x,i){idx[x.key]=i})}
+  list=all.slice(1);
+  pos={};all.forEach(function(x,i){live[x.key]={el:x.node,v:n[i]};pos[x.key]=[n[i].x,n[i].y];
+   if(n[i].s){var s=n[i].s[n[i].side];x.node.dataset.side='rlab'[n[i].side];x.node.style.width=s.w+'px';x.node.style.height=s.h+'px'}});
+  /* lines */
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.textContent='';lines=[];
+  function line(a,b,dash,cls){var e=document.createElementNS(SV,'line');e.dataset.a=a;e.dataset.b=b;if(dash)e.setAttribute('stroke-dasharray','8 8');if(cls)e.setAttribute('class',cls);svg.appendChild(e);lines.push({a:a,b:b,el:e})}
+  list.forEach(function(x){line(x.to,x.key,x.dash)});
+  /* extra ties, only where they stay clear of every word and of every other line */
+  var extra=0;(opt.more||[]).forEach(function(q){if(extra>=(W<700?2:4))return;if(idx[q[0]]===undefined||idx[q[1]]===undefined)return;var a=n[idx[q[0]]],b=n[idx[q[1]]];
+   if(Math.hypot(a.x-b.x,a.y-b.y)>(W<700?190:330))return;
+   for(var i=0;i<n.length;i++){if(n[i]!==a&&n[i]!==b&&through(a.x,a.y,b.x,b.y,n[i],5))return;if(i&&n[i]!==a&&n[i]!==b&&n[n[i].up]!==a&&n[n[i].up]!==b&&cross(a,b,n[n[i].up],n[i]))return}
+   [a,b].forEach(function(v){if(v.s&&!b.bad){var s=v.s[v.side];if(through(a.x,a.y,b.x,b.y,{l:v.x+s.nx-s.nw/2,r:v.x+s.nx+s.nw/2,t:v.y+s.ny-s.nh/2,b:v.y+s.ny+s.nh/2},0)>4)b.bad=1}});
+   if(b.bad){b.bad=0;return}
+   if(lines.some(function(l){return l.also&&l.a!==q[0]&&l.b!==q[1]&&cross(a,b,n[idx[l.a]],n[idx[l.b]])}))return;
+   extra++;line(q[0],q[1],q[2],'also');lines[lines.length-1].also=1});
+  var keys=Object.keys(live),pick=opt.from&&old[opt.from]?old[opt.from]:old[m.key],P={};
+  if(still()||!oldMid||opt.still){stage.classList.remove('gliding');Object.keys(oldLive).forEach(function(k){if(!live[k]||live[k].el!==oldLive[k].el)oldLive[k].el.remove()});
+   keys.forEach(function(k){place(k,pos[k][0],pos[k][1],1,1);P[k]=[pos[k][0],pos[k][1],1]});wire(P);return{faults:cost,words:list.filter(function(x){return x.kind==='word'}).length}}
+  /* glide: what stays slides to its new place, what is new grows out of the line it hangs from, what leaves drifts off with the old web */
+  var sx=pick?W/2-pick[0]:0,sy=pick?H/2-pick[1]:0,from={},t0=0,D=950;
+  keys.forEach(function(k){var i=idx[k],up=i?all[i].to:null;from[k]=old[k]||(up&&(old[up]||from[up]))||pick||[W/2,H/2]});
+  Object.keys(oldLive).forEach(function(k){var L=oldLive[k];if(live[k]){L.el.remove();return}L.gone=1;L.el.setAttribute('aria-hidden','true');L.el.tabIndex=-1;L.el.style.pointerEvents='none';L.el.removeAttribute('data-k');L.p=old[k];live['x'+k]=L});
+  var big=old[m.key]?.5:.6;
+  function frame(t){t0=t0||t;var u=Math.min(1,(t-t0)/D),e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,dip=1-.7*Math.sin(Math.PI*u),f=Math.max(0,1-u*2.4),P={};
+   keys.forEach(function(k){var a=from[k],b=pos[k],o=old[k]?(k===mid?1:dip):Math.min(1,Math.max(0,(u-.5)*2.2)),x=a[0]+(b[0]-a[0])*e,y=a[1]+(b[1]-a[1])*e;P[k]=[x,y,k===mid?1:o];place(k,x,y,k===mid?big+(1-big)*Math.min(1,e):1,k===mid?1:o)});
+   Object.keys(live).forEach(function(k){var L=live[k];if(L.gone)place(k,L.p[0]+sx*Math.min(1,e),L.p[1]+sy*Math.min(1,e),1,f*.8)});
+   wire(P);
+   if(u<1)raf=requestAnimationFrame(frame);else{stage.classList.remove('gliding');Object.keys(live).forEach(function(k){if(live[k].gone){live[k].el.remove();delete live[k]}})}}
+  stage.classList.add('gliding');keys.forEach(function(k){place(k,from[k][0],from[k][1],1,old[k]||k===mid?1:0)});raf=requestAnimationFrame(frame);
+  return{faults:cost,words:list.filter(function(x){return x.kind==='word'}).length}}
+ return{show:show,lines:function(){return lines},reset:function(){pos={};mid=null},layout:layout}};
+})();
+</script>
+<script>
+{
+  const D = window.WEB, $ = (i) => document.getElementById(i);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const by = Object.fromEntries(D.nodes.map((n) => [n.id, n]));
+  const objectives = D.nodes.filter((n) => n.kind === "objective");
+  const gapOf = (id) => D.gaps.filter((g) => g.of === id);
+  const link = ([a, b, how, stated, doc, ref, quote], other) => ({ a, b, how, stated, doc, ref, quote, n: by[other] });
+  const SIDES = {
+    course: ["", ""], objective: ["Shown in", "Graded by"], work: ["Shows", "Graded by"], grade: ["Measures", "Grades"]
+  };
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+  function sides(c) {
+    if (c.kind === "course") {
+      const f = objectives.map((n) => ({ n })); const h = Math.ceil(f.length / 2);
+      return [f.slice(0, h), f.slice(h)];
+    }
+    const L = D.links;
+    if (c.kind === "objective") return ["shown", "graded"].map((k) => L.filter((l) => l[0] === c.id && l[2] === k).map((l) => link(l, l[1])));
+    if (c.kind === "work") return [L.filter((l) => l[1] === c.id && by[l[0]].kind === "objective").map((l) => link(l, l[0])), L.filter((l) => l[0] === c.id).map((l) => link(l, l[1]))];
+    return ["objective", "work"].map((k) => L.filter((l) => l[1] === c.id && by[l[0]].kind === k).map((l) => link(l, l[0])));
+  }
+  const counts = (id) => { const l = D.links.filter((x) => x[0] === id); const g = l.filter((x) => x[2] === "graded").length; return `${plural(l.length - g, "place", "places")} shown, ${plural(g, "grade", "grades")}`; };
+  const basis = (l) => l.stated ? "Stated" : "Inferred";
+  const tag = (l) => `<span class="tag ${l.stated ? "" : "i"}">${basis(l)}</span>`;
+  const docLink = (k) => { const d = D.docs[k]; return d.url ? `<a href="${esc(d.url)}">${esc(d.name)}</a>` : esc(d.name); };
+
+  let cur = by[D.start], S = [[], []]; const trail = [];
+  const stage = $("stage"), ww = window.WordWeb(stage, $("strings"));
+  const make = (html) => { const d = document.createElement("div"); d.innerHTML = html; return d.firstElementChild; };
+  const KIND = { objective: "Objective", work: "Class work", grade: "Grade" };
+
+  /* the first layer. Shape and color say how a thing is tied: circle = shown, square = graded, open ring = gap, diamond = an objective */
+  const mark = (h) => `<i class="mk ${h}"></i>`;
+  const word = (key, to, name, o) => ({ key, to, kind: "word", dash: !!o.dash, last: o.last || 0, gap: o.gap,
+    node: make(`<button class="node word ${o.cls || ""}" ${o.go ? `data-go="${o.go}"` : `data-jump="${o.jump}"`} aria-label="${esc(name + ". " + o.say)}"><span class="nm">${o.mark ? mark(o.mark) : ""}${esc(name)}</span></button>`) });
+  const dot = (key, how, name, o) => ({ key, to: cur.id, kind: "dot", dash: false, gap: how === "gap",
+    node: make(`<button class="node knot ${how}" ${o.go ? `data-go="${o.go}"` : `data-jump="${o.jump}"`} aria-label="${esc(name + ". " + o.say)}"><span class="dot"></span><span class="nm">${esc(name)}</span></button>`) });
+
+  function web(wide) {
+    const list = [];
+    if (cur.kind === "course") {
+      const used = new Set();
+      objectives.forEach((n) => {
+        const g = gapOf(n.id), own = [];
+        g.forEach((x, i) => own.push(word("gap-" + n.id + i, n.id, x.name, { gap: 1, cls: "gapw", mark: "gap", go: n.id, say: "Gap in " + n.name })));
+        if (wide) ["graded", "shown"].forEach((how) => {
+          const l = D.links.filter((x) => x[0] === n.id && x[2] === how && !used.has(x[1])).sort((x, y) => y[3] - x[3])[0];
+          if (!l) return; used.add(l[1]);
+          own.push(word(l[1], n.id, by[l[1]].name, { dash: !l[3], mark: how, go: l[1], last: how === "shown" ? 2 : 1, say: (how === "shown" ? "Shows " : "Grades ") + n.name + (l[3] ? ", stated" : ", inferred") }));
+        });
+        list.push(dot(n.id, "objective", n.name, { go: n.id, say: counts(n.id) + (g.length ? ", " + plural(g.length, "gap", "gaps") : "") }), ...own);
+      });
+      return list;
+    }
+    const how = { objective: ["shown", "graded"], work: ["shown", "graded"], grade: ["graded", "graded"] }[cur.kind], t = SIDES[cur.kind];
+    S.forEach((side, i) => {
+      if (!side.length) return;
+      list.push(dot("side" + i + how[i], how[i], t[i], { jump: "ev" + i, say: "Read the evidence for these " + side.length }));
+      side.forEach((l, k) => list.push(word(l.n.id, "side" + i + how[i], l.n.name, { dash: !l.stated, go: l.n.id, last: k + (l.stated ? 0 : 20), say: `${t[i]}, ${basis(l).toLowerCase()}` })));
+    });
+    if (cur.kind === "objective") {
+      const g = gapOf(cur.id);
+      if (g.length) { list.push(dot("gapdot", "gap", plural(g.length, "Gap", "Gaps").replace(/^1 /, ""), { jump: "gap0", say: "Read about it" })); g.forEach((x, i) => list.push(word("gap-" + cur.id + i, "gapdot", x.name, { gap: 1, cls: "gapw", jump: "gap" + i, say: "Read about this gap" }))); }
+    } else if (cur.kind === "work" && !S[1].length) list.push(dot("gapdot", "gap", "No grade listed", { jump: "side", say: "None in the documents read" }));
+    return list;
+  }
+
+  function draw(from, still) {
+    S = sides(cur);
+    const W = stage.clientWidth, wide = W >= 700, list = web(wide), words = list.filter((x) => x.kind === "word").length;
+    const room = innerHeight - stage.offsetTop - $("dock").offsetHeight - 54, need = (list.length + 1) * (wide ? 24000 : 27000) / W;
+    stage.style.height = Math.round(Math.max(440, Math.min(980, Math.max(room, need)))) + "px";
+    const long = cur.name.length > 22 || cur.name.split(/[\s-]/).some((p) => p.length > 10);
+    const mid = make(`<section class="node mid" aria-label="In the middle"><h2 id="now" tabindex="-1" class="${long ? "lng" : ""}">${esc(cur.name)}</h2><p>${esc(KIND[cur.kind] || D.sub || "")}</p></section>`);
+    const got = ww.show({ key: cur.id, node: mid }, list, { from, still });
+    const gaps = new Set(list.filter((x) => x.gap).map((x) => x.key));
+    ww.lines().forEach((l) => { if (gaps.has(l.b)) { l.el.classList.add("gapline"); l.el.setAttribute("stroke-dasharray", "1 9"); } });
+    stage.dataset.faults = got.faults; stage.dataset.left = words - got.words;
+    $("tip").textContent = cur.kind === "course" ? "Pick an objective to put it in the middle and see everywhere it is shown and graded." : got.words < words ? `${words - got.words} more did not fit here. All of them are listed below.` : "Pick any word to move the web there.";
+    aside(); proof();
+    $("back").disabled = !trail.length; $("home").disabled = cur.id === D.start;
+  }
+
+  function aside() {
+    const g = cur.kind === "objective" ? gapOf(cur.id) : [];
+    const src = cur.src ? `<p class="src">${esc(D.docs[cur.src[0]].name)}, ${esc(cur.src[1])}</p>` : "";
+    const head = { course: "What this shows", objective: "Official wording", work: "What students do", grade: "What it scores" }[cur.kind];
+    $("art").innerHTML = window.ART(cur.art); $("side").innerHTML = `<div class="sheet"><h3>${head}</h3><p>${esc(cur.note)}${/[.]$/.test(cur.note) ? "" : "."}</p>${src}</div>` +
+      g.map((x, i) => `<div class="gapbox" id="gap${i}" tabindex="-1"><h3>${esc(x.name)}</h3><p>${esc(x.text)}</p></div>`).join("");
+  }
+
+  function proof() {
+    const el = $("proof"); el.hidden = cur.kind === "course"; if (el.hidden) return;
+    const t = SIDES[cur.kind];
+    el.innerHTML = `<h2 class="big">Where the lines come from</h2><div class="cols">` + [0, 1].map((i) => S[i].length ? `<div id="ev${i}" tabindex="-1"><h3>${t[i]}</h3><ul>${S[i].map((l) => `<li><button class="go" data-go="${l.n.id}">${esc(l.n.name)}</button><p>${tag(l)}<q>${esc(l.quote)}</q></p><p class="at">${docLink(l.doc)}, ${esc(l.ref)}</p></li>`).join("")}</ul></div>` : "").join("") + `</div>`;
+  }
+
+  function go(id, keep) {
+    if (!by[id] || id === cur.id) return;
+    if (keep !== false) trail.push(cur.id);
+    cur = by[id]; draw(id);
+    try { history.replaceState(null, "", "#" + id); } catch (e) { /* the frame may refuse */ }
+    const r = stage.getBoundingClientRect(); $("now").focus({ preventScroll: true });
+    if (r.top < 0 || r.top > innerHeight * .6) $("top").scrollIntoView({ block: "start" });
+  }
+  addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) go(b.dataset.go);
+    const j = e.target.closest("[data-jump]"), t = j && $(j.dataset.jump); if (t) { t.scrollIntoView({ block: "start" }); t.focus({ preventScroll: true }); } });
+  $("back").onclick = () => { const id = trail.pop(); go(id, false); };
+  $("home").onclick = () => { trail.length = 0; go(D.start, false); };
+  addEventListener("hashchange", () => go(location.hash.slice(1)));
+
+  $("gapgrid").innerHTML = D.gaps.map((g) => `<article><h3>${esc(g.name)}</h3><p>${esc(g.text)}</p><button class="go" data-go="${g.of}">See ${esc(by[g.of].name)} in the web</button></article>`).join("");
+  $("tables").innerHTML = objectives.map((o) => `<h3>${esc(o.name)}</h3><p class="words">${esc(o.note)}.</p><table><thead><tr><th scope="col">Where</th><th scope="col">Shown or graded</th><th scope="col">Evidence</th><th scope="col">Basis</th></tr></thead><tbody>${D.links.filter((l) => l[0] === o.id).map((l) => { const x = link(l, l[1]); return `<tr><td>${esc(x.n.name)}</td><td data-l="Use">${x.how === "shown" ? "Shown" : "Graded"}</td><td><q>${esc(x.quote)}</q> ${docLink(x.doc)}, ${esc(x.ref)}</td><td data-l="Basis">${basis(x)}</td></tr>`; }).join("")}</tbody></table><p><strong>Gap:</strong> ${gapOf(o.id).map((g) => esc(g.name)).join("; ") || "none found"}</p>`).join("");
+  $("doclist").innerHTML = Object.keys(D.docs).map((k) => `<li>${docLink(k)}</li>`).join("");
+
+  if (by[location.hash.slice(1)]) cur = by[location.hash.slice(1)];
+  draw(null, true);
+  let seen = stage.clientWidth, timer; addEventListener("resize", () => { if (stage.clientWidth === seen) return; clearTimeout(timer); timer = setTimeout(() => { seen = stage.clientWidth; draw(null, true); }, 150); });
+  document.fonts?.ready.then(() => draw(null, true));
+}
+</script><script>/* reports letter widths, then re-centers on everything and counts drawing faults */
+document.fonts.ready.then(()=>{const c=document.createElement('canvas').getContext('2d');const o={};
+for(const w of [400,700,800]){c.font=w+' 100px "Atkinson Hyperlegible Next"';o[w]={};for(let i=32;i<127;i++)o[w][String.fromCharCode(i)]=Math.round(c.measureText(String.fromCharCode(i)).width*10)/10;o[w]['’']=Math.round(c.measureText('’').width*10)/10}
+const p=document.createElement('pre');p.id='probe';p.textContent='WIDTHS '+JSON.stringify(o)+' FONT '+document.fonts.check('700 20px "Atkinson Hyperlegible Next"');document.body.append(p)});
+</script>
+</body>
+</html>
