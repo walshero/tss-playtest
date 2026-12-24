@@ -26,6 +26,8 @@ nav button:hover,nav a:hover{background:#fff;color:#07182f}
 nav [hidden]{display:none}
 :focus-visible{outline:4px solid var(--sun);outline-offset:4px}
 
+#top{overflow:hidden}
+header.band,#side{position:relative;z-index:1}
 #webband{padding-top:14px;display:grid;gap:24px;grid-template-columns:minmax(0,1fr);align-items:start}
 #stage{position:relative;isolation:isolate}
 #strings{position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible}
@@ -37,7 +39,7 @@ nav [hidden]{display:none}
 .node{position:absolute;padding:0;border:0;background:none;text-align:left;color:var(--ink);filter:drop-shadow(4px 5px 0 var(--shade))}
 .node .face{display:flex;flex-direction:column;justify-content:center;height:100%;padding:12px 14px}
 .node b{display:block;font-size:19px;line-height:1.18}
-.node small{font-size:16px;line-height:1.25;margin-top:4px}
+.node small{font-size:16px;line-height:1.25;margin-top:4px}.node .g{font-weight:800}
 .node:hover b{text-decoration:underline;text-decoration-thickness:3px}
 .objective .face{background:var(--sky);border-radius:14px}
 .work .face{background:var(--paper);clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,0 100%);padding-right:22px}
@@ -90,15 +92,17 @@ th{font-size:17px}td:first-child{font-weight:700;width:27%}td:nth-child(2){width
 </style>
 </head>
 <body>
+<div id="top">
 <header class="band">
   <div><h1>In000 particular to</h1><p>Stone an mountain afternoon to river an window at paper, of an Garden 0000 at-yellow morning.</p></div>
   <nav aria-label="Web"><button id="back" hidden>An</button><button id="home" hidden>River at</button><a href="#gaps">To of</a><a href="#list">Paper in</a></nav>
 </header>
-<main>
   <section class="band" id="webband" >
     <div id="stage"></div>
     <div id="side"></div>
   </section>
+</div>
+<main>
   <section class="band" id="proof" hidden></section>
   <section class="band" id="gaps">
     <h2 class="big">At to light i in</h2>
@@ -204,7 +208,7 @@ window.ART = (() => {
   function draw() {
     S = sides(cur);
     const t = SIDES[cur.kind];
-    const face = (l) => `<button class="node ${l.n.kind}" data-go="${l.n.id}"><span class="face"><b>${esc(l.n.name)}</b><small>${cur.kind === "course" ? esc(counts(l.n.id)) + (gapOf(l.n.id).length ? ", 1 gap" : "") : basis(l)}</small></span></button>`;
+    const face = (l) => `<button class="node ${l.n.kind}" data-go="${l.n.id}"><span class="face"><b>${esc(l.n.name)}</b><small>${cur.kind === "course" ? esc(counts(l.n.id)) : basis(l)}</small>${cur.kind === "course" && gapOf(l.n.id).length ? `<small class="g">${plural(gapOf(l.n.id).length, "gap", "gaps")}</small>` : ""}</span></button>`;
     const holes = cur.kind === "objective" ? gapOf(cur.id).map((g) => `<b>Gap</b>${esc(g.name)}`) : (cur.kind === "work" && !S[1].length ? ["<b>No grade listed</b>in the documents read"] : []);
     stage.innerHTML = `<svg id="strings" aria-hidden="true"></svg><div id="hub">${window.ART(cur.art)}<h2 id="now" tabindex="-1">${esc(cur.name)}</h2></div>` +
       [0, 1].map((i) => `<div class="side" data-s="${i}">${t[i] && S[i].length ? `<h3>${t[i]}</h3>` : ""}${S[i].map(face).join("")}</div>`).join("") + holes.map((h) => `<div class="hole">${h}</div>`).join("");
@@ -223,13 +227,14 @@ window.ART = (() => {
     const H = cols.map((c) => c.n.reduce((s, e) => s + e.offsetHeight + gap, 0) - gap);
     const hole = stage.querySelector(".hole"), mid = W - 2 * nw;
     const hs = wide ? Math.min(230, mid - 44) : 168;
-    hub.style.width = hs + 40 + "px";
+    const bendMax = wide ? Math.min(34, (mid - hs) / 5) : 0, hw = wide ? Math.min(hs + 40, mid - 2 * bendMax - 20) : hs + 40;
+    hub.style.width = hw + "px";
     if (hole) hole.style.width = (wide ? Math.max(180, mid - 60) : W) + "px";
     const hubH = hub.offsetHeight, holeH = hole ? hole.offsetHeight + 24 : 0;
     let total, cx = W / 2, cy, top;
-    if (wide) { total = Math.max(H[0] + hd, H[1] + hd, hubH + holeH) + 24; const y = (total - hubH - holeH) / 2; hub.style.top = y + "px"; cy = y + (hs + 40) / 2; if (hole) { hole.style.left = (W - hole.offsetWidth) / 2 + "px"; hole.style.top = y + hubH + 24 + "px"; } top = (i) => (total - H[i] - hd) / 2; }
-    else { hub.style.top = "0px"; cy = (hs + 40) / 2; const y = hubH + 18; top = () => y; const b = y + hd + Math.max(...H, 0); if (hole) { hole.style.left = "0px"; hole.style.top = b + 22 + "px"; } total = b + holeH + 8; }
-    hub.style.left = (W - hs - 40) / 2 + "px";
+    if (wide) { total = Math.max(H[0] + hd, H[1] + hd, hubH + holeH) + 24; const y = (total - hubH - holeH) / 2; hub.style.top = y + "px"; cy = y + hw / 2; if (hole) { hole.style.left = (W - hole.offsetWidth) / 2 + "px"; hole.style.top = y + hubH + 24 + "px"; } top = (i) => (total - H[i] - hd) / 2; }
+    else { hub.style.top = "0px"; cy = hw / 2; const y = hubH + 18; top = () => y; const b = y + hd + Math.max(...H, 0); if (hole) { hole.style.left = "0px"; hole.style.top = b + 22 + "px"; } total = b + holeH + 8; }
+    hub.style.left = (W - hw) / 2 + "px";
     stage.style.height = total + "px";
     const lines = [];
     cols.forEach((c, i) => {
@@ -237,7 +242,7 @@ window.ART = (() => {
       if (c.h) { c.h.style.top = y + "px"; c.h.style.left = (i ? W - nw : 0) + "px"; }
       y += hd;
       c.n.forEach((e, k) => {
-        const u = c.n.length > 1 ? Math.abs(2 * k / (c.n.length - 1) - 1) : 0, bend = wide ? Math.min(34, (mid - hs) / 5) * u * u : 0;
+        const u = c.n.length > 1 ? Math.abs(2 * k / (c.n.length - 1) - 1) : 0, bend = bendMax * u * u;
         const x = i ? W - nw - bend : bend; e.style.left = x + "px"; e.style.top = y + "px"; e.style.animationDelay = k * 30 + "ms";
         const ex = i ? x + 6 : x + nw - 6, ey = y + e.offsetHeight / 2;
         lines.push({ d: wide ? `M${cx} ${cy}Q${(cx + ex) / 2} ${ey} ${ex} ${ey}` : `M${cx + (i ? 3 : -3)} ${cy}V${ey - 18}Q${cx + (i ? 3 : -3)} ${ey} ${ex} ${ey}`, dash: cur.kind !== "course" && !S[i][k].stated });
@@ -246,7 +251,11 @@ window.ART = (() => {
     });
     if (hole && wide) lines.push({ d: `M${cx} ${cy}V${parseFloat(hole.style.top)}`, dash: true });
     // stepped sheets of blue, each with a hole cut a little smaller than the last
-    const ring = (r, f, k) => { let d = ""; for (let i = 0; i < 36; i++) { const a = i / 36 * 6.2832, q = r + Math.sin(i * 1.9 + k) * r * .035; d += `${i ? "L" : "M"}${(cx + Math.cos(a) * q * (wide ? 1.12 : 1)).toFixed(0)} ${(cy + Math.sin(a) * q).toFixed(0)}`; } return `<path d="${d}Z" style="fill:var(${f})" stroke-linejoin="round"/>`; };
+    const ring = (r, f, k) => {
+      const p = Array.from({ length: 30 }, (_, i) => { const a = i / 30 * 6.2832, q = r * (1 + Math.sin(i * 2.1 + k) * .03); return [cx + Math.cos(a) * q * (wide ? 1.12 : 1), cy + Math.sin(a) * q]; });
+      const m = (i) => { const a = p[i % 30], b = p[(i + 1) % 30]; return `${((a[0] + b[0]) / 2).toFixed(0)} ${((a[1] + b[1]) / 2).toFixed(0)}`; };
+      return `<path d="M${m(29)}${p.map((q, i) => `Q${q[0].toFixed(0)} ${q[1].toFixed(0)} ${m(i)}`).join("")}Z" style="fill:var(${f})"/>`;
+    };
     const R = wide ? Math.max(total, W * .8) / 2 : W * .72;
     $("strings").innerHTML = ring(R, "--g1", 1) + ring(R * .76, "--g2", 3) + ring(R * .53, "--g3", 5) + lines.map((l) => `<path d="${l.d}" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" ${l.dash ? 'stroke-dasharray="3 11"' : ""}/>`).join("");
   }
