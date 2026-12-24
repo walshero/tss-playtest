@@ -131,8 +131,9 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 .card.reveal img.who{flex:0 0 auto;width:96px;height:120px;object-fit:cover;border:3px solid #f6f0e4;box-shadow:3px 4px 0 rgba(0,0,0,.35)}
 .card.reveal.mine{border-color:var(--accent);border-width:3px}
 .card.reveal p{margin:2px 0}
-.slips{position:absolute;bottom:10px;left:10px;right:10px;justify-content:center;display:flex;flex-wrap:wrap;gap:6px;z-index:3;pointer-events:none}
-.slip{display:flex;flex-direction:column;align-items:center;min-width:58px;padding:4px 6px;background:#f6f0e4;color:#1d1a15;border:3px solid #1d1a15;box-shadow:3px 4px 0 rgba(0,0,0,.35);font:700 18px/1.15 Georgia,serif}
+.slips{position:absolute;bottom:10px;left:10px;right:10px;justify-content:center;display:flex;flex-wrap:nowrap;gap:0;z-index:3;pointer-events:none}
+.slip+.slip{margin-left:-8px}
+.slip{display:flex;flex-direction:column;align-items:center;min-width:54px;padding:4px 6px;background:#f6f0e4;color:#1d1a15;border:3px solid #1d1a15;box-shadow:3px 4px 0 rgba(0,0,0,.35);font:700 18px/1.15 Georgia,serif}
 .slip b{font-size:18px}.slip{font-size:22px}
 .stage.big .era{top:12px;bottom:auto}
 </style>
@@ -214,8 +215,9 @@ const BALLOTS2={
 };
 
 /* ── chapter 2 addresses. quote: carried byte for byte from choose-your-leader-v7.html
-   (obama13 marked FOUNDER-VERBATIM there; trump17 and biden22 under v7's file-wide verbatim rule,
-   to be checked against their transcripts before GATE 1). The record, source and who carried it
+   (obama13 marked FOUNDER-VERBATIM there). trump17 and biden22 checked word for word against their
+   transcripts on 2026-12-24 (Trump White House archive; American Presidency Project, UCSB) and
+   corrected to the transcript punctuation. The record, source and who carried it
    come from v7 too. ── */
 const ADDR2=[
  {id:"obama13",quote:/* FOUNDER-VERBATIM: sourced presidential address, Obama May 23 2013, transcript punctuation (from v7) */"Before any strike is taken, there must be near-certainty that no civilians will be killed or injured — the highest standard we can set.",era:"e12",when:"May 23, 2013",leader:"President Obama",
@@ -234,7 +236,7 @@ const ADDR2=[
   roomLine:"The front room. The announcement replays on a phone propped against a mug.",
   reach:"Plainspoken, sympathetic, naming a weight millions actually carry. It sounds like relief arriving.",
   life:"The authority behind the plan was disputed from the start; a year earlier, the Speaker of the House, of the President's own party, had said publicly that a president lacks the power to cancel the debt. Millions applied and planned around it. In June 2023 the Supreme Court struck the plan down.",
-  src:"Remarks, whitehouse.gov archive, Aug 24 2022; Pelosi press conference, July 28 2021; Biden v. Nebraska, 600 U.S. 477 (2023).",
+  src:"Remarks on student loan debt relief, Washington, Aug 24 2022 (text: American Presidency Project, UCSB); Pelosi press conference, July 28 2021; Biden v. Nebraska, 600 U.S. 477 (2023).",
   whoPaid:"Who carried it: the households that budgeted around an announcement. Wealth absorbs a reversed promise; a paycheck re-plans around it."}
 ];
 "use strict";
@@ -362,7 +364,7 @@ const CAPSULE='<svg class="capsule" viewBox="0 0 150 84" aria-hidden="true"><rec
 /* ── 3. an address, in the same room (v7's delta: rate blind, the record turns, rate again) ── */
 function sAddress(k){
   const A=ADDR[k], era={jfk62:'e60',lbj64:'e64',nixon69:'e69'}[A.id];
-  scene('tv',era,A.when);
+  scene('room',era,A.when,tvAddressLayer(A.id),false,false,TVALT[A.id]);
   show('address','<p class="eyebrow">'+esc(A.when)+' · '+esc(A.leader)+'</p><h2>The set is on</h2>'
    +'<p class="lede">'+esc(A.roomLine)+' Your family hears it '+esc(HOMES[S.home].medium)+', too, in time.</p>'
    +'<p class="quote">“'+esc(A.quote)+'”</p><p class="quiet">'+esc(A.reach)+'</p>'
@@ -371,7 +373,7 @@ function sAddress(k){
 }
 function sRecord(k){
   const A=ADDR[k], era={jfk62:'e60',lbj64:'e64',nixon69:'e69'}[A.id];
-  scene('tv',era,A.when);
+  scene('room',era,A.when,tvAddressLayer(A.id),false,false,TVALT[A.id]);
   show('record','<p class="eyebrow">The record turns</p><h2>What was happening</h2>'
    +'<div class="card"><p>'+esc(A.life)+'</p><p class="src">'+esc(A.src)+'</p></div>'
    +'<p>'+esc(A.whoPaid)+'</p><p><b>Same words. How much do you trust them now?</b></p><div class="act row">'+TRUST.map((t,i)=>'<button class="btn" id="t-'+i+'">'+t+'</button>').join('')+'</div>');
@@ -380,7 +382,7 @@ function sRecord(k){
 
 /* ── 4. fork F1: the house ── */
 function sHouse(){
-  scene('room','e64','1963',pins([['family-house',630,300,200,'#efe6d2',-5],['house-keys',520,390,120,'#b08d3c',12]]));
+  scene('room','e64','1963',pins([['family-house',614,150,150,'#efe6d2',-5],['house-keys',440,462,90,'#b08d3c',12]]));
   const open=HOMES[S.home].buyOpen;
   show('house','<p class="eyebrow">1963 · the kitchen table</p><h2>The new houses at the edge of town</h2>'
    +'<p class="lede">A sales office in a trailer. A model home with the lights on. Your parents talk late, at the table.</p>'
@@ -481,7 +483,7 @@ function sOpen2(){
 /* an address in chapter 2: the device in the room, the studio's summary, rate, the record, rate again */
 function sAddress2(k){
   const A=ADDR2[k], dev={obama13:'laptop',trump17:'tv',biden22:'phone'}[A.id];
-  scene('room12',A.era,A.when,cutSet(dev),true);
+  scene('room12',A.era,A.when,deviceRoom(dev),false,false,DEVALT[dev]);
   const head={laptop:'The laptop is on',tv:'The set is on',phone:'It plays on the phone'}[dev];
   show('address','<p class="eyebrow">'+esc(A.when)+' · '+esc(A.leader)+'</p><h2>'+head+'</h2>'
    +'<p class="lede">'+esc(A.roomLine)+'</p>'
@@ -491,7 +493,7 @@ function sAddress2(k){
 }
 function sRecord2(k){
   const A=ADDR2[k], dev={obama13:'laptop',trump17:'tv',biden22:'phone'}[A.id];
-  scene('room12',A.era,A.when,cutSet(dev,'#e8c9a8'),true);
+  scene('room12',A.era,A.when,deviceRoom(dev),false,false,DEVALT[dev]);
   show('record','<p class="eyebrow">The record turns</p><h2>What was happening</h2>'
    +'<div class="card"><p>'+esc(A.life)+'</p><p class="src">'+esc(A.src)+'</p></div>'
    +'<p>'+esc(A.whoPaid)+'</p><p><b>Same words. How much do you trust them now?</b></p><div class="act row">'+TRUST.map((t,i)=>'<button class="btn" id="t-'+i+'">'+t+'</button>').join('')+'</div>');
@@ -585,7 +587,7 @@ function sCredits(){
 const REVEAL_MODE = 'photo';
 const DEVICE = {1960:'tv60',1964:'tv60',1968:'tv60',2012:'flat',2016:'flat',2020:'phone'};
 const PLATE_FOR = y => y < 2000 ? 'room' : 'room12';
-const SCREEN = {tv60:{x:334,y:212,w:212,h:160}, flat:{x:286,y:196,w:308,h:178}, phone:{x:376,y:150,w:128,h:240}};
+const SCREEN = {tv60:{x:334,y:212,w:212,h:160}, flat:{x:286,y:196,w:308,h:178}, phone:{x:360,y:140,w:160,h:270}};
 const VLETTER = n => String.fromCharCode(65 + n);
 const VCOLOR = ['#f2d27a','#9fd3e6','#e9a6b0'];
 
@@ -600,7 +602,7 @@ const ROOMPAL = {
   flat:  {wall:'#b7c0c2', stripe:'#a3adb0', floor:'#9c7a58', plank:'#7f6244', rug:'#4d5a63', rugEdge:'#d8d2c4', curtain:'#2f4b5e', chair:'#a2553a', sofa:'#6b6f74', shade:'#f4e7c2'},
   phone: {wall:'#b7c0c2', stripe:'#a3adb0', floor:'#9c7a58', plank:'#7f6244', rug:'#4d5a63', rugEdge:'#d8d2c4', curtain:'#2f4b5e', chair:'#a2553a', sofa:'#6b6f74', shade:'#f4e7c2'}
 };
-function roomLayer(dev, lit){
+function roomLayer(dev, lit, dark){
   const c = ROOMPAL[dev] || ROOMPAL.tv60, E = '#1d1a15';
   let g = '<!--room--><rect x="0" y="0" width="880" height="420" fill="' + c.wall + '"/>'
     + Array.from({length: 22}, (_,i)=>'<rect x="' + (i*40 + 12) + '" y="0" width="10" height="420" fill="' + c.stripe + '" opacity=".35"/>').join('')
@@ -623,7 +625,9 @@ function roomLayer(dev, lit){
   /* floor lamp, left of the set: shade lit on election eve */
   g += '<rect x="241" y="236" width="8" height="226" fill="' + E + '"/><rect x="220" y="456" width="50" height="10" fill="' + E + '"/>'
     + (lit === false ? '' : '<path d="M226 236 L264 236 L300 330 L190 330 Z" fill="' + c.shade + '" opacity=".22"/>')
-    + '<path d="M218 236 L272 236 L260 180 L230 180 Z" fill="' + c.shade + '" stroke="' + E + '" stroke-width="3" filter="url(#grain)"/>';
+    + '<path d="M218 236 L272 236 L260 180 L230 180 Z" fill="' + (lit === false ? '#8a7f68' : c.shade) + '" stroke="' + E + '" stroke-width="3" filter="url(#grain)"/>';
+  /* lit only by the set: the room goes dark around it */
+  if(dark) g += '<rect x="0" y="0" width="880" height="560" fill="#0b0a14" opacity=".55"/>';
   return g;
 }
 function tvBody(){ return setBody('tv60', false); }
@@ -637,7 +641,7 @@ function setBody(dev, lit){
   if(dev === 'flat') body = card(s.x-40, s.y+s.h+30, s.w+80, 70, '#6b4a33', 0) + card(s.x-14, s.y-14, s.w+28, s.h+28, '#1b1b1d', 0);
   return body + '<rect x="'+s.x+'" y="'+s.y+'" width="'+s.w+'" height="'+s.h+'" rx="'+(dev==='tv60'?22:6)+'" fill="'+glow+'"/>';
 }
-function setLayer(dev, inner, lit){
+function setLayer(dev, inner, lit, dark){
   const s = SCREEN[dev], glow = lit ? '#e8eef0' : '#161512';
   let body = '';
   if(dev === 'tv60') body = '<rect x="'+(s.x-6)+'" y="'+(s.y+s.h+60)+'" width="10" height="52" fill="#1d1a15" transform="rotate(8 '+(s.x)+' '+(s.y+s.h+60)+')"/><rect x="'+(s.x+s.w-4)+'" y="'+(s.y+s.h+60)+'" width="10" height="52" fill="#1d1a15" transform="rotate(-8 '+(s.x+s.w)+' '+(s.y+s.h+60)+')"/>' + card(s.x-30, s.y-24, s.w+60, s.h+90, '#5a3d26', -1)
@@ -647,25 +651,28 @@ function setLayer(dev, inner, lit){
     + '<rect x="'+(s.x+s.w/2-50)+'" y="'+(s.y+s.h+14)+'" width="100" height="16" fill="#1b1b1d" stroke="#000" stroke-width="2"/>';
   if(dev === 'phone') body = card(s.x-12, s.y-24, s.w+24, s.h+48, '#1b1b1d', 4);
   const rot = dev === 'phone' ? ' transform="rotate(4 '+(s.x+s.w/2)+' '+(s.y+s.h/2)+')"' : '';
-  return cutLayer(roomLayer(dev, true) + '<g'+rot+'>'+body
+  return cutLayer(roomLayer(dev, !dark, dark) + '<g'+rot+'>'+body
     + '<rect x="'+s.x+'" y="'+s.y+'" width="'+s.w+'" height="'+s.h+'" rx="'+(dev==='tv60'?22:6)+'" fill="'+glow+'"/>'
     + (lit ? Array.from({length: Math.floor(s.h/12)}, (_,i)=>'<rect x="'+s.x+'" y="'+(s.y+4+i*12)+'" width="'+s.w+'" height="3" fill="#1d1a15" opacity=".12"/>').join('') : '')
     + (inner || '') + '</g>') + slipsLayer();
 }
 /* what the screen shows while a voice speaks: its letter and a cut-paper sound wave (bars, not ovals) */
 function voiceOnScreen(dev, n){
-  const s = SCREEN[dev], c = VCOLOR[n % 3], cx = s.x + s.w/2;
-  const bars = Array.from({length: 9}, (_,i)=>{ const h = [24,52,80,40,96,60,30,70,36][i] * Math.min(1, s.h/250);
-    return '<rect x="'+(cx-88+i*20)+'" y="'+(s.y+s.h*0.72-h/2)+'" width="12" height="'+h+'" fill="'+c+'" stroke="#1d1a15" stroke-width="2"/>'; }).join('');
-  return '<text x="'+cx+'" y="'+(s.y+s.h*0.42)+'" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="'+Math.round(s.h*0.36)+'" fill="#1d1a15">'+VLETTER(n)+'</text>' + bars;
+  const s = SCREEN[dev], c = VCOLOR[n % 3], cx = s.x + s.w/2, u = Math.min(s.w, s.h*1.3) / 260;   /* sized by the screen's width */
+  const bars = Array.from({length: 7}, (_,i)=>{ const h = [24,52,80,40,70,36,56][i] * u;
+    return '<rect x="'+(cx-(7*24*u)/2+i*24*u)+'" y="'+(s.y+s.h*0.74-h/2)+'" width="'+(14*u)+'" height="'+h+'" fill="'+c+'" stroke="#1d1a15" stroke-width="2"/>'; }).join('');
+  return '<text x="'+cx+'" y="'+(s.y+s.h*0.42)+'" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="'+Math.round(90*u)+'" fill="#1d1a15">'+VLETTER(n)+'</text>' + bars;
 }
 /* a candidate who ran twice can have one photo per election (rule: within four years of it) */
 function photoFor(who, y){ return PORTRAIT[who + '|' + y] || PORTRAIT[who]; }
 /* the set switched on, before any pick: a test card, no voice favoured */
 function pickOnScreen(dev, n){
-  const s = SCREEN[dev], cx = s.x + s.w/2;
-  return '<text x="' + cx + '" y="' + (s.y + s.h*0.46) + '" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="' + Math.round(s.h*0.2) + '" fill="#1d1a15">Pick a voice</text>'
-    + VCOLOR.slice(0,n).map((col,i)=>'<rect x="' + (cx - n*24 + 6 + i*48) + '" y="' + (s.y + s.h*0.6) + '" width="36" height="36" fill="' + col + '" stroke="#1d1a15" stroke-width="3"/>').join('');
+  const s = SCREEN[dev], cx = s.x + s.w/2, u = Math.min(s.w, s.h*1.3) / 260, sq = 46*u;
+  return '<text x="' + cx + '" y="' + (s.y + s.h*0.36) + '" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="' + Math.round(30*u) + '" fill="#1d1a15">Pick a</text>'
+    + '<text x="' + cx + '" y="' + (s.y + s.h*0.36 + 34*u) + '" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="' + Math.round(30*u) + '" fill="#1d1a15">voice</text>'
+    + VCOLOR.slice(0,n).map((col,i)=>{ const x = cx - (n*sq + (n-1)*8*u)/2 + i*(sq+8*u), yy = s.y + s.h*0.58;
+      return '<rect x="' + x + '" y="' + yy + '" width="' + sq + '" height="' + sq + '" fill="' + col + '" stroke="#1d1a15" stroke-width="3"/>'
+        + '<text x="' + (x+sq/2) + '" y="' + (yy+sq*0.72) + '" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="' + Math.round(sq*0.62) + '" fill="#1d1a15">' + VLETTER(i) + '</text>'; }).join('');
 }
 /* the reveal on screen: the winner's photo (or name card), letterboxed in the screen */
 function winnerOnScreen(dev, who, y){
@@ -673,6 +680,29 @@ function winnerOnScreen(dev, who, y){
   if(REVEAL_MODE === 'photo' && p) return '<rect x="'+s.x+'" y="'+s.y+'" width="'+s.w+'" height="'+s.h+'" fill="#f6f0e4"/><image href="'+p.src+'" x="'+s.x+'" y="'+(s.y+4)+'" width="'+s.w+'" height="'+(s.h-8)+'" preserveAspectRatio="xMidYMid meet"/>';
   return '<text x="'+(s.x+s.w/2)+'" y="'+(s.y+s.h/2)+'" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="'+Math.round(s.w/10)+'" fill="#1d1a15">'+esc(who.split(' ').pop())+'</text>';
 }
+/* chapter 1 addresses: the same set, switched on. 1962 and 1964 are lit only by the set;
+   1969 is early colour, so the picture carries colour bands that bleed at the edges */
+function tvAddressLayer(id){
+  const s = SCREEN.tv60;
+  const bleed = id === 'nixon69' ? ['#c8503e','#d9a441','#5a9a5a','#4f7fb8'].map((col,i)=>'<rect x="'+(s.x-3+i*2)+'" y="'+(s.y+i*s.h/4)+'" width="'+(s.w+6)+'" height="'+(s.h/4+4)+'" fill="'+col+'" opacity=".55"/>').join('') : '';
+  return setLayer('tv60', bleed, true, id !== 'nixon69');
+}
+const TVALT = {jfk62:"The family's front room at night, cut from paper, dark except for the television, switched on.",
+  lbj64:"The front room past midnight, cut from paper, dark except for the television, switched on.",
+  nixon69:"The family's front room, cut from paper, with the television on, its colours bleeding at the edges."};
+/* chapter 2 addresses: one device per screen, at room scale, where the line puts it */
+function deviceRoom(dev){
+  const T = card(300, 352, 280, 70, '#6b4a33', 0) + '<rect x="318" y="418" width="12" height="60" fill="#1d1a15"/><rect x="550" y="418" width="12" height="60" fill="#1d1a15"/>';
+  let d = '';
+  if(dev === 'tv') return setLayer('flat', '<rect x="'+SCREEN.flat.x+'" y="'+SCREEN.flat.y+'" width="'+SCREEN.flat.w+'" height="'+SCREEN.flat.h+'" fill="#e8c9a8" opacity=".35"/>', true);
+  if(dev === 'laptop') d = T + cut('laptop', 360, 196, 170, '#c9c2b6', -2) + '<rect x="397" y="234" width="96" height="60" fill="#e8eef0" opacity=".8" transform="rotate(-2 445 264)"/>';
+  if(dev === 'phone') d = T + '<rect x="470" y="300" width="44" height="54" rx="4" fill="#efe6d2" stroke="#1d1a15" stroke-width="3"/><rect x="512" y="312" width="16" height="26" rx="8" fill="none" stroke="#1d1a15" stroke-width="4"/>'
+    + '<g transform="rotate(-12 420 300)"><rect x="392" y="238" width="62" height="116" rx="10" fill="#2c2a28" stroke="#1d1a15" stroke-width="3"/><rect x="400" y="250" width="46" height="88" fill="#e8eef0" opacity=".85"/></g>';
+  return cutLayer(roomLayer('flat', true) + d) + slipsLayer();
+}
+const DEVALT = {laptop:"The front room years later, cut from paper: a laptop open on a low table, its screen lit.",
+  tv:"The front room years later, cut from paper, with the flat television on.",
+  phone:"The front room years later, cut from paper: a phone propped against a mug on a low table, its screen lit."};
 /* ballot slips pinned along the top of the room, one per election voted: the choice leaves a mark */
 function slipsLayer(){
   /* real text, not drawn: the slips are HTML over the stage so the labels keep the 18px floor at any width */
@@ -689,34 +719,44 @@ function sBooth(y){
   const B = BALLOTS[y], dev = DEVICE[y], first = (y === 1960 && !(1960 in S.reads));
   if(!B.order) B.order = shuffle(B.lines.map((_,i)=>i));
   const st = {on:false, tuned:null};
+  const thing = dev === 'phone' ? 'phone' : 'set', Thing = dev === 'phone' ? 'Turn on the phone' : 'Turn on the set';
   /* PLACEHOLDER family line until Matt writes it: only who votes and the child's age, nothing invented */
   const age = esc(B.voter) + (B.voter === 'You' ? ' vote tomorrow. ' : ' votes tomorrow. ') + esc(B.age);
-  const ROOMALT = 'The family\'s front room at night, cut from paper: a dark window with curtains, a floor lamp, an armchair, a rug, and the ' + (dev === 'phone' ? 'phone' : 'television') + (st.on ? ', switched on.' : ', switched off.');
-  function paint(){
+  const roomAlt = ()=>'The family\'s front room at night, cut from paper: a dark window with curtains, a floor lamp, an armchair, a rug, and the '
+    + (dev === 'phone' ? 'phone' : 'television') + (!st.on ? ', switched off.' : st.tuned === null ? ', switched on, waiting for you to pick a voice.' : ', showing Voice ' + VLETTER(st.tuned) + '.');
+  /* the stage alone: repainting it never scrolls the page or moves focus */
+  function paintStage(){
     const inner = !st.on ? '' : st.tuned === null ? pickOnScreen(dev, B.order.length) : voiceOnScreen(dev, st.tuned);
-    scene(PLATE_FOR(y), B.era, 'November ' + y, setLayer(dev, inner, st.on), false, true, ROOMALT);
-    $('over').insertAdjacentHTML('beforeend', '<button type="button" class="sethit" id="sethit" aria-label="' + (st.on ? 'Change the channel to the next voice' : 'Turn on the set') + '"></button>');
-    $('sethit').onclick = ()=>{ if(!st.on) st.on = true; else st.tuned = st.tuned === null ? 0 : (st.tuned + 1) % B.order.length; paint(); };
-    if(!st.on){
-      show('booth', '<p class="eyebrow">November ' + y + (first ? ' · the night before the vote' : '') + '</p><h2>Turn on the set</h2>'
-        + '<p class="lede">' + age + ' No names tonight. Only voices.</p>'
-        + '<div class="act"><button class="btn primary" id="seton">Turn on the set</button></div>'
-        + (first ? '<button class="btn" id="to2012">Played before? Start in 2012</button>' : ''));
-      on('seton', ()=>{ st.on = true; paint(); });
-      on('to2012', ()=>{ S.start = 2012; go(sHomePick); });
-      return;
-    }
-    const n = st.tuned;   /* null until the player taps a voice: nothing is chosen for them */
-    show('booth', '<p class="eyebrow">November ' + y + ' · ' + B.order.length + ' voices, no names</p><h2>Which voice sounds right?</h2>'
-      + '<p class="lede">Tap a voice to put it on the set. The order is shuffled every time you play.</p>'
-      + B.order.map((i,k)=>'<button class="btn quote voice' + (k===n?' tuned':'') + '" id="tune-' + k + '" aria-pressed="' + (k===n) + '"><span class="vtag" style="background:' + VCOLOR[k%3] + '">Voice ' + VLETTER(k) + '</span> “' + esc(B.lines[i].q.replace(/^“|”$/g,'')) + '”</button>').join('')
-      + '<p class="quiet">' + esc(B.kind) + '</p><button class="btn" id="v-none">Leave it blank</button>'
-      + (n === null ? '' : '<div class="act"><button class="btn primary" id="vote">Vote for Voice ' + VLETTER(n) + '</button></div>'));
-    B.order.forEach((i,k)=>on('tune-' + k, ()=>{ st.tuned = k; paint(); }));
+    scene(PLATE_FOR(y), B.era, 'November ' + y, setLayer(dev, inner, st.on), false, true, roomAlt());
+    $('over').insertAdjacentHTML('beforeend', '<button type="button" class="sethit" id="sethit" aria-label="' + (st.on ? 'Change the channel to the next voice' : Thing) + '"></button>');
+    $('sethit').onclick = ()=>{ if(!st.on){ st.on = true; showVoices(); } else pick(st.tuned === null ? 0 : (st.tuned + 1) % B.order.length, false); };
+  }
+  /* a pick updates the stage, the pressed states and the vote button in place, keeping focus where it was */
+  function pick(k, keepFocus){
+    st.tuned = k; paintStage();
+    B.order.forEach((_,j)=>{ const e = $('tune-' + j); if(e){ e.classList.toggle('tuned', j === k); e.setAttribute('aria-pressed', String(j === k)); } });
+    const act = $('voteact');
+    if(act) act.innerHTML = '<button class="btn primary" id="vote">Vote for Voice ' + VLETTER(k) + '</button>';
     on('vote', ()=>{ if(st.tuned === null) return; S.reads[y] = B.order[st.tuned]; go(()=>sReveal(y)); });
+    if(keepFocus){ const e = $('tune-' + k); if(e) e.focus({preventScroll:true}); }
+  }
+  function showVoices(){
+    paintStage();
+    show('booth', '<p class="eyebrow">November ' + y + ' · ' + B.order.length + ' voices, no names</p><h2>Which voice sounds right?</h2>'
+      + '<p class="lede">Tap a voice to put it on the ' + thing + '. The order is shuffled every time you play.</p>'
+      + B.order.map((i,k)=>'<button class="btn quote voice" id="tune-' + k + '" aria-pressed="false"><span class="vtag" style="background:' + VCOLOR[k%3] + '">Voice ' + VLETTER(k) + '</span> “' + esc(B.lines[i].q.replace(/^“|”$/g,'')) + '”</button>').join('')
+      + '<p class="quiet">' + esc(B.kind) + '</p><button class="btn" id="v-none">Leave it blank</button>'
+      + '<div class="act" id="voteact"></div>');   /* nothing is chosen for the player: the vote button comes with their first pick */
+    B.order.forEach((_,k)=>on('tune-' + k, ()=>pick(k, true)));
     on('v-none', ()=>{ S.reads[y] = null; go(()=>sReveal(y)); });
   }
-  paint();
+  paintStage();
+  show('booth', '<p class="eyebrow">November ' + y + (first ? ' · the night before the vote' : '') + '</p><h2>' + Thing + '</h2>'
+    + '<p class="lede">' + age + ' No names tonight. Only voices.</p>'
+    + '<div class="act"><button class="btn primary" id="seton">' + Thing + '</button></div>'
+    + (first ? '<button class="btn" id="to2012">Played before? Start in 2012</button>' : ''));
+  on('seton', ()=>{ st.on = true; showVoices(); });
+  on('to2012', ()=>{ S.start = 2012; go(sHomePick); });
 }
 
 /* the reveal: who each voice was, the country's choice, and your slip pinned in the room */
