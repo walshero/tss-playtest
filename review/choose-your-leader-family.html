@@ -131,6 +131,9 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 .card.reveal img.who{flex:0 0 auto;width:96px;height:120px;object-fit:cover;border:3px solid #f6f0e4;box-shadow:3px 4px 0 rgba(0,0,0,.35)}
 .card.reveal.mine{border-color:var(--accent);border-width:3px}
 .card.reveal p{margin:2px 0}
+.slips{position:absolute;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px;z-index:3;pointer-events:none}
+.slip{display:flex;flex-direction:column;align-items:center;min-width:58px;padding:4px 6px;background:#f6f0e4;color:#1d1a15;border:3px solid #1d1a15;box-shadow:3px 4px 0 rgba(0,0,0,.35);font:700 18px/1.15 Georgia,serif}
+.slip b{font-size:18px}.slip{font-size:22px}
 </style>
 </head>
 <body>
@@ -596,7 +599,7 @@ function setLayer(dev, inner, lit){
   return cutLayer('<g'+rot+'>'+body
     + '<rect x="'+s.x+'" y="'+s.y+'" width="'+s.w+'" height="'+s.h+'" rx="'+(dev==='tv60'?22:6)+'" fill="'+glow+'"/>'
     + (lit ? Array.from({length: Math.floor(s.h/12)}, (_,i)=>'<rect x="'+s.x+'" y="'+(s.y+4+i*12)+'" width="'+s.w+'" height="3" fill="#1d1a15" opacity=".12"/>').join('') : '')
-    + (inner || '') + '</g>' + slipsLayer());
+    + (inner || '') + '</g>') + slipsLayer();
 }
 /* what the screen shows while a voice speaks: its letter and a cut-paper sound wave (bars, not ovals) */
 function voiceOnScreen(dev, n){
@@ -615,15 +618,13 @@ function winnerOnScreen(dev, who, y){
 }
 /* ballot slips pinned along the top of the room, one per election voted: the choice leaves a mark */
 function slipsLayer(){
-  /* the cut layer is 880 wide but a phone shows only about x 216 to 664, so the slips sit in that middle band */
-  return YEARS.filter(y => y in S.reads).map((y,i)=>{
-    const r = S.reads[y], x = 226 + i*72, rot = [-4,3,-2,5,-3,2][i];
-    const mark = r===null ? 'blank' : VLETTER(BALLOTS[y].order.indexOf(r));
-    return '<g transform="rotate('+rot+' '+(x+40)+' 52)"><rect x="'+(x+4)+'" y="18" width="80" height="80" fill="#000" opacity=".35" filter="url(#lift)"/>'
-      + '<rect x="'+x+'" y="12" width="80" height="80" fill="#f6f0e4" stroke="#1d1a15" stroke-width="3" filter="url(#grain)"/>'
-      + '<text x="'+(x+40)+'" y="40" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="28" fill="#1d1a15">'+y+'</text>'
-      + '<text x="'+(x+40)+'" y="'+(r===null?80:86)+'" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="'+(r===null?26:44)+'" fill="#1d1a15">'+mark+'</text></g>';
-  }).join('');
+  /* real text, not drawn: the slips are HTML over the stage so the labels keep the 18px floor at any width */
+  const ys = YEARS.filter(y => y in S.reads);
+  if(!ys.length) return '';
+  return '<div class="slips" aria-label="Your ballots so far">' + ys.map((y,i)=>{
+    const r = S.reads[y], mark = r===null ? 'blank' : VLETTER(BALLOTS[y].order.indexOf(r));
+    return '<span class="slip" style="transform:rotate(' + [-4,3,-2,5,-3,2][i] + 'deg)"><b>' + y + '</b>' + esc(mark) + '</span>';
+  }).join('') + '</div>';
 }
 
 /* the first screen, and every booth: turn on the set, tune between voices, vote */
@@ -685,7 +686,7 @@ function sHomePick(){
   const keys = Object.keys(HOMES), icon = {sub:'family-house', city:'modern-city', rural:'barn'};
   scene(S.start === 2012 ? 'room12' : 'room', 'e60', S.start === 2012 ? '2012' : '1960',
     cutLayer('<rect x="0" y="380" width="880" height="180" fill="#6f7a52" filter="url(#grain)"/><rect x="0" y="430" width="880" height="40" fill="#8a8172"/>'
-      + keys.map((k,i)=>cut(icon[k], 70 + i*270, 150, 230, ['#efe6d2','#c9a27a','#b5523b'][i], [-3,2,-2][i])).join('') + slipsLayer()), true, true);
+      + keys.map((k,i)=>cut(icon[k], 70 + i*270, 150, 230, ['#efe6d2','#c9a27a','#b5523b'][i], [-3,2,-2][i])).join('')) + slipsLayer(), true, true);
   show('homepick', '<p class="eyebrow">' + (S.start === 2012 ? '2012 · the same family' : '1960 · after the vote') + '</p><h2>Whose front room is this?</h2>'
     + '<p class="lede">Pick the house. It decides which doors this family can open later.</p>'
     + keys.map(k=>'<button class="btn" id="h-' + k + '"><b>' + esc(HOMES[k].name) + '</b><br><span class="quiet">' + esc(HOMES[k].line) + '</span></button>').join(''));
