@@ -613,11 +613,14 @@ function winnerOnScreen(dev, who){
 }
 /* ballot slips pinned along the top of the room, one per election voted: the choice leaves a mark */
 function slipsLayer(){
+  /* the cut layer is 880 wide but a phone shows only about x 216 to 664, so the slips sit in that middle band */
   return YEARS.filter(y => y in S.reads).map((y,i)=>{
-    const r = S.reads[y], x = 24 + i*136, rot = [-4,3,-2,5,-3,2][i];
-    return '<g transform="rotate('+rot+' '+(x+60)+' 40)"><rect x="'+(x+5)+'" y="18" width="120" height="54" fill="#000" opacity=".35" filter="url(#lift)"/>'
-      + '<rect x="'+x+'" y="12" width="120" height="54" fill="#f6f0e4" stroke="#1d1a15" stroke-width="3" filter="url(#grain)"/>'
-      + '<text x="'+(x+60)+'" y="50" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="30" fill="#1d1a15">'+y+' '+(r===null?'—':VLETTER(BALLOTS[y].order.indexOf(r)))+'</text></g>';
+    const r = S.reads[y], x = 228 + i*72, rot = [-4,3,-2,5,-3,2][i];
+    const mark = r===null ? 'blank' : VLETTER(BALLOTS[y].order.indexOf(r));
+    return '<g transform="rotate('+rot+' '+(x+32)+' 46)"><rect x="'+(x+4)+'" y="18" width="64" height="66" fill="#000" opacity=".35" filter="url(#lift)"/>'
+      + '<rect x="'+x+'" y="12" width="64" height="66" fill="#f6f0e4" stroke="#1d1a15" stroke-width="3" filter="url(#grain)"/>'
+      + '<text x="'+(x+32)+'" y="34" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="18" fill="#1d1a15">'+y+'</text>'
+      + '<text x="'+(x+32)+'" y="'+(r===null?66:70)+'" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="'+(r===null?16:32)+'" fill="#1d1a15">'+mark+'</text></g>';
   }).join('');
 }
 
