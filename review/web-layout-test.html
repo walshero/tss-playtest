@@ -39,7 +39,7 @@ header.band,#side{position:relative;z-index:1}
 .node{position:absolute;padding:0;border:0;background:none;text-align:left;color:var(--ink);filter:drop-shadow(4px 5px 0 var(--shade))}
 .node .face{display:flex;flex-direction:column;justify-content:center;height:100%;padding:12px 14px}
 .node b{display:block;font-size:19px;line-height:1.18}
-.node small{font-size:16px;line-height:1.25;margin-top:4px}.node .g{font-weight:800}
+.node small{font-size:16px;line-height:1.25;margin-top:4px}.node .g{font-weight:800}.node .tag{align-self:flex-start;margin-top:7px}
 .node:hover b{text-decoration:underline;text-decoration-thickness:3px}
 .objective .face{background:var(--sky);border-radius:14px}
 .work .face{background:var(--paper);clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,0 100%);padding-right:22px}
@@ -56,7 +56,6 @@ header.band,#side{position:relative;z-index:1}
 .gapbox{background:var(--shade);border:3px dashed #fff;border-radius:10px;padding:16px 18px}
 .gapbox h3{font-size:21px;margin-bottom:6px;color:var(--sun)}
 #key{font-size:17px;display:grid;gap:8px}
-#key div{display:flex;gap:12px;align-items:center}#key svg{flex:none}
 
 #proof{background:var(--page);color:var(--pt)}
 :root{--pt:#07182f}:root[data-theme=dark]{--pt:#fff}
@@ -208,7 +207,7 @@ window.ART = (() => {
   function draw() {
     S = sides(cur);
     const t = SIDES[cur.kind];
-    const face = (l) => `<button class="node ${l.n.kind}" data-go="${l.n.id}"><span class="face"><b>${esc(l.n.name)}</b><small>${cur.kind === "course" ? esc(counts(l.n.id)) : basis(l)}</small>${cur.kind === "course" && gapOf(l.n.id).length ? `<small class="g">${plural(gapOf(l.n.id).length, "gap", "gaps")}</small>` : ""}</span></button>`;
+    const face = (l) => `<button class="node ${l.n.kind}" data-go="${l.n.id}"><span class="face"><b>${esc(l.n.name)}</b>${cur.kind === "course" ? `<small>${esc(counts(l.n.id))}</small>` : `<small class="tag ${l.stated ? "" : "i"}">${basis(l)}</small>`}${cur.kind === "course" && gapOf(l.n.id).length ? `<small class="g">${plural(gapOf(l.n.id).length, "gap", "gaps")}</small>` : ""}</span></button>`;
     const holes = cur.kind === "objective" ? gapOf(cur.id).map((g) => `<b>Gap</b>${esc(g.name)}`) : (cur.kind === "work" && !S[1].length ? ["<b>No grade listed</b>in the documents read"] : []);
     stage.innerHTML = `<svg id="strings" aria-hidden="true"></svg><div id="hub">${window.ART(cur.art)}<h2 id="now" tabindex="-1">${esc(cur.name)}</h2></div>` +
       [0, 1].map((i) => `<div class="side" data-s="${i}">${t[i] && S[i].length ? `<h3>${t[i]}</h3>` : ""}${S[i].map(face).join("")}</div>`).join("") + holes.map((h) => `<div class="hole">${h}</div>`).join("");
@@ -245,7 +244,7 @@ window.ART = (() => {
         const u = c.n.length > 1 ? Math.abs(2 * k / (c.n.length - 1) - 1) : 0, bend = bendMax * u * u;
         const x = i ? W - nw - bend : bend; e.style.left = x + "px"; e.style.top = y + "px"; e.style.animationDelay = k * 30 + "ms";
         const ex = i ? x + 6 : x + nw - 6, ey = y + e.offsetHeight / 2;
-        lines.push({ d: wide ? `M${cx} ${cy}Q${(cx + ex) / 2} ${ey} ${ex} ${ey}` : `M${cx + (i ? 3 : -3)} ${cy}V${ey - 18}Q${cx + (i ? 3 : -3)} ${ey} ${ex} ${ey}`, dash: cur.kind !== "course" && !S[i][k].stated });
+        lines.push({ d: wide ? `M${cx} ${cy}Q${(cx + ex) / 2} ${ey} ${ex} ${ey}` : `M${cx + (i ? 3 : -3)} ${cy}V${ey - 18}Q${cx + (i ? 3 : -3)} ${ey} ${ex} ${ey}`, dash: wide && cur.kind !== "course" && !S[i][k].stated });
         y += e.offsetHeight + gap;
       });
     });
@@ -264,10 +263,10 @@ window.ART = (() => {
     const g = cur.kind === "objective" ? gapOf(cur.id) : [];
     const src = cur.src ? `<p class="src">${esc(D.docs[cur.src[0]].name)}, ${esc(cur.src[1])}</p>` : "";
     const head = { course: "What this shows", objective: "Official wording", work: "What students do", grade: "What it scores" }[cur.kind];
-    const key = (dash, w) => `<div><svg width="54" height="8" aria-hidden="true"><path d="M3 4H51" stroke="#fff" stroke-width="4" stroke-linecap="round" ${dash ? 'stroke-dasharray="3 11"' : ""}/></svg><span>${w}</span></div>`;
+    const key = (stated, w) => `<p>${tag({ stated })}${w}</p>`;
     $("side").innerHTML = `<div class="sheet"><h3>${head}</h3><p>${esc(cur.note)}${/[.]$/.test(cur.note) ? "" : "."}</p>${src}</div>` +
       g.map((x) => `<div class="gapbox"><h3>${esc(x.name)}</h3><p>${esc(x.text)}</p></div>`).join("") +
-      `<div id="key">${cur.kind === "course" ? "<p>Pick an objective to put it in the middle. Pick anything beside it to move again.</p>" : key(0, "Stated: the document names the skill") + key(1, "Inferred: matched by judgment")}</div>`;
+      `<div id="key">${cur.kind === "course" ? "<p>Pick an objective to put it in the middle. Pick anything beside it to move again.</p>" : key(1, "the document names the skill") + key(0, "matched by judgment")}</div>`;
   }
 
   function proof() {
