@@ -344,8 +344,8 @@ function scene(plate,era,label,overlay,dim,big,altOver){
   const alt=altOver||ALT[plate];
   /* the front room is drawn as cut paper (set.js roomLayer), so every room screen reads as the same room */
   if(plate==='tv'){plate='room'; overlay=setLayer('tv60','',true)+(overlay||'')}
-  else if(plate==='room'){overlay=cutLayer(roomLayer('tv60',true)+tvBody())+slipsLayer()+(overlay||'')}
-  else if(plate==='room12'){overlay=cutLayer(roomLayer('flat',true)+flatBody())+slipsLayer()+(overlay||'')}
+  else if(plate==='room'&&!(overlay||'').includes('<!--room-->')){overlay=cutLayer(roomLayer('tv60',true)+tvBody())+slipsLayer()+(overlay||'')}
+  else if(plate==='room12'&&!(overlay||'').includes('<!--room-->')){overlay=cutLayer(roomLayer('flat',true)+flatBody())+slipsLayer()+(overlay||'')}
   const st=$('stage'); st.className='stage '+(era||'')+(dim?' dim':'')+(big?' big':'');
   const p=$('plate'); if(p.dataset.k!==plate){p.src=PLATE[plate];p.dataset.k=plate} p.alt=alt;
   $('era').textContent=label||''; $('over').innerHTML=overlay||'';
@@ -602,7 +602,7 @@ const ROOMPAL = {
 };
 function roomLayer(dev, lit){
   const c = ROOMPAL[dev] || ROOMPAL.tv60, E = '#1d1a15';
-  let g = '<rect x="0" y="0" width="880" height="420" fill="' + c.wall + '"/>'
+  let g = '<!--room--><rect x="0" y="0" width="880" height="420" fill="' + c.wall + '"/>'
     + Array.from({length: 22}, (_,i)=>'<rect x="' + (i*40 + 12) + '" y="0" width="10" height="420" fill="' + c.stripe + '" opacity=".35"/>').join('')
     + '<rect x="0" y="420" width="880" height="140" fill="' + c.floor + '"/>'
     + Array.from({length: 4}, (_,i)=>'<rect x="0" y="' + (446 + i*30) + '" width="880" height="3" fill="' + c.plank + '"/>').join('')
