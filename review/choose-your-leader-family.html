@@ -239,7 +239,7 @@ const ADDR2=[
 ];
 "use strict";
 /* ── plates (from choose-your-leader-v7.html; no faces) ── */
-const ALT={room:"The family's front room, cut from paper. The same room, every year. Nobody's face is shown.",tv:"The front room in the dark, and a television cut from paper, its screen lit.",chair:"An empty chair, cut from paper, catching the light. Anyone's.",room12:"The same front room in 2012, cut from paper: a tall window, a small table, two chairs.",booth:"Two voting booths on a folding table in a church hall, cut from paper.",mail:"A mail-in ballot envelope in a hand, cut from paper.",campus:"A college campus, cut from paper.",shelves:"Empty store shelves, cut from paper.",court:"The Supreme Court building at night, cut from paper."};
+const ALT={room:"The family's front room, cut from paper: a dark window with curtains, a floor lamp, an armchair, a rug and the television. The same room, every year.",tv:"The family's front room, cut from paper, with the television switched on.",chair:"An empty chair, cut from paper, catching the light. Anyone's.",room12:"The same front room years later, cut from paper: the window, a lamp, an armchair, a rug and a flat television.",booth:"Two voting booths on a folding table in a church hall, cut from paper.",mail:"A mail-in ballot envelope in a hand, cut from paper.",campus:"A college campus, cut from paper.",shelves:"Empty store shelves, cut from paper.",court:"The Supreme Court building at night, cut from paper."};
 
 /* ── the three homes (CYL-THREE-HOMES-BRIEF canon). STUDIO PLACEHOLDER copy. ── */
 const HOMES={
@@ -342,7 +342,10 @@ function drawStrip(){
 }
 function scene(plate,era,label,overlay,dim,big,altOver){
   const alt=altOver||ALT[plate];
-  if(plate==='tv'){plate='room'; overlay=(overlay||'')+cutSet('tv'); dim=true}
+  /* the front room is drawn as cut paper (set.js roomLayer), so every room screen reads as the same room */
+  if(plate==='tv'){plate='room'; overlay=setLayer('tv60','',true)+(overlay||'')}
+  else if(plate==='room'){overlay=cutLayer(roomLayer('tv60',true)+tvBody())+slipsLayer()+(overlay||'')}
+  else if(plate==='room12'){overlay=cutLayer(roomLayer('flat',true)+flatBody())+slipsLayer()+(overlay||'')}
   const st=$('stage'); st.className='stage '+(era||'')+(dim?' dim':'')+(big?' big':'');
   const p=$('plate'); if(p.dataset.k!==plate){p.src=PLATE[plate];p.dataset.k=plate} p.alt=alt;
   $('era').textContent=label||''; $('over').innerHTML=overlay||'';
@@ -623,6 +626,17 @@ function roomLayer(dev, lit){
     + '<path d="M218 236 L272 236 L260 180 L230 180 Z" fill="' + c.shade + '" stroke="' + E + '" stroke-width="3" filter="url(#grain)"/>';
   return g;
 }
+function tvBody(){ return setBody('tv60', false); }
+function flatBody(){ return setBody('flat', false); }
+function setBody(dev, lit){
+  const s = SCREEN[dev], glow = lit ? '#e8eef0' : '#161512';
+  let body = '';
+  if(dev === 'tv60') body = '<rect x="'+(s.x-6)+'" y="'+(s.y+s.h+60)+'" width="10" height="52" fill="#1d1a15" transform="rotate(8 '+(s.x)+' '+(s.y+s.h+60)+')"/><rect x="'+(s.x+s.w-4)+'" y="'+(s.y+s.h+60)+'" width="10" height="52" fill="#1d1a15" transform="rotate(-8 '+(s.x+s.w)+' '+(s.y+s.h+60)+')"/>' + card(s.x-30, s.y-24, s.w+60, s.h+90, '#5a3d26', -1)
+    + '<rect x="'+(s.x+s.w-40)+'" y="'+(s.y+s.h+22)+'" width="26" height="26" rx="13" fill="#2b2016" stroke="#1d1a15" stroke-width="3"/>'
+    + '<rect x="'+(s.x+s.w-80)+'" y="'+(s.y+s.h+22)+'" width="26" height="26" rx="13" fill="#2b2016" stroke="#1d1a15" stroke-width="3"/>';
+  if(dev === 'flat') body = card(s.x-40, s.y+s.h+30, s.w+80, 70, '#6b4a33', 0) + card(s.x-14, s.y-14, s.w+28, s.h+28, '#1b1b1d', 0);
+  return body + '<rect x="'+s.x+'" y="'+s.y+'" width="'+s.w+'" height="'+s.h+'" rx="'+(dev==='tv60'?22:6)+'" fill="'+glow+'"/>';
+}
 function setLayer(dev, inner, lit){
   const s = SCREEN[dev], glow = lit ? '#e8eef0' : '#161512';
   let body = '';
@@ -648,10 +662,10 @@ function voiceOnScreen(dev, n){
 /* a candidate who ran twice can have one photo per election (rule: within four years of it) */
 function photoFor(who, y){ return PORTRAIT[who + '|' + y] || PORTRAIT[who]; }
 /* the set switched on, before any pick: a test card, no voice favoured */
-function pickOnScreen(dev){
+function pickOnScreen(dev, n){
   const s = SCREEN[dev], cx = s.x + s.w/2;
   return '<text x="' + cx + '" y="' + (s.y + s.h*0.46) + '" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="' + Math.round(s.h*0.2) + '" fill="#1d1a15">Pick a voice</text>'
-    + VCOLOR.slice(0,3).map((col,i)=>'<rect x="' + (cx - 66 + i*48) + '" y="' + (s.y + s.h*0.6) + '" width="36" height="36" fill="' + col + '" stroke="#1d1a15" stroke-width="3"/>').join('');
+    + VCOLOR.slice(0,n).map((col,i)=>'<rect x="' + (cx - n*24 + 6 + i*48) + '" y="' + (s.y + s.h*0.6) + '" width="36" height="36" fill="' + col + '" stroke="#1d1a15" stroke-width="3"/>').join('');
 }
 /* the reveal on screen: the winner's photo (or name card), letterboxed in the screen */
 function winnerOnScreen(dev, who, y){
@@ -679,7 +693,7 @@ function sBooth(y){
   const age = esc(B.voter) + (B.voter === 'You' ? ' vote tomorrow. ' : ' votes tomorrow. ') + esc(B.age);
   const ROOMALT = 'The family\'s front room at night, cut from paper: a dark window with curtains, a floor lamp, an armchair, a rug, and the ' + (dev === 'phone' ? 'phone' : 'television') + (st.on ? ', switched on.' : ', switched off.');
   function paint(){
-    const inner = !st.on ? '' : st.tuned === null ? pickOnScreen(dev) : voiceOnScreen(dev, st.tuned);
+    const inner = !st.on ? '' : st.tuned === null ? pickOnScreen(dev, B.order.length) : voiceOnScreen(dev, st.tuned);
     scene(PLATE_FOR(y), B.era, 'November ' + y, setLayer(dev, inner, st.on), false, true, ROOMALT);
     $('over').insertAdjacentHTML('beforeend', '<button type="button" class="sethit" id="sethit" aria-label="' + (st.on ? 'Change the channel to the next voice' : 'Turn on the set') + '"></button>');
     $('sethit').onclick = ()=>{ if(!st.on) st.on = true; else st.tuned = st.tuned === null ? 0 : (st.tuned + 1) % B.order.length; paint(); };
@@ -694,7 +708,7 @@ function sBooth(y){
     }
     const n = st.tuned;   /* null until the player taps a voice: nothing is chosen for them */
     show('booth', '<p class="eyebrow">November ' + y + ' · ' + B.order.length + ' voices, no names</p><h2>Which voice sounds right?</h2>'
-      + '<p class="lede">Tap a voice to hear it on the set. The order is shuffled every time you play.</p>'
+      + '<p class="lede">Tap a voice to put it on the set. The order is shuffled every time you play.</p>'
       + B.order.map((i,k)=>'<button class="btn quote voice' + (k===n?' tuned':'') + '" id="tune-' + k + '" aria-pressed="' + (k===n) + '"><span class="vtag" style="background:' + VCOLOR[k%3] + '">Voice ' + VLETTER(k) + '</span> “' + esc(B.lines[i].q.replace(/^“|”$/g,'')) + '”</button>').join('')
       + '<p class="quiet">' + esc(B.kind) + '</p><button class="btn" id="v-none">Leave it blank</button>'
       + (n === null ? '' : '<div class="act"><button class="btn primary" id="vote">Vote for Voice ' + VLETTER(n) + '</button></div>'));
