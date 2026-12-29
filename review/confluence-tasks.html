@@ -1351,7 +1351,7 @@ async function showWriting(el,x,name,id){
     if(c.kind==='text')h+=WK.clean(c.html);else if(c.kind==='img')h+='<img alt="'+esc(name+pt)+', a photo of the page" src="'+mk(c,'image/jpeg')+'">';
     else h+='<p><a class="btn big" target="_blank" href="'+mk(c,'application/pdf')+'">Open '+esc(name+pt)+'<span>A PDF, in a new tab'+($('score')?'. Come back here to score':'')+'</span></a></p>';}
   if(!el.isConnected)return;if(lost&&id){var r=readRec(id),t=task(id);if(t){t.gone=1;saveTask(t);}if(r&&r.fs){r.fs={};saveRead(id,r);}el.innerHTML='<p class="warn">The browser has cleared the student work. Your scores are safe. Open the student work file again to go on.</p>'+fileBtn('packfile','Open the student work file','','big');return;}
-  el.innerHTML=h||'<p>Nothing to show.</p>';if($('swap')){if(x.fs.every(function(f){return f.kind==='pdf';}))$('swap').parentNode.remove();else swapLabel();}
+  el.innerHTML=h||'<p>Nothing to show.</p>';el.querySelectorAll('img').forEach(function(m){m.addEventListener('load',swapLabel);});if($('swap')){if(x.fs.every(function(f){return f.kind==='pdf';}))$('swap').parentNode.remove();else swapLabel();}
 }
 function lookView(id,i){var t=task(id);if(!t||!t.work[i])return home();var x=fsOf(id,i);draw(t.work[i].id,'<p class="step">'+esc(t.name)+'</p><h1>'+esc(t.work[i].id)+'</h1><article class="paper" id="writing">'+(x?'':fileBtn('packfile','Open the student work file','','big'))+'</article><div class="btns"><a class="btn" href="#task/'+id+'/results">Back to the results</a></div>');if(x)showWriting($('writing'),x,t.work[i].id,id);}
 function packAsk(t){
