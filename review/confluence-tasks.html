@@ -524,7 +524,7 @@ function setup(){
     h+=field('known','Known scores','One piece per line: '+(r?esc('A-1: '+r.lines.map(function(_,i){return r.levels[Math.min(i%2,r.levels.length-1)].v;}).join(', ')):'A-1: 3, 4, 2')+(r&&r.lines.length>1?'. Give the scores in rubric order: '+esc(r.lines.map(function(l){return l.n;}).join(', ')):'')+'.',area('known',d.known,4,'aria-describedby="knownh"'))+'</details>';
     h+=nav(d,'next','Next: the readers');
   }else{
-    var r4=draftRubric(d),pl=isPlacement(r4),names=draftReaders(d);
+    var r4=draftRubric(d),pl=isPlacement(r4);
     h=stepHead(d,4,'Who is reading?')+field('readers','Readers','One name per line. Initials or numbers work too. Everyone who opens the link sees this list.',area('readers',d.readers,6,'aria-describedby="readersh"'));
     h+=field('email','Email address where scores should come','Yours, most likely. Readers get a button that opens an email to this address.',inp('email',d.email,'email','aria-describedby="emailh" inputmode="email"'));
     if(d.type==='score'){
@@ -537,7 +537,7 @@ function setup(){
     h+='<div id="share">'+shareShow(d)+'</div>';
     h+=field('due','Finish by (optional)','',inp('due',d.due,'date'));
     h+=field('note','Note to readers (optional)','',area('note',d.note,3));
-    if(names.length&&d.type==='score')h+='<details'+(Object.keys(d.skip||{}).some(function(k){return d.skip[k];})?' open':'')+'><summary>Keep readers away from their own students (optional)</summary><p>Type the codes a reader should not get, such as A-4, A-9. A letter alone, such as B, covers every code that starts with it.</p>'+names.map(function(n,i){return field('skip'+i,esc(n)+' should not read','',inp('skip'+i,(d.skip||{})[n]||'','text','data-skip="'+esc(n)+'"'));}).join('')+'</details>';
+    h+='<div id="skips">'+skipShow(d)+'</div>';
     h+=nav(d,'make','Make the reader link');
   }
   draw('Setup, step '+d.step,h);
@@ -566,6 +566,10 @@ function shareShow(d){
   var r=draftRubric(d);if(r)kn=Object.keys(CT.parseKnown(d.known,r).known).length;var live=w.length-kn,tot=live*(+d.per),a=Math.floor(tot/n.length),b=Math.ceil(tot/n.length);
   if(n.length<+d.per)return '<p class="warn">You need at least '+d.per+' readers for this.</p>';
   return '<p class="note">'+plural(n.length,'reader')+', about '+(a===b?a:a+' or '+b)+' pieces each'+(kn?', plus '+plural(kn,'piece')+' with known scores':'')+'.</p>';
+}
+function skipShow(d){
+  var names=draftReaders(d);if(!names.length||d.type!=='score')return '';
+  return '<details'+(Object.keys(d.skip||{}).some(function(k){return d.skip[k];})?' open':'')+'><summary>Keep readers away from their own students (optional)</summary><p>Type the codes a reader should not get, such as A-4, A-9. A letter alone, such as B, covers every code that starts with it.</p>'+names.map(function(n,i){return field('skip'+i,esc(n)+' should not read','',inp('skip'+i,(d.skip||{})[n]||'','text','data-skip="'+esc(n)+'"'));}).join('')+'</details>';
 }
 function pastAnchors(sig){var T=tasks(),o=[];Object.keys(T).forEach(function(id){var t=T[id];if(t.sample||CT.rubSig(t.rub)!==sig)return;var n=anchorsOf(t).length;if(n)o.push({id:id,name:t.name,n:n});});return o;}
 function anchorsOf(t){var a=CT.analyse(t),o=[];a.items.forEach(function(it){var ok=it.fin.every(function(f){return f.v!=null&&(f.how==='set'||(f.how==='match'&&it.rd.length>1));});if(ok&&(t.type==='norm'||it.fin.some(function(f){return f.how==='set';})||t.work[it.i].chk))o.push({id:it.id,url:t.work[it.i].url||'',v:it.fin.map(function(f){return f.v;})});});return o;}
@@ -865,9 +869,9 @@ document.addEventListener('change',function(e){
   if(x.id==='shownames'){setOne('names',x.checked);redraw(function(){resultsTab(cur());},'shownames');return;}
   if(x.id==='csvnames'){setOne('csvnames',x.checked);return;}
   if(x.dataset.agree){var t=cur(),p=x.dataset.agree.split('_'),i=p[0],k=+p[1];t.agreed[i]=t.agreed[i]||t.rub.lines.map(function(){return null;});t.agreed[i][k]=x.value===''?null:x.value==='x'?'x':+x.value;saveTask(t);var bid=x.id;redraw(function(){resultsTab(t);},bid);var y=$(bid);if(y){var dt=y.closest('details');while(dt){dt.open=true;dt=dt.parentElement.closest('details');}y.focus();}say(t.work[i].id+', '+t.rub.lines[k].n+': '+(x.value===''?'cleared.':'set to '+(x.value==='x'?'Not applicable':(t.rub.levels[+x.value].v+' '+t.rub.levels[+x.value].n).trim())+'.'));return;}
-  if(location.hash.indexOf('#setup')===0){var d=pull();if(x.name==='rmode'||x.id==='tscale'){redraw(setup,x.id);var q=x.name&&document.querySelector('input[name="'+x.name+'"]:checked');if(q)q.focus();}else if(x.id==='readers'||x.id==='per'){redraw(setup,x.id==='per'?'per':'');}else{if($('rubshow')&&!/^(lv|ln|rl)\d/.test(x.id)&&x.id!=='pna')$('rubshow').innerHTML=rubShow(d);if($('workshow'))$('workshow').innerHTML=workShow(CT.parseWork(d.work));}}
+  if(location.hash.indexOf('#setup')===0){var d=pull();if(x.name==='rmode'||x.id==='tscale'){redraw(setup,x.id);var q=x.name&&document.querySelector('input[name="'+x.name+'"]:checked');if(q)q.focus();}else if(x.id==='per')$('share').innerHTML=shareShow(d);else if(x.id==='rkey'||x.id==='tna')$('rubshow').innerHTML=rubShow(d);}
 });
-document.addEventListener('input',function(e){var x=e.target;x.removeAttribute&&x.removeAttribute('aria-invalid');if($('err')&&$('err').textContent)$('err').textContent='';if(location.hash.indexOf('#setup')===0&&(x.tagName==='TEXTAREA'||x.tagName==='INPUT')){pull();if(x.id==='work')$('workshow').innerHTML=workShow(CT.parseWork(x.value));if(x.id==='tlines')$('rubshow').innerHTML=rubShow(draft());if(x.id==='readers'){$('share').innerHTML=shareShow(draft());}}if(x.id==='pnote')keepPiece(x.closest('form'));});
+document.addEventListener('input',function(e){var x=e.target;x.removeAttribute&&x.removeAttribute('aria-invalid');if($('err')&&$('err').textContent)$('err').textContent='';if(location.hash.indexOf('#setup')===0&&(x.tagName==='TEXTAREA'||x.tagName==='INPUT')){pull();if(x.id==='work')$('workshow').innerHTML=workShow(CT.parseWork(x.value));if(x.id==='tlines'||x.id==='tcustom')$('rubshow').innerHTML=rubShow(draft());if(x.id==='readers'){$('share').innerHTML=shareShow(draft());$('skips').innerHTML=skipShow(draft());}}if(x.id==='pnote')keepPiece(x.closest('form'));});
 document.addEventListener('paste',function(e){ // a table copied from Word, Docs or Sheets carries its cells in the HTML
   if(e.target.id!=='ptext')return;var html='';try{html=e.clipboardData.getData('text/html');}catch(x){}if(!/<table/i.test(html))return;
   var doc=new DOMParser().parseFromString(html,'text/html'),tb=doc.querySelector('table'),rows=[];if(!tb)return;
