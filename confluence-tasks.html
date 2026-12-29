@@ -7,18 +7,22 @@
 <meta name="spec-source" content="build-cards/confluence-tasks.md">
 <meta name="audience" content="MassBay assessment coordinators and faculty readers">
 <script>(function(){var m=null;try{m=localStorage.getItem("conftasks_mode");}catch(e){}if(!m)m=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"night":"day";document.documentElement.setAttribute("data-comfort",m);})();</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; object-src blob:; frame-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<title>Confluence Tasks v1</title>
+<title>Confluence Tasks v2</title>
 <!--
-  CONFLUENCE TASKS v1, 2026-12-29. A small app beside the full Confluence (confluence-TRUNK.html is not touched).
-  Ask, Matt Walsh, 2026-12-29: "I'd like you to create a simple confluence app that allows assessment
-  coordinator to set up any norming or scoring task."
-  How scores travel: the task goes out inside the part of the link after the #, which browsers do not send to the
-  web host. Scores come back the same way, in an email link the coordinator opens. No server, no account, no outside hosts.
+  CONFLUENCE TASKS v2, 2026-12-29. A small app beside the full Confluence (confluence-TRUNK.html is not touched).
+  Asks, Matt Walsh, 2026-12-29: "I'd like you to create a simple confluence app that allows assessment
+  coordinator to set up any norming or scoring task." Then: "It's too hard to upload student work. There should
+  be a browse option etc. Think through the tasks."
+  How the task travels: inside the part of the link after the #, which browsers do not send to the web host.
+  How student work travels: files open in the browser, get codes for names, and go to readers in one ZIP the
+  coordinator attaches or puts in Drive. Nothing is uploaded here, and the policy line below blocks outside connections.
+  How scores travel: in an email link the coordinator opens.
   Rubrics: MassBay Reading SLO, ISLO #5 and Portfolio Placement, descriptors taken from the full Confluence.
   Placement level 6 is named EN102 (ruling of July 6, 2026). No anchor scores are built in.
-  Keeps ID codes only. No student names, no student writing.
+  This public file holds no student names and no student writing. The sample pieces are invented.
 -->
 <style>
 :root{color-scheme:light;--paper:#fbfaf7;--ink:#0a0a0a;--pine:#0d3322;--card:#fff;--btn:#0d3322;--btnink:#fff;--line:#4a5750;--rule:#c9d3cd;--tint:#e9f1ec;--gold:#fdf0cf;--goldline:#7a5200;--focus:#b45300;--err:#7a1020;}
@@ -112,16 +116,35 @@ thead th{background:var(--tint)}
 .status{max-width:46rem;margin:0 auto;padding:0 1.1rem;font-weight:700}
 .status.on:not(:empty){position:sticky;bottom:0;background:var(--gold);border:3px solid var(--goldline);border-radius:12px;padding:.8rem 1.1rem;margin-bottom:.6rem;max-height:40vh;overflow:auto}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.btn>span{font-size:1.125rem;font-weight:400;margin-top:.15rem}
+.btn[aria-disabled]{opacity:1;background:var(--card);color:var(--ink);border-style:dashed}
+.drop{border:3px dashed var(--pine);border-radius:16px;padding:1rem;margin:1rem 0;background:var(--card)}
+.drop.hot{background:var(--tint);border-style:solid}
+.drop p{margin:.7rem 0 0}.drop p:first-child{margin:0 0 .8rem}
+.mouse,.touch{display:none}
+@media (pointer:coarse){.touch{display:block}}
+@media (hover:hover) and (pointer:fine){.mouse{display:inline}}
+.inner{margin:.2rem 0 .2rem 1rem}
+#goth:focus,#scorehead:focus{outline:none}
+.paper{border:2px solid var(--line);border-radius:14px;background:var(--card);padding:.6rem 1.2rem;margin:1.2rem 0;line-height:1.7}
+.paper img{max-width:100%;height:auto;display:block;margin:1rem auto;background:#fff}
+.paper blockquote{margin:1rem 0 1rem 1.2rem;padding-left:1rem;border-left:4px solid var(--line)}
+.paper .c{text-align:center}.paper h2{font-size:1.3rem;margin:1.4rem 0 .4rem;border-bottom:2px solid var(--rule)}
+.paper table{display:block;overflow-x:auto}
+.swap{position:sticky;bottom:0;padding:.6rem 0;margin-top:1rem;background:var(--paper);border-top:2px solid var(--line);z-index:2}
+.swap .btn{width:100%}
+main:has(.swap)+.status.on:not(:empty){bottom:5.4rem}
+#scorehead{scroll-margin-top:.6rem}
 @media (max-width:34rem){.tabs{grid-template-columns:1fr 1fr}.btns .btn{width:100%}h1{font-size:1.7rem}}
-@media print{header,footer,.btns,.tabs,.status,.check{display:none}}
+@media print{.swap,header,footer,.btns,.tabs,.status,.check{display:none}}
 </style>
 </head>
 <body>
 <a class="skip" href="#app" onclick="var h=document.querySelector('#app h1');if(h)h.focus();return false;">Skip to the page</a>
-<header><a class="home" href="#home">Confluence Tasks</a><span class="hr"><span class="ver">v1, in testing</span><button type="button" class="mode" id="mode">Dark screen</button></span></header>
+<header><a class="home" href="#home">Confluence Tasks</a><span class="hr"><span class="ver">v2, in testing</span><button type="button" class="mode" id="mode">Dark screen</button></span></header>
 <main id="app"></main>
 <div id="status" class="status" role="status" aria-live="polite"></div>
-<footer><p>&copy; 2026 Matt Walsh. All rights reserved.</p><p>The written communication assessment work behind it was co-designed with Sean McCarthy.</p><p>Nothing you enter goes to a server. It stays in this browser and in the links and files you send.</p></footer>
+<footer><p>&copy; 2026 Matt Walsh. All rights reserved.</p><p>The written communication assessment work behind it was co-designed with Sean McCarthy.</p><p>Nothing you enter or open here is uploaded. It stays in this browser and in the links and files you send.</p></footer>
 <noscript><p>This page needs JavaScript.</p></noscript>
 <script>
 /* CORE: no page access. Same code runs in the test bench. */
@@ -247,7 +270,7 @@ function handOver(task,r){ // give a reader's unread pieces to the others
 /* ---------- the task as readers get it. Known and agreed scores never go in. ---------- */
 function toPublic(task,opt){
   var p={i:task.id,y:task.type==='norm'?0:1,n:task.name,v:task.rev||1,w:packIds(task.work),p:task.readers.map(function(r){return r.n;})};
-  if(task.due)p.d=task.due;if(task.note)p.o=task.note;if(task.email)p.e=task.email;if(task.folder)p.f=task.folder;if(task.sample)p.z=1;
+  if(task.due)p.d=task.due;if(task.note)p.o=task.note;if(task.email)p.e=task.email;if(task.folder)p.f=task.folder;if(task.sample)p.z=1;if(task.wk)p.h=task.wk;if(task.packurl)p.g=task.packurl;if(task.type==='score')p.x=[task.per,task.split,task.fin];
   if(task.work.some(function(w){return w.url;}))p.u=task.work.map(function(w){return w.url||'';});
   var all=task.asg.every(function(a){return a.length===task.readers.length;});
   if(!all)p.a=task.asg.map(function(a){return a.map(function(r){return r.toString(36);}).join('');}).join(',');
@@ -267,7 +290,7 @@ function fromPublic(p,rubrics){
   var readers=p.p.slice(0,200).map(function(n){return{n:str(n,60)};});if(!readers.length)throw new Error('bad');
   var asg;if(p.a){var dot=readers.length>36;asg=String(p.a).split(',').map(function(s){return (dot?s.split('.').filter(Boolean).map(Number):s.split('').map(function(c){return parseInt(c,36);})).filter(function(r){return r>=0&&r<readers.length;});});while(asg.length<work.length)asg.push([]);}
   else asg=work.map(function(){return readers.map(function(_,r){return r;});});
-  return {id:p.i,type:p.y?'score':'norm',name:str(p.n,140),rev:+p.v||1,due:str(p.d,20),note:str(p.o,1200),email:safeMail(p.e),folder:safeUrl(p.f),sample:!!p.z,rub:rub,work:work,readers:readers,asg:asg};
+  return {id:p.i,type:p.y?'score':'norm',name:str(p.n,140),rev:+p.v||1,due:str(p.d,20),note:str(p.o,1200),email:safeMail(p.e),folder:safeUrl(p.f),sample:!!p.z,wk:/^[a-z0-9]{6,12}$/.test(p.h||'')?p.h:'',packurl:safeUrl(p.g),per:p.y&&Array.isArray(p.x)?+p.x[0]||0:0,split:p.x&&/^(name|1|2|never)$/.test(p.x[1])?String(p.x[1]):'2',fin:p.x&&p.x[2]==='avg'?'avg':'settle',rub:rub,work:work,readers:readers,asg:asg};
 }
 
 /* ---------- scores home. One character per rubric line: level position, x for not applicable. ---------- */
@@ -401,6 +424,21 @@ function parseScale(text){ // "4 Exemplary" per line, any order
   if(l.some(function(x){return !x.v;}))l.forEach(function(x,i){x.n=(x.v+' '+x.n).trim();x.v=String(l.length-i);});
   if(l.length>1&&parseFloat(l[0].v)<parseFloat(l[l.length-1].v))l.reverse();return {levels:l,na:na};
 }
+/* ---------- people: plain names, or an address list copied from Outlook or Gmail ---------- */
+function parsePeople(text){
+  var o=[],seen={};
+  function add(n,e){n=String(n||'').replace(/^[\s,"']+|[\s,"']+$/g,'').replace(/\s+/g,' ');var m=/^([^,]+),\s*([^,]+)$/.exec(n);if(m)n=m[2]+' '+m[1];e=safeMail(e);if(!n&&e)n=e.split('@')[0];n=n.slice(0,60);if(!n)return;var k=n.toLowerCase();if(seen[k])return;seen[k]=1;var x={n:n};if(e)x.e=e;o.push(x);}
+  String(text||'').split(/[\r\n;]+/).forEach(function(s){if(!s.trim())return;
+    if(s.indexOf('<')>=0){var re=/([^<>]*)<\s*(?:mailto:)?([^<>\s]+@[^<>\s]+)\s*>/g,m,any=false;while((m=re.exec(s))){any=true;add(m[1],m[2]);}if(any)return;}
+    if(s.indexOf('@')>=0){var t=/^(.*?)[\s,(]+([^\s,()<>]+@[^\s,()<>]+)\)?\s*$/.exec(s);if(t&&t[1].indexOf('@')<0){add(t[1],t[2]);return;}s.split(/[\s,]+/).forEach(function(z){if(safeMail(z))add('',z);});return;}
+    s.split(',').forEach(function(z){add(z);});});
+  return o;
+}
+/* a coordinator's copy, rebuilt from what a reader's email carries */
+function copyOf(p,rubrics){
+  var t=fromPublic(p,rubrics);t.v=1;t.made=Date.now();t.known={};t.agreed={};t.got={};t.skip={};t.copy=1;
+  if(t.type==='score'&&t.per&&t.per<t.readers.length)t.asg.forEach(function(a,i){if(a.length===t.readers.length)t.work[i].chk=1;});return t;
+}
 function rubSig(r){return r.key||fnv(JSON.stringify([r.levels.map(function(l){return l.v;}),r.lines.map(function(l){return l.n;})]));}
 
 /* ---------- spreadsheet ---------- */
@@ -420,14 +458,327 @@ function toCsv(task,an,names){
     row.push(k===0?it.rd.filter(function(x){return x.o;}).map(function(x){return who(x.r)+': '+x.o;}).join(' / '):'');out.push(row);});});
   return '\ufeff'+out.map(function(r){return r.map(cell).join(',');}).join('\r\n')+'\r\n';
 }
-return {LINK_MAX:LINK_MAX,clone:clone,rid:rid,fnv:fnv,pack:pack,unpack:unpack,findLinks:findLinks,safeUrl:safeUrl,safeMail:safeMail,expandRange:expandRange,parseWork:parseWork,looksPersonal:looksPersonal,packIds:packIds,unpackIds:unpackIds,matchList:matchList,assign:assign,piecesFor:piecesFor,handOver:handOver,toPublic:toPublic,fromPublic:fromPublic,encScores:encScores,decScores:decScores,addScores:addScores,readingsOf:readingsOf,analyse:analyse,assignThird:assignThird,finalOf:finalOf,finalText:finalText,HOW:HOW,levelSpread:levelSpread,againstKnown:againstKnown,parseKnown:parseKnown,rowsToRubric:rowsToRubric,textToRows:textToRows,parseScale:parseScale,rubSig:rubSig,toCsv:toCsv,spread:spread,levelName:levelName};
+return {parsePeople:parsePeople,copyOf:copyOf,LINK_MAX:LINK_MAX,clone:clone,rid:rid,fnv:fnv,pack:pack,unpack:unpack,findLinks:findLinks,safeUrl:safeUrl,safeMail:safeMail,expandRange:expandRange,parseWork:parseWork,looksPersonal:looksPersonal,packIds:packIds,unpackIds:unpackIds,matchList:matchList,assign:assign,piecesFor:piecesFor,handOver:handOver,toPublic:toPublic,fromPublic:fromPublic,encScores:encScores,decScores:decScores,addScores:addScores,readingsOf:readingsOf,analyse:analyse,assignThird:assignThird,finalOf:finalOf,finalText:finalText,HOW:HOW,levelSpread:levelSpread,againstKnown:againstKnown,parseKnown:parseKnown,rowsToRubric:rowsToRubric,textToRows:textToRows,parseScale:parseScale,rubSig:rubSig,toCsv:toCsv,spread:spread,levelName:levelName};
+})();
+</script>
+<script>
+/* WORK: student files. Opens them on this device, takes the words out, covers names, packs one file for readers. No network. */
+var WK=(function(){
+'use strict';
+var enc=new TextEncoder();
+function nfc(s){s=String(s==null?'':s);return s.normalize?s.normalize('NFC'):s;}
+function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function extOf(n){var m=/\.([A-Za-z0-9]{1,8})$/.exec(n||'');return m?m[1].toLowerCase():'';}
+function stem(n){return nfc(n).split('/').pop().replace(/\.[A-Za-z0-9]{1,8}$/,'');}
+
+/* ---------- ZIP, read and write ---------- */
+var CRC=(function(){var t=new Uint32Array(256);for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u){var c=0xFFFFFFFF;for(var i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0;}
+async function pump(u8,stream,cap){
+  var w=stream.writable.getWriter();w.write(u8).then(function(){return w.close();}).catch(function(){});
+  var r=stream.readable.getReader(),parts=[],n=0;for(;;){var x=await r.read();if(x.done)break;n+=x.value.length;if(cap&&n>cap){r.cancel().catch(function(){});throw new Error('big');}parts.push(x.value);}
+  var o=new Uint8Array(n),p=0;parts.forEach(function(c){o.set(c,p);p+=c.length;});return o;
+}
+function unzip(u){ // entries, each with get()
+  var v=new DataView(u.buffer,u.byteOffset,u.byteLength),e=-1;
+  for(var i=u.length-22;i>=0&&i>u.length-66000;i--)if(v.getUint32(i,true)===0x06054b50){e=i;break;}
+  if(e<0)throw new Error('zip');
+  var n=v.getUint16(e+10,true),p=v.getUint32(e+16,true),out=[];if(p===0xFFFFFFFF||n===0xFFFF)throw new Error('zip');
+  for(var j=0;j<n;j++){
+    if(p+46>u.length||v.getUint32(p,true)!==0x02014b50)throw new Error('zip');
+    var fl=v.getUint16(p+8,true),m=v.getUint16(p+10,true),cs=v.getUint32(p+20,true),us=v.getUint32(p+24,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),lo=v.getUint32(p+42,true),nb=u.subarray(p+46,p+46+nl),name;
+    try{name=new TextDecoder('utf-8',{fatal:true}).decode(nb);}catch(x){name=new TextDecoder('windows-1252').decode(nb);}
+    out.push(entry(nfc(name).replace(/\\/g,'/'),fl,m,cs,us,lo));p+=46+nl+xl+cl;
+  }
+  function entry(name,fl,m,cs,us,lo){return {path:name,dir:/\/$/.test(name),size:us,get:async function(){
+    if(fl&1)throw new Error('locked');if(us>2e8)throw new Error('big');
+    var s=lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true),raw=u.subarray(s,s+cs);
+    if(m===0)return raw.slice();if(m!==8)throw new Error('zip');if(typeof DecompressionStream==='undefined')throw new Error('old');
+    return pump(raw.slice(),new DecompressionStream('deflate-raw'),Math.max(us+16,1024));}};}
+  return out;
+}
+async function zip(files){ // [{name,bytes,pack}]
+  var parts=[],cen=[],off=0;
+  for(var i=0;i<files.length;i++){var f=files[i],n=enc.encode(f.name),b=f.bytes,c=crc32(b),z=b,m=0;
+    if(f.pack&&typeof CompressionStream!=='undefined'){try{var d=await pump(b,new CompressionStream('deflate-raw'));if(d.length<b.length){z=d;m=8;}}catch(e){}}
+    var h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x800,true);h.setUint16(8,m,true);h.setUint16(12,0x21,true);h.setUint32(14,c,true);h.setUint32(18,z.length,true);h.setUint32(22,b.length,true);h.setUint16(26,n.length,true);
+    parts.push(new Uint8Array(h.buffer),n,z);
+    var q=new DataView(new ArrayBuffer(46));q.setUint32(0,0x02014b50,true);q.setUint16(4,20,true);q.setUint16(6,20,true);q.setUint16(8,0x800,true);q.setUint16(10,m,true);q.setUint16(14,0x21,true);q.setUint32(16,c,true);q.setUint32(20,z.length,true);q.setUint32(24,b.length,true);q.setUint16(28,n.length,true);q.setUint32(42,off,true);
+    cen.push(new Uint8Array(q.buffer),n);off+=30+n.length+z.length;}
+  var cs=cen.reduce(function(a,x){return a+x.length;},0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  var all=parts.concat(cen,[new Uint8Array(e.buffer)]),out=new Uint8Array(off+cs+22),p=0;all.forEach(function(x){out.set(x,p);p+=x.length;});return out;
+}
+async function zipMap(u){var m={};unzip(u).forEach(function(e){m[e.path]=e;});return m;}
+
+/* ---------- small readers ---------- */
+function xml(u){var t=typeof u==='string'?u:new TextDecoder().decode(u),d=new DOMParser().parseFromString(t,'application/xml');if(d.getElementsByTagName('parsererror').length)throw new Error('damaged');return d;}
+function kids(n){return n?Array.prototype.filter.call(n.childNodes,function(x){return x.nodeType===1;}):[];}
+function kid(n,l){return kids(n).filter(function(x){return x.localName===l;})[0]||null;}
+function deep(n,l){return n?Array.prototype.filter.call(n.getElementsByTagName('*'),function(x){return x.localName===l;}):[];}
+function at(n,l){if(!n)return '';for(var i=0;i<n.attributes.length;i++)if(n.attributes[i].localName===l)return n.attributes[i].value;return '';}
+function on(n){if(!n)return false;var v=at(n,'val');return !(v==='0'||v==='false'||v==='none'||v==='off');}
+function wrap(s,b,i,u,x,v){if(!s)return '';if(!s.trim())return s;if(v)s='<'+v+'>'+s+'</'+v+'>';if(x)s='<s>'+s+'</s>';if(u)s='<u>'+s+'</u>';if(i)s='<em>'+s+'</em>';if(b)s='<strong>'+s+'</strong>';return s;}
+function text8(u){if(u[0]===0xFF&&u[1]===0xFE)return new TextDecoder('utf-16le').decode(u);if(u[0]===0xFE&&u[1]===0xFF)return new TextDecoder('utf-16be').decode(u);try{return new TextDecoder('utf-8',{fatal:true}).decode(u);}catch(e){return new TextDecoder('windows-1252').decode(u);}}
+function listUp(blocks){ // {li:'ul'|'ol',h} runs become one list
+  var h='',open='';blocks.forEach(function(b){var l=b.li||'';if(l!==open){if(open)h+='</'+open+'>';if(l)h+='<'+l+'>';open=l;}h+=b.h;});if(open)h+='</'+open+'>';return h;
+}
+
+/* ---------- Word ---------- */
+async function docx(u,pic){
+  var z=await zipMap(u),main=z['word/document.xml'];if(!main){var k=Object.keys(z).filter(function(p){return /^word\/document\d*\.xml$/.test(p);})[0];main=z[k];}if(!main)throw new Error('damaged');
+  var get=async function(p){return z[p]?xml(await z[p].get()):null;},doc=xml(await main.get()),st=await get('word/styles.xml'),nu=await get('word/numbering.xml'),rel=await get('word/_rels/document.xml.rels'),fn=await get('word/footnotes.xml'),en=await get('word/endnotes.xml'),core=await get('docProps/core.xml');
+  var S={},A={},N={},R={},pics=0,notes=[],hints=[];
+  deep(st,'style').forEach(function(s){var id=at(s,'styleId'),nm=at(kid(s,'name'),'val').toLowerCase(),pp=kid(s,'pPr'),h=/^heading (\d)/.exec(nm);S[id]={h:h?+h[1]:nm==='title'?1:0,num:pp&&kid(pp,'numPr'),q:/quote/.test(nm)};});
+  deep(nu,'abstractNum').forEach(function(a){var o={};kids(a).forEach(function(l){if(l.localName==='lvl')o[at(l,'ilvl')]=at(kid(l,'numFmt'),'val');});A[at(a,'abstractNumId')]=o;});
+  kids(nu&&nu.documentElement).forEach(function(n){if(n.localName==='num')N[at(n,'numId')]=A[at(kid(n,'abstractNumId'),'val')]||{};});
+  deep(rel,'Relationship').forEach(function(r){R[at(r,'Id')]=at(r,'Target');});
+  if(core){['creator','lastModifiedBy'].forEach(function(l){var c=deep(core,l)[0];if(c&&c.textContent.trim())hints.push(c.textContent.trim());});}
+  var hd=Object.keys(z).filter(function(p){return /^word\/header\d*\.xml$/.test(p);}),heads=[];for(var i=0;i<hd.length;i++){try{heads.push(deep(xml(await z[hd[i]].get()),'t').map(function(t){return t.textContent;}).join(''));}catch(e){}}
+  async function picture(id){var p=R[id];if(!p)return '';p=p.replace(/^\//,'');if(p.indexOf('word/')!==0)p='word/'+p;pics++;if(!z[p])return '<p>[A picture that did not come through]</p>';var s=null;try{s=await pic(await z[p].get(),extOf(p));}catch(e){}return s?'<img alt="A picture in the piece" src="'+s+'">':'<p>[A picture this browser can\u2019t show]</p>';}
+  async function run(r,extra){
+    var pr=kid(r,'rPr'),f=function(l){return on(kid(pr,l));};if(pr&&f('vanish'))return '';var va=pr?at(kid(pr,'vertAlign'),'val'):'',v=va==='superscript'?'sup':va==='subscript'?'sub':'',h='',t='',flush=function(){h+=wrap(esc(t),pr&&f('b'),pr&&f('i'),pr&&f('u'),pr&&(f('strike')||f('dstrike')),v);t='';};
+    for(var c of kids(r)){var l=c.localName;
+      if(l==='t')t+=c.textContent;else if(l==='tab')t+=' ';else if(l==='noBreakHyphen')t+='-';else if(l==='sym')t+='\u2022';
+      else if(l==='br'||l==='cr'){flush();h+='<br>';}
+      else if(l==='footnoteReference'||l==='endnoteReference'){flush();var src=deep(l[0]==='f'?fn:en,l[0]==='f'?'footnote':'endnote').filter(function(n){return at(n,'id')===at(c,'id');})[0];if(src){var b=[];await body(src,b,[]);notes.push(b.map(function(x){return x.h.replace(/^<p[^>]*>|<\/p>$/g,'');}).join(' '));h+='<sup>'+notes.length+'</sup>';}}
+      else if(l==='drawing'||l==='pict'||l==='object'||l==='AlternateContent'){flush();var root=c;if(l==='AlternateContent')root=kid(c,'Choice')||kid(c,'Fallback')||c;
+        var bx=deep(root,'txbxContent')[0];if(bx)await body(bx,extra,extra);
+        else{var bl=deep(root,'blip')[0]||deep(root,'imagedata')[0],id=bl?at(bl,'embed')||at(bl,'id'):'';if(id)extra.push({h:await picture(id)});}}}
+    flush();return h;
+  }
+  async function inline(p,extra){var h='';for(var c of kids(p)){var l=c.localName;if(l==='r')h+=await run(c,extra);else if(l==='del'||l==='moveFrom'||l==='pPr'||l==='commentRangeStart')continue;else if(l==='oMath'||l==='oMathPara')h+=esc(deep(c,'t').map(function(t){return t.textContent;}).join(''));else if(/^(ins|moveTo|hyperlink|smartTag|sdt|sdtContent|fldSimple|bdo|dir|customXml)$/.test(l))h+=await inline(c,extra);}return h;}
+  async function body(root,out){
+    for(var c of kids(root)){var l=c.localName;
+      if(l==='p'){var pp=kid(c,'pPr'),s=S[at(kid(pp,'pStyle'),'val')]||{},extra=[],h=await inline(c,extra),ol=pp&&kid(pp,'outlineLvl'),np=(pp&&kid(pp,'numPr'))||s.num,li='';
+        if(np&&!s.h){var ni=at(kid(np,'numId'),'val'),lv=at(kid(np,'ilvl'),'val')||'0';if(ni!=='0')li=/bullet|none/.test((N[ni]||{})[lv]||'bullet')?'ul':'ol';}
+        if(h.replace(/<br>|<[^>]+>/g,'').trim()){var jc=at(kid(pp,'jc'),'val'),ind=kid(pp,'ind'),left=ind?+(at(ind,'left')||at(ind,'start')||0):0,hn=s.h||(ol?+at(ol,'val')+1:0);
+          if(li)out.push({li:li,h:'<li>'+h+'</li>'});else if(hn&&hn<9)out.push({h:'<h'+Math.min(6,hn+2)+'>'+h+'</h'+Math.min(6,hn+2)+'>'});
+          else if(s.q||(left>=700&&!at(ind,'hanging')))out.push({h:'<blockquote><p>'+h+'</p></blockquote>'});
+          else h.split('<br>').length>2||jc!=='center'?out.push({h:'<p>'+h+'</p>'}):out.push({h:'<p class="c">'+h+'</p>'});}
+        extra.forEach(function(x){out.push(x);});}
+      else if(l==='tbl'){var t='<table>';for(var tr of kids(c)){if(tr.localName!=='tr')continue;t+='<tr>';for(var tc of kids(tr)){if(tc.localName!=='tc')continue;var b=[];await body(tc,b);t+='<td>'+listUp(b)+'</td>';}t+='</tr>';}out.push({h:t+'</table>'});}
+      else if(l==='sdt')await body(kid(c,'sdtContent'),out);else if(/^(ins|moveTo|customXml)$/.test(l))await body(c,out);
+      else if(l==='AlternateContent')await body(kid(c,'Choice')||kid(c,'Fallback'),out);}
+  }
+  var out=[];await body(kid(doc.documentElement,'body'),out);var h=listUp(out);
+  if(notes.length)h+='<h4>Notes</h4><ol>'+notes.map(function(n){return '<li>'+n+'</li>';}).join('')+'</ol>';
+  return {html:h,hints:hints,heads:heads,pics:pics};
+}
+
+/* ---------- OpenDocument, RTF, plain text, web page ---------- */
+async function odt(u,pic){
+  var z=await zipMap(u);if(!z['content.xml'])throw new Error('damaged');var d=xml(await z['content.xml'].get()),B={},pics=0,notes=[],hints=[];
+  deep(d,'style').forEach(function(s){var p=kid(s,'text-properties');if(p)B[at(s,'name')]={b:at(p,'font-weight')==='bold',i:at(p,'font-style')==='italic',u:/solid|auto/.test(at(p,'text-underline-style'))};});
+  if(z['meta.xml'])try{var m=xml(await z['meta.xml'].get());['initial-creator','creator'].forEach(function(l){var c=deep(m,l)[0];if(c&&c.textContent.trim())hints.push(c.textContent.trim());});}catch(e){}
+  async function inl(n,s,ex){var h='';for(var c of Array.from(n.childNodes)){if(c.nodeType===3){h+=wrap(esc(c.nodeValue.replace(/\s+/g,' ')),s.b,s.i,s.u);continue;}if(c.nodeType!==1)continue;var l=c.localName;
+    if(l==='s'||l==='tab')h+=' ';else if(l==='line-break')h+='<br>';else if(l==='annotation'||l==='annotation-end'||l==='tracked-changes')continue;
+    else if(l==='note'){var b=[];await blk(kid(c,'note-body'),b);notes.push(b.map(function(x){return x.h.replace(/^<p[^>]*>|<\/p>$/g,'');}).join(' '));h+='<sup>'+notes.length+'</sup>';}
+    else if(l==='frame'){var im=deep(c,'image')[0],p=im&&at(im,'href');if(p){pics++;var q=null;try{q=z[p]&&await pic(await z[p].get(),extOf(p));}catch(e){}ex.push({h:q?'<img alt="A picture in the piece" src="'+q+'">':'<p>[A picture this browser can\u2019t show]</p>'});}else{var tb=deep(c,'text-box')[0];if(tb)await blk(tb,ex);}}
+    else h+=await inl(c,Object.assign({},s,B[at(c,'style-name')]||{}),ex);}return h;}
+  async function blk(n,out){for(var c of kids(n)){var l=c.localName,ex=[];
+    if(l==='h'||l==='p'){var h=await inl(c,l==='p'?Object.assign({},B[at(c,'style-name')]||{}):{},ex),k=l==='h'?'h'+Math.min(6,(+at(c,'outline-level')||1)+2):'p';if(h.replace(/<[^>]+>/g,'').trim())out.push({h:'<'+k+'>'+h+'</'+k+'>'});ex.forEach(function(x){out.push(x);});}
+    else if(l==='list'){for(var it of kids(c)){var b=[];await blk(it,b);out.push({li:'ul',h:'<li>'+listUp(b).replace(/^<p>([^]*)<\/p>$/,function(a,x){return x.indexOf('<p>')<0?x:a;})+'</li>'});}}
+    else if(l==='table'){var t='<table>';for(var tr of deep(c,'table-row')){t+='<tr>';for(var tc of kids(tr)){if(tc.localName!=='table-cell')continue;var b2=[];await blk(tc,b2);t+='<td>'+listUp(b2)+'</td>';}t+='</tr>';}out.push({h:t+'</table>'});}
+    else if(l==='section'||l==='index-body')await blk(c,out);}}
+  var out=[],bd=deep(d,'text').filter(function(x){return x.parentNode.localName==='body';})[0];await blk(bd,out);var h=listUp(out);if(notes.length)h+='<h4>Notes</h4><ol>'+notes.map(function(n){return '<li>'+n+'</li>';}).join('')+'</ol>';
+  return {html:h,hints:hints,heads:[],pics:pics};
+}
+function rtf(u){
+  var s=new TextDecoder('windows-1252').decode(u),i=0,st=[],c={b:0,i:0,u:0,skip:0,uc:1},out=[],para='',t='',pics=0,eat=0;
+  var DROP=/^(fonttbl|colortbl|stylesheet|info|header[lrf]?|footer[lrf]?|pict|object|themedata|datastore|listtable|listoverridetable|rsidtbl|generator|xmlnstbl|latentstyles|fldinst|annotation|atnid|atnauthor|comment|bkmkstart|bkmkend|filetbl|revtbl|mmathPr)$/;
+  function fl(){para+=wrap(esc(t),c.b,c.i,c.u);t='';}function end(){fl();if(para.replace(/<[^>]+>/g,'').trim())out.push('<p>'+para+'</p>');para='';}
+  function put(x){if(eat>0){eat--;return;}if(!c.skip)t+=x;}
+  while(i<s.length){var ch=s[i];
+    if(ch==='{'){fl();st.push(Object.assign({},c));i++;}
+    else if(ch==='}'){fl();c=st.pop()||c;i++;}
+    else if(ch==='\\'){var m=/^\\([a-z]+)(-?\d+)? ?/i.exec(s.slice(i,i+40));
+      if(m){i+=m[0].length;var w=m[1],v=m[2];
+        if(DROP.test(w)){if(w==='pict')pics++;c.skip=1;}
+        else if(c.skip){}
+        else if(w==='par'||w==='sect'||w==='page'||w==='row')end();else if(w==='line'){fl();para+='<br>';}else if(w==='tab'||w==='cell')t+=' ';
+        else if(w==='b'||w==='i'){fl();c[w]=v!=='0'?1:0;}else if(w==='ul'){fl();c.u=v!=='0'?1:0;}else if(w==='ulnone'){fl();c.u=0;}else if(w==='plain'){fl();c.b=c.i=c.u=0;}
+        else if(w==='uc')c.uc=+v;else if(w==='u'){eat=0;put(String.fromCharCode(+v<0?+v+65536:+v));eat=c.uc;}
+        else if(w==='emdash')put('\u2014');else if(w==='endash')put('\u2013');else if(w==='rquote')put('\u2019');else if(w==='lquote')put('\u2018');else if(w==='rdblquote')put('\u201d');else if(w==='ldblquote')put('\u201c');else if(w==='bullet')put('\u2022');}
+      else if(s[i+1]==="'"){put(new TextDecoder('windows-1252').decode(new Uint8Array([parseInt(s.substr(i+2,2),16)||32])));i+=4;}
+      else if(s[i+1]==='*'){c.skip=1;i+=2;}else if(s[i+1]==='~'){put(' ');i+=2;}else if(s[i+1]==='\n'||s[i+1]==='\r'){if(!c.skip)end();i+=2;}else{if(/[\\{}]/.test(s[i+1]))put(s[i+1]);i+=2;}}
+    else{if(ch!=='\r'&&ch!=='\n')put(ch);i++;}}
+  end();return {html:out.join(''),hints:[],heads:[],pics:pics};
+}
+function plain(t){t=nfc(t).replace(/\r\n?/g,'\n').trim();var g=/\n\s*\n/.test(t)?t.split(/\n\s*\n/):t.split('\n');return g.filter(function(x){return x.trim();}).map(function(p){return '<p>'+esc(p.trim()).replace(/\n/g,'<br>')+'</p>';}).join('');}
+
+/* ---------- only these tags, only these attributes ---------- */
+var OK={P:1,H3:1,H4:1,H5:1,H6:1,STRONG:1,EM:1,U:1,S:1,SUB:1,SUP:1,UL:1,OL:1,LI:1,TABLE:1,TBODY:1,THEAD:1,TR:1,TD:1,TH:1,BLOCKQUOTE:1,BR:1,IMG:1},SWAP={H1:'H3',H2:'H3',B:'STRONG',I:'EM',DIV:'P',PRE:'P',SECTION:'',ARTICLE:'',MAIN:'',SPAN:'',A:'',FONT:'',CENTER:'P',CITE:'EM',INS:'',CAPTION:'',FIGURE:'',FIGCAPTION:'P',HEADER:'',LABEL:''},GONE=/^(SCRIPT|STYLE|HEAD|TITLE|META|LINK|IFRAME|OBJECT|EMBED|SVG|MATH|TEMPLATE|NOSCRIPT|FORM|INPUT|BUTTON|SELECT|TEXTAREA|DEL|VIDEO|AUDIO|CANVAS|BASE|FRAME|FRAMESET)$/;
+var BLOCK='P,H3,H4,H5,H6,UL,OL,LI,TABLE,BLOCKQUOTE,DIV,H1,H2,PRE,SECTION,ARTICLE';
+function clean(html){
+  var d=new DOMParser().parseFromString('<!DOCTYPE html><body>'+html,'text/html'),o=[];
+  function walk(n){Array.prototype.forEach.call(n.childNodes,function(c){
+    if(c.nodeType===3){o.push(esc(nfc(c.nodeValue)));return;}if(c.nodeType!==1)return;var t=c.tagName.toUpperCase();if(GONE.test(t))return;
+    if(t==='IMG'){var s=c.getAttribute('src')||'';if(/^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+\/=]+$/.test(s))o.push('<img alt="A picture in the piece" src="'+s+'">');return;}
+    if(t==='BR'){o.push('<br>');return;}
+    if(SWAP[t]!==undefined)t=SWAP[t];else if(!OK[t])t='';
+    if(t==='P'&&c.querySelector&&c.querySelector(BLOCK))t='';
+    if(!t){walk(c);return;}var g=t.toLowerCase();o.push('<'+g+(g==='p'&&c.className==='c'?' class="c"':'')+'>');walk(c);o.push('</'+g+'>');});}
+  walk(d.body);return o.join('');
+}
+function bodyOf(html){var m=/<main[^>]*>([^]*)<\/main>/i.exec(html);return clean(m?m[1]:html);}
+function splitTop(h){ // first lines typed with line breaks in one paragraph become their own paragraphs
+  var n=0;return h.replace(/<p( class="c")?>([^]*?)<\/p>/g,function(a,c,x){n++;if(n>6||x.indexOf('<br>')<0)return a;var p=x.split('<br>');if(p.some(function(y){return (y.match(/<[a-z]/g)||[]).length!==(y.match(/<\//g)||[]).length;}))return a;return p.filter(function(y){return y.replace(/<[^>]+>/g,'').trim();}).map(function(y){return '<p'+(c||'')+'>'+y+'</p>';}).join('');});
+}
+
+/* ---------- finding and covering names ---------- */
+var STOP={};('essay draft final paper portfolio reading writing writer literature assignment homework week unit module copy new version revised revision rough first second third fourth last one two three essays papers project response reflection narrative analysis argument research report journal discussion post midterm exam english eng en college composition comp creative story stories poem poems massbay bay community mla apa doc docx pdf file document untitled scan scanned img image photo page pages part section class course professor prof fall spring summer winter january february march april may june july august september october november december the and for with from about on in of to a an my is it at by placement sample student submission attempt work cited annotated bibliography outline summary critique review letter cover introduction conclusion microsoft office user word windows owner admin administrator apple google docs template author name').split(' ').forEach(function(w){STOP[w]=1;});
+var WORDS={};('will grace faith hope joy may june april august rose mark bill rich art frank chase hunter dawn summer autumn violet ivy jade ruby pearl amber crystal christian angel destiny chance grant lance miles pat rob sue drew ray dale cliff heather iris lily olive ginger holly victor virginia georgia carolina jordan paris london austin madison brooklyn savannah charlotte israel santiago sierra melody harmony patience prudence honor justice major king prince duke earl dean brown white black green gray grey young long short price wood woods stone rivers field fields hill banks bush church day knight love moon page park parks snow street walker baker cook carter fisher miller taylor mason cooper potter bishop pope frost poe wolf wolfe fox bird lamb marsh moore little small strong sharp best good law power powers battle cross glass gold silver west north east south england french irish holland ireland washington lincoln jackson kennedy jefferson hughes morrison baldwin twain hemingway shakespeare douglass whitman dickinson angelou orwell star storm sky river ocean forest trinity precious blessing heaven genesis mercy noble royal rocky sunny sandy penny robin wren daisy basil sage reed ford dodge chevy case bell ball book books house homes waters winter winters early free bond cash means rush ward wise pace pierce read sun light train an lee do so to he she no my long win van').split(' ').forEach(function(w){WORDS[w]=1;});
+var LOWOK=/^(de|la|del|da|dos|das|do|di|van|von|der|den|bin|ibn|al|el|le|st\.?|y|e|ter|ten)$/i;
+var COURSE=/\b(EN|ENG|ENGL|ENGLISH|EN[A-Z]?\d)\b[\s-]*\d{0,3}|\bcollege (writing|composition)\b|\bcomposition\b|\bsection\b|\bcourse\b/i,TEACH=/\b(prof(essor)?|dr|instructor|teacher|mr|mrs|ms|mx)\b\.?/i,DATE=/\b\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}\b|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.? \d{1,2},? ?(\d{4})?|\b\d{1,2} (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?,? \d{4}/i;
+function toks(s){return nfc(s).replace(/([a-z\u00e0-\u00ff])([A-Z])/g,'$1 $2').split(/[^\p{L}'\u2019]+/u).filter(function(w){return w.length>1&&!STOP[w.toLowerCase()];});}
+function nameLike(s){
+  s=s.trim().replace(/\s+/g,' ');if(!s||/\d|[?!:;"\u201c\u201d]/.test(s)||COURSE.test(s)||TEACH.test(s))return '';var m=/^([\p{L}'\u2019 -]+), ?([\p{L}'\u2019 .-]+)$/u.exec(s);if(m)s=m[2].trim()+' '+m[1].trim();
+  var w=s.split(' ');if(w.length<2||w.length>5)return '';if(!w.every(function(x,i){return /^\p{Lu}[\p{L}'\u2019.-]*$/u.test(x)||(i>0&&i<w.length-1&&LOWOK.test(x));}))return '';if(w.some(function(x){return STOP[x.toLowerCase()];}))return '';return s;
+}
+function topLines(html){var d=new DOMParser().parseFromString('<body>'+html,'text/html'),o=[];d.body.querySelectorAll('p,h3,h4,h5,h6,li,td').forEach(function(p){if(o.length<12&&!p.querySelector('p')&&p.textContent.trim())o.push(p.textContent.replace(/\s+/g,' ').trim());});return o;}
+function detect(html,h){ // h: {file, hints, heads, name, user}
+  var L=topLines(html),top=L.slice(0,9),names=[],hide=0,has=function(n){return names.some(function(x){return x.toLowerCase()===n.toLowerCase();});},add=function(n){n=n.trim();if(n&&!has(n))names.push(n);};
+  var ft=toks(h.file||''),ev={};ft.concat(toks((h.heads||[]).join(' '))).forEach(function(w){if(w.length>2)ev[w.toLowerCase()]=1;});(h.hints||[]).forEach(function(x){toks(x).forEach(function(w){if(w.length>2)ev[w.toLowerCase()]=1;});});
+  if(h.name)add(h.name);
+  var tch=-1;top.forEach(function(s,i){if(s.split(' ').length<=9&&(TEACH.test(s)||COURSE.test(s)||DATE.test(s)))tch=i;});
+  top.forEach(function(s,i){
+    if(s.split(' ').length>10)return;
+    var lab=/^(?:student(?: name)?|name|by|author|submitted by|written by)\s*[:.]?\s+(.+)$/i.exec(s),n=nameLike(lab?lab[1]:s);if(!n&&lab)n=nameLike(lab[1].split(/\s{2,}|[,|(]/)[0]);
+    if(!n)return;var w=n.toLowerCase().split(/[\s.]+/),seen=w.some(function(x){return ev[x];});
+    if(lab||seen||(i<3&&tch>i&&tch-i<=3))add(n);});
+  // the name sits inside a longer first line, "Essay 1 Maria Garcia"
+  var pairs=(h.hints||[]).filter(function(x){return nameLike(x);}).map(nameLike);for(var i=0;i+1<ft.length;i++){pairs.push(ft[i]+' '+ft[i+1],ft[i+1]+' '+ft[i]);}
+  pairs.forEach(function(p){var r=new RegExp('(^|[^\\p{L}])('+rx(p)+')(?![\\p{L}])','iu');top.forEach(function(s){var m=r.exec(s);if(m&&/^\p{Lu}/u.test(m[2])&&s.split(' ').length<=14)add(m[2]);});});
+  // the block a paper opens with: student, teacher, course, date
+  if(names.length){var kinds=0,last=-1;for(var j=0;j<Math.min(6,top.length);j++){var s=top[j];if(s.split(' ').length>9)break;var isN=names.some(function(n){return find(s,n,true)>=0;})||nameLike(s)&&j<2,t=TEACH.test(s)||COURSE.test(s)||DATE.test(s);if(isN||t){kinds++;last=j;}else if(last<0||kinds>=2)break;}if(kinds>=2)hide=last+1;}
+  return {names:names,hide:hide};
+}
+function rx(s){return nfc(s).trim().replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&').replace(/['\u2019]/g,"['\\u2019]").replace(/\s+/g,'[\\s\\u00a0]+');}
+function find(s,n,i){var m=new RegExp('(^|[^\\p{L}\\p{N}])'+rx(n)+'(?![\\p{L}\\p{N}])',i?'iu':'u').exec(s);return m?m.index:-1;}
+function rules(names,extra,user){
+  var R=[/(^|[^\w.])([\w.+-]+@[\w-]+(?:\.[\w-]+)+)/g],alone=[];function r(p,i){R.push(new RegExp('(^|[^\\p{L}\\p{N}])('+p+')(?![\\p{L}\\p{N}])',i?'giu':'gu'));}
+  (names||[]).forEach(function(n){var w=nfc(n).split(/\s+/).filter(Boolean);r(rx(n),true);if(w.length<2)return;var f=w[0],l=w[w.length-1];
+    if(w.length>2)r(rx(f)+'[\\s\\u00a0]+(?:\\p{L}\\.?[\\s\\u00a0]+)?'+rx(l),true);else r(rx(f)+'[\\s\\u00a0]+\\p{L}\\.?[\\s\\u00a0]+'+rx(l),true);r(rx(l)+',[\\s\\u00a0]*'+rx(f),true);
+    [f,l].concat(l.indexOf('-')>0?l.split('-'):[]).forEach(function(x){if(x.replace(/\./g,'').length<3)return;if(WORDS[x.toLowerCase()]){alone.push(x);return;}r(rx(x));r(rx(x.toUpperCase()));});});
+  if(user&&user.length>3)r(rx(user),true);(extra||[]).forEach(function(x){if(x.trim())r(rx(x),true);});
+  return {R:R,alone:alone};
+}
+function cover(html,o){ // {names,extra,hide,user,off}
+  if(o.off)return {html:html,n:0,alone:[]};var d=new DOMParser().parseFromString('<body>'+html,'text/html'),q=rules(o.names,o.extra,o.user),n=0,alone={};
+  var bl=Array.prototype.filter.call(d.body.querySelectorAll('p,h3,h4,h5,h6,li,td,th,blockquote'),function(b){return !b.querySelector('p,h3,h4,h5,h6,li,td,th,blockquote');});
+  if(o.hide){var k=0,first=null;bl=bl.filter(function(b){if(k>=o.hide||!b.textContent.trim())return true;k++;if(!first){first=b;b.className='';b.textContent='[Opening lines covered: name, teacher, course or date]';}else b.remove();return false;});if(first)n++;}
+  bl.forEach(function(b,bi){
+    var ns=[],w=d.createTreeWalker(b,4),x;while((x=w.nextNode()))ns.push(x);if(!ns.length)return;var s=ns.map(function(y){return y.nodeValue;}).join(''),hit=[];
+    q.R.forEach(function(r){r.lastIndex=0;var m;while((m=r.exec(s))){var a=m.index+m[1].length,z=a+m[2].length;if(!hit.some(function(h){return a<h[1]&&z>h[0];}))hit.push([a,z,m[2].indexOf('@')>0?'[email]':'[name]']);r.lastIndex=Math.max(z,m.index+1);}});
+    if(bi<8){var idr=/(^|\D)(0?\d{7,9})(?!\d)/g,m2;while((m2=idr.exec(s)))hit.push([m2.index+m2[1].length,m2.index+m2[1].length+m2[2].length,'[number]']);}
+    q.alone.forEach(function(a){if(find(s,a)>=0)alone[a]=(alone[a]||0)+1;});
+    hit.sort(function(a,b2){return b2[0]-a[0];}).forEach(function(h){n++;var p=0,put=false;ns.forEach(function(t){var l=t.nodeValue.length,a=Math.max(h[0]-p,0),z=Math.min(h[1]-p,l);p+=l;if(a<l&&z>0&&a<z){t.nodeValue=t.nodeValue.slice(0,a)+(put?'':h[2])+t.nodeValue.slice(z);put=true;}});});
+  });
+  return {html:d.body.innerHTML,n:n,alone:Object.keys(alone)};
+}
+
+/* ---------- PDF: blank the author and title it carries, same length so nothing else moves ---------- */
+function scrubPdf(u){
+  u=u.slice();var s='',i;for(i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));
+  function blank(a,b,c){for(var k=a;k<b;k++)u[k]=c;}
+  var re=/\/(Author|Title|Subject|Keywords)\s*([(<])/g,m;while((m=re.exec(s))){var a=re.lastIndex,near=s.slice(Math.max(0,m.index-1500),a+1500);if(m[1]!=='Author'&&!/\/(Producer|CreationDate|ModDate)/.test(near))continue;
+    if(m[2]==='<'){if(s[a]==='<')continue;var e=s.indexOf('>',a);if(e>0&&e-a<4000)blank(a,e,48);}
+    else{var dep=1,p=a;while(p<s.length&&p-a<4000){if(s[p]==='\\')p++;else if(s[p]==='(')dep++;else if(s[p]===')'&&--dep===0)break;p++;}if(dep===0)blank(a,p,32);}}
+  var x=/<(dc:creator|dc:title|dc:description|pdf:Author|pdf:Keywords|xmpMM:DocumentID)>([^]{0,4000}?)<\/\1>/g;while((m=x.exec(s))){var st=m.index+m[1].length+2,t=m[2],q=/>([^<]+)</g,y,any=false;if(t.indexOf('<')<0){blank(st,st+t.length,32);continue;}while((y=q.exec(t))){blank(st+y.index+1,st+y.index+1+y[1].length,32);q.lastIndex--;}}
+  return u;
+}
+
+/* ---------- photos: redrawn, so place and phone data are dropped ---------- */
+var io={draw:async function(bytes,mime,max,top){
+  var url=URL.createObjectURL(new Blob([bytes],{type:mime}));try{
+    var im=new Image();await new Promise(function(y,n){im.onload=y;im.onerror=function(){n(new Error('photo'));};im.src=url;});
+    var w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,max/Math.max(w,h));if(!w||!h)throw new Error('photo');var c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+    if(top){x.fillStyle='#000';x.fillRect(0,0,c.width,Math.round(c.height*top));}
+    var b=await new Promise(function(y){c.toBlob(y,'image/jpeg',0.86);});if(!b)throw new Error('photo');return new Uint8Array(await b.arrayBuffer());
+  }finally{URL.revokeObjectURL(url);}}};
+var MIME={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',bmp:'image/bmp',heic:'image/heic',heif:'image/heif',tif:'image/tiff',tiff:'image/tiff',avif:'image/avif'};
+function dataUrl(u){var s='';for(var i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return 'data:image/jpeg;base64,'+btoa(s);}
+async function inPic(u,ext){return dataUrl(await io.draw(u,MIME[ext]||'image/png',1400,0));}
+
+/* ---------- one file in, one record out ---------- */
+var WHY={doc:'An old Word file (.doc). Open it in Word, save it as .docx or PDF, and add that.',pages:'A Pages file. In Pages, export it to Word or PDF, and add that.',gdoc:'Only a shortcut to a Google Doc. In Drive, choose Download, and add that file.',locked:'Locked with a password.',damaged:'Damaged, or not the kind of file its name says.',empty:'No words in it.',photo:'This browser can\u2019t open this kind of picture. Save it as a JPEG, and add that.',kind:'Not writing the app can show. Word, PDF, text and photos work.',big:'Too big. Keep each file under 40 MB.',old:'This browser is too old to open it.'};
+function kindOf(name,u){
+  var e=extOf(name),h=String.fromCharCode.apply(null,u.subarray(0,8));
+  if(h.indexOf('%PDF')===0||(e==='pdf'))return h.indexOf('%PDF')>=0||String.fromCharCode.apply(null,u.subarray(0,1024)).indexOf('%PDF')>=0?'pdf':'damaged';
+  if(h.indexOf('{\\rtf')===0)return 'rtf';if(u[0]===0xD0&&u[1]===0xCF)return e==='docx'?'locked':e==='doc'||!e?'doc':'kind';
+  if(MIME[e]||(u[0]===0xFF&&u[1]===0xD8)||h.indexOf('\x89PNG')===0)return 'img';
+  if(h.indexOf('PK')===0){if(/^(docx|docm|dotx)$/.test(e))return 'docx';if(e==='odt')return 'odt';if(e==='pages')return 'pages';if(e==='zip'||!e)return 'zip';return 'kind';}
+  if(/^(docx|docm|odt)$/.test(e))return 'damaged';if(/^(gdoc|gsheet|gslides)$/.test(e))return 'gdoc';if(e==='pages')return 'pages';if(e==='htm'||e==='html')return 'html';if(/^(txt|text|md|markdown)$/.test(e))return 'txt';return 'kind';
+}
+async function read(name,u,h){ // -> {kind:'text'|'pdf'|'img', ...} or throws a WHY key
+  if(u.length>4.2e7)throw new Error('big');if(!u.length)throw new Error('empty');var k=kindOf(name,u),r;h=h||{};
+  if(WHY[k])throw new Error(k);
+  if(k==='pdf')return {kind:'pdf',bytes:scrubPdf(u)};
+  if(k==='img'){var j=await io.draw(u,MIME[extOf(name)]||'image/jpeg',2000,0);return {kind:'img',base:j,bytes:j};}
+  if(k==='zip')throw new Error('kind');
+  if(k==='docx')r=await docx(u,inPic);else if(k==='odt')r=await odt(u,inPic);else if(k==='rtf')r=rtf(u);else r={html:k==='html'?text8(u):plain(text8(u)),hints:[],heads:[],pics:0};
+  return textRec(r,Object.assign({file:stem(name)},h));
+}
+function textRec(r,h){
+  var o=splitTop(clean(r.html));if(!o.replace(/<(?!img)[^>]+>/g,'').trim())throw new Error('empty');
+  var f=detect(o,{file:h.file,hints:r.hints,heads:r.heads,name:h.name,user:h.user}),c={kind:'text',orig:o,names:f.names,hide:f.hide,extra:[],user:h.user||'',pics:/<img/.test(o)?1:0};return recover(c);
+}
+function recover(c){var x=cover(c.orig,c);c.html=x.html;c.n=x.n;c.alone=x.alone;return c;}
+
+/* ---------- which files belong together ---------- */
+var BB=/^(.*)_([^_]+)_attempt_(\d{4}(?:-\d\d){5})(?:_(.+))?\.([A-Za-z0-9]+)$/;
+function bbInfo(t){ // the note Blackboard adds beside each submission: learn the name, keep only what the student typed
+  t=t.replace(/\r\n?/g,'\n');var n=/^Name:\s*(.+?)\s*(?:\(([^)]+)\))?\s*$/m.exec(t),s=/Submission Field:\s*\n([^]*?)(?=\n(?:Comments|Files|Current Grade|Date Submitted|Assignment|Student Comments|Instructor Feedback):|$)/.exec(t),x=s?s[1].trim():'';
+  if(/^There (is|are) no /i.test(x))x='';return {name:n?n[1]:'',user:n?n[2]||'':'',text:x};
+}
+function skipPath(p){return /(^|\/)(__MACOSX\/|\.|~\$|Thumbs\.db$|desktop\.ini$)/i.test(p);}
+async function gather(list,tick){ // list: [{path,size,get}] -> {pieces:[{label,hint,from,files:[{name,get|text}]}], files, bad, older}
+  var flat=[],bad=[],files=0,older=0;
+  async function open(e,pre,depth,src){
+    if(e.dir||skipPath(e.path))return;var nm=e.path.split('/').pop();
+    if(extOf(nm)==='zip'){if(depth>1){bad.push({name:nm,why:WHY.kind});return;}var es;try{es=unzip(await e.get());}catch(x){bad.push({name:nm,why:x.message==='zip'?'Damaged, or not a ZIP the app can open.':WHY[x.message]||WHY.damaged});return;}
+      var real=es.filter(function(z){return !z.dir&&!skipPath(z.path);});if(real.some(function(z){return /(^|\/)confluence\.json$/.test(z.path);}))throw new Error('pack');
+      for(var i=0;i<real.length;i++)await open(real[i],nm,depth+1,src+'/'+nm+i0(depth));return;}
+    flat.push({path:e.path,name:nm,src:src,get:e.get});}
+  function i0(d){return '#'+d;}
+  for(var i=0;i<list.length;i++)await open(list[i],'',0,'pick');
+  var pieces=[],bb={},by={};
+  for(var j=0;j<flat.length;j++){var f=flat[j],m=BB.exec(f.name);if(!m)continue;f.done=1;var g=bb[m[2]]||(bb[m[2]]={user:m[2],at:{}}),a=g.at[m[3]]||(g.at[m[3]]={files:[]});if(!m[4]&&m[5].toLowerCase()==='txt'){a.info=bbInfo(text8(await f.get()));if(a.info.name)g.name=a.info.name;}else{files++;a.files.push({name:(m[4]||m[1])+'.'+m[5],get:f.get});}}
+  Object.keys(bb).forEach(function(u){var g=bb[u],ts=Object.keys(g.at).sort(),l=null;while(ts.length&&!l){var a=g.at[ts.pop()];if(a.info&&a.info.text){files++;a.files.unshift({name:'Typed in Blackboard',text:a.info.text});}if(a.files.length)l=a;}older+=ts.filter(function(t){var a=g.at[t];return a.files.length||a.info&&a.info.text;}).length;
+    if(l)pieces.push({label:g.name||u,hint:{name:g.name||'',user:u},from:'bb',files:l.files});else bad.push({name:g.name||u,why:'Blackboard has no file or writing for this student.'});});
+  var rest=flat.filter(function(f){return !f.done;}),srcs={};rest.forEach(function(f){(srcs[f.src]=srcs[f.src]||[]).push(f);});
+  Object.keys(srcs).forEach(function(s){var L=srcs[s],P=L.map(function(f){return f.path.split('/').slice(0,-1);}),c=0;while(P.length&&P[0].length>c&&P.every(function(p){return p[c]===P[0][c];}))c++;
+    L.forEach(function(f,i){files++;var d=P[i][c];if(d!==undefined){var k=s+'|'+d;if(!by[k]){by[k]={label:d,hint:{},from:'folder',files:[]};pieces.push(by[k]);}by[k].files.push(f);by[k].hint.file=d;}else pieces.push({label:f.name,hint:{},from:MIME[extOf(f.name)]?'photo':'file',files:[f]});});});
+  pieces.forEach(function(p){if(p.from==='folder')p.files.sort(function(a,b){return a.path.localeCompare(b.path,'en',{numeric:true});});});
+  return {pieces:pieces,files:files,bad:bad,older:older};
+}
+function hash(u){var h=2166136261,s=u.length>4e6?7:1;for(var i=0;i<u.length;i+=s){h^=u[i];h=Math.imul(h,16777619)>>>0;}return u.length.toString(36)+h.toString(36);}
+function codeFrom(name){var s=stem(name).trim();return /^([A-Za-z]-?\d{1,3}|(?!en-|eng-)[A-Za-z]{1,3}-\d{1,3})$/i.test(s)?s.toUpperCase():'';}
+function nextCode(used,p){var n=1;while(used[(p+n).toLowerCase()])n++;used[(p+n).toLowerCase()]=1;return p+n;}
+
+/* ---------- the readers' file ---------- */
+function page(id,part,html){return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+esc(id+part)+'</title><style>body{max-width:42rem;margin:1rem auto;padding:0 1rem;font:1.25rem/1.6 system-ui,sans-serif}img{max-width:100%}.c{text-align:center}td{border:1px solid;padding:.4rem}</style></head><body><h1>'+esc(id+part)+'</h1><main>'+html+'</main></body></html>';}
+function safeName(id){return id.replace(/[^\p{L}\p{N}._ -]+/gu,'_').slice(0,40);}
+
+/* ---------- rubric files ---------- */
+function csvRows(t){var s=t.indexOf('\t')>=0&&t.split('\t').length>t.split(',').length?'\t':',',R=[],r=[],c='',q=false;for(var i=0;i<t.length;i++){var x=t[i];if(q){if(x==='"'){if(t[i+1]==='"'){c+='"';i++;}else q=false;}else c+=x;}else if(x==='"')q=true;else if(x===s){r.push(c);c='';}else if(x==='\n'){r.push(c);R.push(r);r=[];c='';}else if(x!=='\r')c+=x;}r.push(c);R.push(r);return R;}
+async function xlsx(u){var z=await zipMap(u),S=[],sh=Object.keys(z).filter(function(p){return /^xl\/worksheets\/sheet\d+\.xml$/.test(p);}).sort(function(a,b){return a.localeCompare(b,'en',{numeric:true});}),out=[];if(!sh.length)throw new Error('damaged');
+  if(z['xl/sharedStrings.xml'])S=deep(xml(await z['xl/sharedStrings.xml'].get()),'si').map(function(s){return deep(s,'t').map(function(t){return t.textContent;}).join('');});
+  for(var i=0;i<sh.length&&i<6;i++){var d=xml(await z[sh[i]].get()),R=[];deep(d,'row').forEach(function(r){var o=[];kids(r).forEach(function(c){var m=/^([A-Z]+)/.exec(at(c,'r')),n=0;if(m)for(var k=0;k<m[1].length;k++)n=n*26+m[1].charCodeAt(k)-64;else n=o.length+1;var v=kid(c,'v'),t=at(c,'t');while(o.length<n-1)o.push('');o[n-1]=t==='s'?S[+(v&&v.textContent)]||'':t==='inlineStr'?deep(c,'t').map(function(x){return x.textContent;}).join(''):v?v.textContent:'';});R.push(o);});out.push(R);}return out;}
+function tableRows(tb){var rows=[];tb.querySelectorAll('tr').forEach(function(tr){var r=[];Array.prototype.forEach.call(tr.children,function(td){if(!/^T[DH]$/.test(td.tagName))return;td.querySelectorAll('br,p,li,div').forEach(function(n){n.insertAdjacentText(n.tagName==='BR'?'beforebegin':'afterend','\n');});r.push(td.textContent);var s=Math.min(+td.getAttribute('colspan')||1,12);while(s-->1)r.push('');});rows.push(r);});return rows;}
+async function rubricTables(name,u){ // every table in the file, as rows
+  var e=extOf(name),k=kindOf(name,u);if(/^(xlsx|xlsm)$/.test(e))return xlsx(u);if(e==='csv'||e==='tsv')return [csvRows(text8(u))];
+  if(k==='docx'||k==='odt'||k==='html'){var h=k==='html'?text8(u):(await (k==='docx'?docx:odt)(u,async function(){return null;})).html,d=new DOMParser().parseFromString(h,'text/html');return Array.prototype.filter.call(d.querySelectorAll('table'),function(t){return !t.querySelector('table');}).map(tableRows);}
+  if(k==='txt')return [null,text8(u)];throw new Error(k==='pdf'||k==='img'?'look':WHY[k]?k:'kind');
+}
+return {zip:zip,unzip:unzip,read:read,textRec:textRec,recover:recover,clean:clean,bodyOf:bodyOf,cover:cover,detect:detect,gather:gather,hash:hash,codeFrom:codeFrom,nextCode:nextCode,page:page,safeName:safeName,WHY:WHY,extOf:extOf,stem:stem,io:io,plain:plain,text8:text8,rubricTables:rubricTables,tableRows:tableRows,scrubPdf:scrubPdf,kindOf:kindOf};
 })();
 </script>
 <script>
 var RUBRICS={"reading":{"key":"reading","title":"Reading SLO (0 to 4, three lines)","levels":[{"v":"4","n":"Exemplary"},{"v":"3","n":"Proficient"},{"v":"2","n":"Developing"},{"v":"1","n":"Beginning"},{"v":"0","n":"Absent"}],"na":false,"lines":[{"n":"Comprehension","def":"The extent to which a reader gets the text, both literally and figuratively, including implications, questions raised, and counterarguments.","d":["The writer uses the text, general background knowledge, and/or specific knowledge of the author's context to draw more complex inferences about the author's message, attitude, and purpose.","The writer uses the text and general background knowledge to draw clear conclusions about the author's message and purpose. Explanation of text demonstrates accuracy, though it may lack nuance or depth.","The writer references the text and attempts to make conclusions about the author's message or purpose, but these conclusions may be overly general, partially supported, or somewhat unclear. Background or contextual knowledge is limited or applied inconsistently.","The writer shows a basic understanding of the text with minimal or inaccurate conclusions about the author's message or purpose. Little to no background or contextual knowledge is applied, and interpretations may be unsupported or incorrect.","The writer does not demonstrate comprehension of the text or the author's message, attitude, or purpose. No relevant evidence or contextual understanding is present."]},{"n":"Analysis","def":"Recognizing and using features of a text (genre, language, tone, purpose, logic) to build a more advanced understanding of its meaning.","d":["The writer demonstrates nuance, precision, and an advanced understanding of how textual elements shape meaning. Includes a sophisticated evaluation of textual features as they contribute to the meaning of the text.","The writer's understanding is accurate and supported, but it lacks depth and consistency. Includes an evaluation of textual features as they contribute to the meaning of the text.","The writer's understanding may be uneven, general, or partially supported. Includes a preliminary evaluation of textual features.","The writer's understanding relies on surface-level observations rather than interpretations. Identifies textual features, but evaluation is limited and does not discuss how these features impact the text's overall meaning.","The writer does not identify or analyze features of the text. They may demonstrate significant misunderstandings."]},{"n":"Interpretation within Genre & Rhetorical Context","def":"The ability to recognize and apply knowledge of how different genres and authorial positions function in order to interpret meaning. Readers adjust their understanding based on type of text and rhetorical context.","d":["The writer demonstrates a sophisticated understanding of how the text's genre, purpose, and context shape its meaning and the reader's interpretation. Shows nuanced awareness of how form influences credibility, tone, perspective, and meaning.","The writer demonstrates a clear understanding that texts function differently depending on genre and purpose. Generally interprets the text in a way that accounts for its form and context.","The writer shows partial or inconsistent awareness of genre or context. Interpretation focuses mainly on what the text says rather than how genre or purpose shape meaning. Demonstrates only a surface-level distinction between different types of texts.","The writer misunderstands or misinterprets the texts' genres and contexts.","The writer may include only one text. If they include more than one, the writer reads all texts similarly, without recognizing how form or purpose shape meaning."]}]},"islo5":{"key":"islo5","title":"ISLO #5: Diversity, Equity and Inclusion (0 to 4, three lines)","levels":[{"v":"4","n":"Exemplary"},{"v":"3","n":"Proficient"},{"v":"2","n":"Developing"},{"v":"1","n":"Beginning"},{"v":"0","n":"Absent"}],"na":true,"lines":[{"n":"Systems of Power","def":"Analyzes historical, organizational, institutional, political, and/or global structures that determine who holds power and privilege.","d":["Demonstrates an advanced understanding and ability to critically analyze historical, organizational, institutional, political, and/or global structures that determine who holds power and privilege, and sees their own position within it.","Able to effectively analyze various aspects of historical, organizational, institutional, political, and/or global structures that determine who holds power and privilege.","Can explain some of the underlying aspects of historical, organizational, institutional, political, and/or global structures that determine who holds power and privilege.","Recognizes and describes some aspects of historical, organizational, institutional, political, and/or global structures that determine who holds power and privilege.","Does not address any aspects of historical, organizational, institutional, political, and/or global structures that determine who holds power and privilege."]},{"n":"Group/Individual Interactions","def":"Understands how individual and group interactions affect the individual, community, and society.","d":["Demonstrates ability to connect an understanding of the complex dynamics of individual and group interactions and their impact on the individual, community, and society, and their own experiences and relationships.","Able to analyze the complexity of individual and group interactions and their influence on the individual, community, and society.","Can explain in some depth how individual and group interactions affect the individual, community, and society.","Recognizes that people interact differently within and between groups and that individual and group interactions affect the individual, community, and society.","Does not address the idea that people interact differently within and between groups and that individual and group interactions affect the individual, community, and society."]},{"n":"Advocacy","def":"Uses communication skills and strategies to promote equity, inclusion, and cultural sensitivity.","d":["Effectively advocates for equity, inclusion, and cultural sensitivity in the communities and/or broader societies of which they are a part, acknowledging their own place in this dialogue.","Selects and applies appropriate communication skills and strategies to promote equity, inclusion, and cultural sensitivity.","Demonstrates ability to begin engaging in difficult dialogues about equity, inclusion, and cultural sensitivity.","Recognizes the importance of appropriate communication and engagement skills and strategies for promoting equity, inclusion, and cultural sensitivity.","Does not address the importance of appropriate communication and engagement skills and strategies for promoting equity, inclusion, and cultural sensitivity."]}]},"placement":{"key":"placement","title":"Portfolio placement (one score, 1 to 6)","na":false,"levels":[{"v":"6","n":"EN102"},{"v":"5","n":"EN102"},{"v":"4","n":"EN101"},{"v":"3","n":"EN101X"},{"v":"2","n":"EN101X"},{"v":"1","n":"ESL"}],"lines":[{"n":"Overall score","def":"One score for the whole portfolio. Focus, development, reading and language are there to guide it.","d":["Focus and Organization: Writing is well-planned and controlled, with carefully crafted paragraphs.\nDevelopment: Undertakes analysis and discussion of a complex topic. Uses sophisticated and extended examples. Is able to qualify and modify ideas; can deal with conflicting views and data.\nReading: References and quotations are well chosen, and are discussed and responded to at some length. Contextualizes, introduces, and explains sources fully. Handles MLA conventions with accuracy.\nLanguage: Polished, thoughtful, and complex conceptually and linguistically. Manipulates language for stylistic and argumentative effect.","Focus and Organization: Asserts a clear thesis, and maintains focus throughout. Paragraphs are almost always internally focused and structured. Paragraphs are logically sequenced.\nDevelopment: Examples are developed and detailed; factual evidence is included when needed. Shows evidence of original thinking and critical thinking. Shows a sense of audience; may anticipate readers' questions or objections. Relates topic to self and/or to a larger social or intellectual context.\nReading: References and quotations are usually well chosen, and are discussed and responded to at some length. References and quotations are introduced, explained, and contextualized. Can integrate sources and personal experience or opinions, and may be able to synthesize two or more sources. Handles MLA conventions with reasonable accuracy.\nLanguage: Language is usually clear, fluent, and controlled; and might be manipulated for stylistic or argumentative effect. Has few sentence boundary problems and few lapses from correct usage or conventions.","Focus and Organization: Usually maintains clear focus; paragraphs are relevant to main point and internally focused.\nDevelopment: Approaches topic in a balanced manner, showing an understanding of multiple perspectives. Uses descriptive and factual examples. Demonstrates ability to relate to topic and to outside sources. Demonstrates attention to audience.\nReading: Uses sources (examples and quotations) to support ideas, though sources might not be adequately explained or introduced. Attempts to synthesize multiple sources or perspectives. Attempts to use standard conventions for citing sources.\nLanguage: Might express ideas using unidiomatic language or sophisticated language that lacks full control. Might contain errors in mechanics or patterns of errors.","Focus and Organization: Usually maintains focus. Main point or purpose might be implied rather than clearly stated. Might have good ideas, but has trouble organizing or keeping hold of them. Paragraphs are usually on topic but might exhibit lack of unity or coherence.\nDevelopment: Might approach topic simplistically. Might not consider, or tend to dismiss, conflicting views or information. Examples might consist of generalizations, too little specific detail, or some good detail but inconsistently used. Might exhibit basic level of engagement with audience and material.\nReading: Generally demonstrates having understood the readings or sources quoted. Might be overly dependent on sources. Might not connect source to overall point. Might not provide sufficient context for a source.\nLanguage: Might contain errors in correct usage, mechanics, or conventions of language.","Focus and Organization: Focus often vague or rambling. Often organized by associative thought, lacks a coherent line of argument from beginning to end. Might exhibit lack of paragraphing, or paragraphs might be significantly too long or too short.\nDevelopment: Might be very short (almost all writing less than 2 pages). Might exhibit very little original thinking. Might use little detail, or irrelevant detail. Might exhibit little sense of audience. Might exhibit very little engagement with material.\nReading: Sources might be misunderstood. Might choose inappropriate sources, quotations, or information. Might make no or very brief reference to sources OR might be overly dependent on sources. Might respond to a detail in a reading and not its main point.\nLanguage: Might contain significant error, such as in syntax, word choice, or sentence boundaries. Might demonstrate oral language. ESL errors might be present, but not to the extent of interfering with meaning.","Focus and Organization: Usually maintains focus. May have difficulty maintaining or clearly expressing focus because of language difficulties or limitations. Focus may be simplistic or very tightly controlled because of language limitations.\nDevelopment: May be undeveloped, short paragraphs, few details or extended arguments. May be developed in simplistic way. May be developed in more complex way, but some parts may be hard to understand or indicate other language problems.\nReading: May misread sources because of language and/or cultural knowledge limitations. May indicate understanding of readings, but be unable to paraphrase clearly or idiomatically. May summarize readings rather than integrate into an argument. May include short quotes with no context, or overuse long quotes.\nLanguage: May have errors that frequently interfere with meaning. May have error that does not interfere with meaning, but contains frequent unidiomatic syntax or word usage. Writing may sound translated. Grammar error may be inconsistent."]}]}};
 (function(){
 'use strict';
-var VERSION='v1',K_TASKS='conftasks_v1',K_READ='conftasks_reading_v1',K_SET='conftasks_set_v1',K_DRAFT='conftasks_draft_v1';
+var VERSION='v2',K_TASKS='conftasks_v1',K_READ='conftasks_reading_v1',K_SET='conftasks_set_v1',K_DRAFT='conftasks_draft_v1';
 var mem={},memOnly=false;
 function get(k,d){try{var v=localStorage.getItem(k);if(v)return JSON.parse(v);}catch(e){}return mem[k]?JSON.parse(mem[k]):d;}
 function put(k,v){var s=JSON.stringify(v);try{localStorage.setItem(k,s);delete mem[k];return true;}catch(e){mem[k]=s;memOnly=true;return false;}}
@@ -439,10 +790,27 @@ function readRec(id){var a=reading();return Object.prototype.hasOwnProperty.call
 function saveRead(id,r){var a=reading();a[id]=r;put(K_READ,a);}
 function sets(){return get(K_SET,{});}
 function setOne(k,v){var s=sets();s[k]=v;put(K_SET,s);}
-function draft(){return get(K_DRAFT,null);}
+function draft(){var d=get(K_DRAFT,null);if(d&&!d.items){d.items=[];d.seq=0;d.wk=CT.rid(8);}return d;}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function para(v){return esc(v).split('\n').join('<br>');}
 function $(i){return document.getElementById(i);}
+/* student work sits in this browser's file store, keyed task/file */
+var Store=(function(){
+  var db=null,mm={},dead=false;
+  function open(){return db||(db=new Promise(function(y,n){var q;try{q=indexedDB.open('conftasks_work',1);}catch(e){return n(e);}q.onupgradeneeded=function(){q.result.createObjectStore('f');};q.onsuccess=function(){y(q.result);};q.onerror=q.onblocked=function(){n(q.error||new Error('db'));};}));}
+  function tx(mode,f){return open().then(function(d){return new Promise(function(y,n){var t=d.transaction('f',mode),r=f(t.objectStore('f'));t.oncomplete=function(){y(r&&r.result);};t.onerror=t.onabort=function(){n(t.error||new Error('db'));};});});}
+  return {
+    put:async function(k,v){if(!dead)try{await tx('readwrite',function(s){return s.put(v,k);});return true;}catch(e){dead=true;memOnly=true;}mm[k]=v;return false;},
+    get:async function(k){if(mm[k])return mm[k];if(dead)return null;try{return await tx('readonly',function(s){return s.get(k);})||null;}catch(e){return null;}},
+    del:async function(k){delete mm[k];try{await tx('readwrite',function(s){return s.delete(k);});}catch(e){}},
+    wipe:async function(w){if(!w)return;Object.keys(mm).forEach(function(k){if(k.indexOf(w+'/')===0)delete mm[k];});try{await tx('readwrite',function(s){return s.delete(IDBKeyRange.bound(w+'/',w+'0'));});}catch(e){}}
+  };
+})();
+function mb(n){return n<1e6?Math.max(1,Math.round(n/1e3))+' KB':(n/1e6).toFixed(1)+' MB';}
+function mail(h){var a=document.createElement('a');a.href=h;document.body.appendChild(a);a.click();a.remove();}
+function mailto(to,sub,body){return 'mailto:'+(to||[]).join(',')+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body.replace(/\n/g,'\r\n'));}
+function fileBtn(id,label,sub,cls,extra){return '<label class="btn file '+(cls||'')+'" for="'+id+'">'+label+(sub?'<span>'+sub+'</span>':'')+'<input type="file" id="'+id+'" '+(extra||'')+'></label>';}
+var CANDIR='webkitdirectory' in document.createElement('input');
 function base(){return location.origin==='null'||location.protocol==='file:'?location.href.split('#')[0]:location.origin+location.pathname;}
 function plural(n,a,b){return n+' '+(n===1?a:(b||a+'s'));}
 function isAre(a){return a.readersIn===1?'is':'are';}
@@ -453,35 +821,39 @@ var sayT,sayAt=0;document.addEventListener('pointerdown',function(){if($('status
 function hush(){clearTimeout(sayT);$('status').textContent='';$('status').className='status';}
 function go(h){if(location.hash==='#'+h)route();else location.hash=h;}
 function typeWord(t){return t.type==='norm'?'Norming':'Scoring';}
+function kindLine(t,more){var w=typeWord(t),x=(String(t.name).indexOf(w)===0?'':w)+(more||'');return x?'<p class="step">'+x.replace(/^, (.)/,function(a,c){return c.toUpperCase();})+'</p>':'';}
 function slug(s){return String(s||'task').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)||'task';}
-function download(name,text,mime){var b=new Blob([text],{type:mime||'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);}
+function download(name,text,mime){var b=text instanceof Blob?text:new Blob([text],{type:mime||'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);}
 async function copy(text,ok){
   try{await navigator.clipboard.writeText(text);say(ok);return true;}catch(e){}
   var t=document.createElement('textarea');t.value=text;t.setAttribute('aria-label','Text to copy');document.body.appendChild(t);t.select();var y=false;try{y=document.execCommand('copy');}catch(e){}t.remove();
   if(y)say(ok);else{var h=$('copyfall');if(h){h.innerHTML='<label for="cf">Select this and copy it</label><textarea id="cf" readonly rows="6">'+esc(text)+'</textarea>';$('cf').focus();$('cf').select();}say('This browser blocked the copy. The text is on the page, selected and ready to copy.');}return y;
 }
-function draw(title,html){var a=$('app');a.innerHTML=html;document.title=title+' | Confluence Tasks '+VERSION;var h=a.querySelector('h1');if(h){h.tabIndex=-1;try{h.focus({preventScroll:true});}catch(e){}}window.scrollTo(0,0);if(memOnly)a.insertAdjacentHTML('afterbegin','<p class="warn">This browser is not letting the page save. Your work lasts only until you close this tab. Save a file before you leave.</p>');}
+var urls=[];
+function draw(title,html){urls.splice(0).forEach(function(x){URL.revokeObjectURL(x);});var a=$('app');a.innerHTML=html;document.title=title+' | Confluence Tasks '+VERSION;var h=a.querySelector('h1');if(h){h.tabIndex=-1;try{h.focus({preventScroll:true});}catch(e){}}window.scrollTo(0,0);if(memOnly)a.insertAdjacentHTML('afterbegin','<p class="warn">This browser is not letting the page save. Your work lasts only until you close this tab. Save a file before you leave.</p>');}
 function redraw(fn,id){var y=window.scrollY;fn();var e=id&&$(id);if(e)e.focus({preventScroll:true});window.scrollTo(0,y);}
 
 /* ================= HOME ================= */
 function home(){
   var T=tasks(),ids=Object.keys(T).sort(function(a,b){return(T[b].at||0)-(T[a].at||0);}),R=reading(),rids=Object.keys(R).filter(function(id){return R[id].me!=null&&!R[id].self;});
   var d=draft(),h='<div class="band" aria-hidden="true"><svg viewBox="0 0 600 150" preserveAspectRatio="none" focusable="false"><path fill="#0d3322" d="M0 0h600v150H0z"/><path fill="#2f7d8c" d="M0 8C140 14 220 60 330 66s180-6 270-2v52c-90-6-190 6-290-6S140 40 0 44z"/><path fill="#d9a53a" d="M0 146c130-4 200-40 300-50s200 16 300 12V74c-100 2-210-14-310-4S130 108 0 112z"/><path fill="#f3ead2" d="M330 78c90-6 180 6 270 4v14c-90 4-190-8-270-18z"/></svg></div>';
-  h+='<h1>Set up norming or scoring</h1><p class="lead">Bring a rubric and a list of student work. Your readers get one link. Their scores come back to you.</p>';
+  h+='<h1>Set up norming or scoring</h1><p class="lead">Browse for the student work, pick a rubric, and name your readers. Their scores come back to you.</p>';
   h+='<div class="stack"><button class="btn big" data-act="new" data-type="norm">Set up norming<span>Everyone reads the same pieces, then you compare</span></button><button class="btn big" data-act="new" data-type="score">Set up scoring<span>Readers share out the work and record real scores</span></button></div>';
-  if(d&&d.name!=null)h+='<p class="note">You have a setup in progress'+(d.name?': <strong>'+esc(d.name)+'</strong>':'')+'. <button class="link" data-act="resume">Go on with it</button></p>';
+  if(d&&started(d))h+='<p class="note">You have a setup in progress'+': <strong>'+esc(d.name||'no name yet')+'</strong>'+(d.items.length?', '+plural(d.items.length,'piece'):'')+'. <button class="link" data-act="resume">Go on with it</button></p>';
   if(rids.length){h+='<h2>Tasks you are reading for</h2><ul class="rows">';rids.forEach(function(id){h+='<li><a class="row" href="#read/'+id+'"><strong>'+esc(R[id].task.name)+'</strong><span>Reading as '+esc(R[id].task.readers[R[id].me].n)+'</span></a></li>';});h+='</ul>';}
   h+='<h2>Your tasks</h2>';
   if(!ids.length)h+='<p>None on this device yet. Each task you set up stays here with its rubric, its scores and its agreed scores.</p>';
   else{h+='<ul class="rows">';ids.forEach(function(id){var t=T[id],a=CT.analyse(t);h+='<li><a class="row" href="#task/'+id+'/'+(t.done?'results':'scores')+'"><strong>'+esc(t.name)+'</strong><span>'+typeWord(t)+', '+plural(t.work.length,'piece')+'. '+(t.done?'Finished.':a.readersIn+' of '+a.readersDue+' readers '+isAre(a)+' done.')+'</span></a></li>';});h+='</ul>';}
-  h+='<h2>More</h2><div class="btns"><label class="btn ghost file" for="anyfile">Open a Confluence file<input type="file" id="anyfile" accept=".json,application/json,text/plain"></label>'+(ids.length?'<button class="btn ghost" data-act="archive">Save an archive of all tasks</button>':'')+'<button class="btn ghost" data-act="sample">Try the sample task</button></div>';
-  h+='<p class="small">A Confluence file is a task, a reader\u2019s scores or an archive. Any of the three opens here.</p><div id="copyfall"></div>';
+  h+='<h2>More</h2><div class="btns">'+fileBtn('anyfile','Open a Confluence file','','ghost')+(ids.length?'<button class="btn ghost" data-act="archive">Save an archive of all tasks</button>':'')+'<button class="btn ghost" data-act="sample">Try the sample task</button></div>';
+  h+='<p class="small">A Confluence file is the student work file, a task, a reader\u2019s scores or an archive. Any of them opens here.</p><div id="copyfall"></div>';
   draw('Home',h);
 }
 
 /* ================= SETUP ================= */
 var SCALES=[['4 Exemplary\n3 Proficient\n2 Developing\n1 Beginning\n0 Absent','0 to 4: Absent, Beginning, Developing, Proficient, Exemplary'],['4 Exemplary\n3 Proficient\n2 Developing\n1 Beginning','1 to 4: Beginning, Developing, Proficient, Exemplary'],['3 Meets or exceeds\n2 Partially meets\n1 Does not meet','1 to 3: Does not meet, Partially meets, Meets or exceeds'],['6\n5\n4\n3\n2\n1','1 to 6, numbers only'],['1 Yes\n0 No','Yes or no']];
-function blank(type){return {type:type||'norm',step:1,name:'',rmode:'saved',rkey:type==='score'?'placement':'reading',ptext:'',prub:null,tlines:'',tscale:SCALES[0][0],tcustom:'',tna:false,rubTitle:'',rubUrl:'',work:'',folder:'',known:'',readers:'',per:'2',split:'',fin:'',skip:{},email:sets().email||'',due:'',note:''};}
+function autoName(type){var b=(type==='norm'?'Norming, ':'Scoring, ')+new Date().toLocaleDateString('en-US',{month:'long',year:'numeric'}),T=tasks(),n=b,i=2,has=function(x){return Object.keys(T).some(function(k){return T[k].name===x;});};while(has(n))n=b+' ('+(i++)+')';return n;}
+function blank(type){type=type||'norm';var n=autoName(type);return {type:type,step:1,name:n,auto:n,wk:CT.rid(8),items:[],seq:0,rmode:'saved',rkey:type==='score'?'placement':'reading',ptext:'',prub:null,tlines:'',tscale:SCALES[0][0],tcustom:'',tna:false,rubTitle:'',rubUrl:'',work:'',folder:'',known:'',readers:'',per:'2',split:'',fin:'',skip:{},email:sets().email||'',due:'',note:''};}
+function started(d){return d.step>1||d.items.length||(d.name&&d.name!==d.auto);}
 function savedRubrics(){var o=[];Object.keys(RUBRICS).forEach(function(k){o.push({k:k,r:RUBRICS[k]});});var T=tasks(),seen={};Object.keys(T).forEach(function(id){var r=T[id].rub;if(!r.key){var s=CT.rubSig(r);if(!seen[s]){seen[s]=1;o.push({k:'t:'+id,r:r,past:1});}}});return o;}
 function draftRubric(d){
   if(d.rmode==='saved'){var x=savedRubrics().filter(function(z){return z.k===d.rkey;})[0];return x?x.r:null;}
@@ -490,7 +862,12 @@ function draftRubric(d){
   if(!L.length||sc.levels.length<2)return null;return {title:d.rubTitle||'Typed rubric',levels:sc.levels,na:!!(d.tna||sc.na),url:CT.safeUrl(d.rubUrl),lines:L.slice(0,40).map(function(n){return{n:n.slice(0,160),d:null};})};
 }
 function isPlacement(r){return !!r&&r.key==='placement';}
-function draftReaders(d){var seen={};return String(d.readers||'').split(/\r?\n|,/).map(function(s){return s.trim().slice(0,60);}).filter(function(s){if(!s||seen[s.toLowerCase()])return false;seen[s.toLowerCase()]=1;return true;});}
+function draftPeople(d){return CT.parsePeople(d.readers);}
+function draftReaders(d){return draftPeople(d).map(function(p){return p.n;});}
+/* everything on the list: browsed pieces first, then typed codes */
+function workOf(d){var w=CT.parseWork(d.work),have={},o=d.items.map(function(it){have[it.id.toLowerCase()]=1;return {id:it.id,fs:it.files.map(function(f){return {k:f.k,kind:f.kind};})};});w.work.forEach(function(x){if(have[x.id.toLowerCase()])w.dup.push(x.id);else o.push(x);});return {work:o,typed:w.work,dup:w.dup,warn:w.warn};}
+function itemState(it){var c=it.files.some(function(f){return f.kind!=='text'||f.pics;});return c?'cant':it.files.some(function(f){return f.n;})?'covered':'none';}
+function cantOf(d){return d.items.filter(function(it){return itemState(it)==='cant'&&!it.seen;});}
 function stepHead(d,n,t){return '<p class="step">'+(n===1?'Setup':d.type==='norm'?'Norming setup':'Scoring setup')+', step '+n+' of 4</p><h1>'+t+'</h1>';}
 function field(id,label,hint,ctl){return '<div class="field"><label for="'+id+'">'+label+'</label>'+(hint?'<p class="hint" id="'+id+'h">'+hint+'</p>':'')+ctl+'</div>';}
 function inp(id,v,type,extra){return '<input id="'+id+'" type="'+(type||'text')+'" value="'+esc(v)+'" autocomplete="off" '+(extra||'')+'>';}
@@ -502,14 +879,15 @@ function setup(){
   var h='';
   if(d.step===1){
     h=stepHead(d,1,'What are you setting up?')+'<fieldset><legend>Kind of task</legend>'+radio('type','norm',d.type,'Norming','Everyone reads the same pieces. You compare scores and agree.')+radio('type','score',d.type,'Scoring','Readers share out the work and record real scores.')+'</fieldset>';
-    h+=field('name','Name of the task','Readers see this. For example: Spring 2027 portfolio norming.',inp('name',d.name,'text','aria-describedby="nameh" maxlength="120"'));
+    h+=field('name','Name of the task','Readers see this. Change it if you like.',inp('name',d.name,'text','aria-describedby="nameh" maxlength="120"'));
     h+=nav(d,'next','Next: the rubric');
   }else if(d.step===2){
     var S=savedRubrics();
-    h=stepHead(d,2,'Which rubric?')+'<fieldset><legend>Where the rubric comes from</legend>'+radio('rmode','saved',d.rmode,'Use a saved rubric','MassBay rubrics, and any you used before.')+radio('rmode','paste',d.rmode,'Paste a rubric table','Copy the table in Word, Docs or Sheets.')+radio('rmode','type',d.rmode,'Type what gets scored','A short list and a scale.')+'</fieldset>';
+    h=stepHead(d,2,'Which rubric?')+'<fieldset><legend>Where the rubric comes from</legend>'+radio('rmode','saved',d.rmode,'Use a saved rubric','MassBay rubrics, and any you used before.')+radio('rmode','paste',d.rmode,'Bring in a rubric','Browse for the file, or paste the table.')+radio('rmode','type',d.rmode,'Type what gets scored','A short list and a scale.')+'</fieldset>';
     if(d.rmode==='saved'){h+=field('rkey','Saved rubric','','<select id="rkey">'+S.map(function(x){return '<option value="'+esc(x.k)+'"'+(x.k===d.rkey?' selected':'')+'>'+esc(x.r.title)+(x.past?' (used before)':'')+'</option>';}).join('')+'</select>');}
     else if(d.rmode==='paste'){
-      h+=field('ptext','Paste the table here','Select the whole table, copy it, then paste. The level names go across the top and what gets scored goes down the side.',area('ptext',d.ptext,5,'aria-describedby="ptexth"'));
+      h+=fileBtn('rubfile','Browse for the rubric file','Word, Excel or CSV','big')+'<p id="rubsay" role="status"></p>';
+      h+=field('ptext','Or paste the table here','Select the whole table, copy it, then paste. The level names go across the top and what gets scored goes down the side.',area('ptext',d.ptext,5,'aria-describedby="ptexth"'));
       h+='<div class="btns"><button class="btn ghost" data-act="readtable">Read the table</button></div>';
     }else{
       h+=field('tlines','What gets scored','One per line. For a single score, type Overall score.',area('tlines',d.tlines,4,'aria-describedby="tlinesh"'));
@@ -520,18 +898,21 @@ function setup(){
     if(d.rmode!=='saved'){h+=field('rubTitle','Name of the rubric','',inp('rubTitle',d.rubTitle));h+=field('rubUrl','Link to the full rubric (optional)','Readers can open it while they score.',inp('rubUrl',d.rubUrl,'url','aria-describedby="rubUrlh" inputmode="url"'));}
     h+='<div id="rubshow">'+rubShow(d)+'</div>'+nav(d,'next','Next: the student work');
   }else if(d.step===3){
-    var w=CT.parseWork(d.work),r=draftRubric(d),sig=r?CT.rubSig(r):'',past=pastAnchors(sig);
-    h=stepHead(d,3,'Which student work?')+'<p class="note">The work itself stays in your Drive or Blackboard. Use ID codes here. Don\u2019t put in student names or writing.</p>';
-    h+=field('work','ID codes','One per line, or a range such as A-1 to A-20. You can add a link after a code.',area('work',d.work,7,'aria-describedby="workh"'));
+    var w=workOf(d),r=draftRubric(d),sig=r?CT.rubSig(r):'',past=pastAnchors(sig);
+    h=stepHead(d,3,'Add the student work')+'<div id="drop" class="drop">'+fileBtn('workfile','Browse for student work','Choose as many files as you like','big','multiple')+'<p>Word, PDF, text, photos, or the ZIP file you download from Blackboard.<span class="mouse"> You can also drop files or folders here.</span></p></div>';
+    h+='<p id="busy" role="status"></p><div id="got">'+gotShow(d)+'</div>';
+    h+='<details'+(d.work||d.folder?' open':'')+'><summary>Other ways to add work</summary>'+(CANDIR?'<div class="btns">'+fileBtn('workdir','Choose a whole folder','','ghost','webkitdirectory multiple')+'</div>':'');
+    h+='<p>Keeping the work somewhere else, or on paper? List its codes, and readers will look for them there.</p>'+field('work','ID codes','One per line, or a range such as A-1 to A-20. You can add a link after a code. Don\u2019t use student names.',area('work',d.work,5,'aria-describedby="workh"'));
     h+='<div id="workshow">'+workShow(w)+'</div>';
-    h+=field('folder','Link to the folder with the work (optional)','Share the folder with your readers first. They open it from the task.',inp('folder',d.folder,'url','aria-describedby="folderh" inputmode="url"'));
+    h+=field('folder','Link to the folder with that work','Share the folder with your readers first. They open it from the task.',inp('folder',d.folder,'url','aria-describedby="folderh" inputmode="url"'))+'</details>';
     h+='<details'+(d.known?' open':'')+'><summary>Add known scores, also called anchors (optional)</summary><p>Have pieces that already have agreed scores? Every reader will read them without being told, and you will see how close each reader came.</p>';
     if(past.length)h+=field('pastsel','From one of your past tasks with this rubric','','<select id="pastsel">'+past.map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+' ('+plural(p.n,'piece')+')</option>';}).join('')+'</select>')+'<div class="btns"><button class="btn ghost" data-act="pullanchors">Add these pieces and scores</button></div>';
     h+=field('known','Known scores','One piece per line: '+(r?esc('A-1: '+r.lines.map(function(_,i){return r.levels[Math.min(i%2,r.levels.length-1)].v;}).join(', ')):'A-1: 3, 4, 2')+(r&&r.lines.length>1?'. Give the scores in rubric order: '+esc(r.lines.map(function(l){return l.n;}).join(', ')):'')+'.',area('known',d.known,4,'aria-describedby="knownh"'))+'</details>';
     h+=nav(d,'next','Next: the readers');
   }else{
     var r4=draftRubric(d),pl=isPlacement(r4);
-    h=stepHead(d,4,'Who is reading?')+field('readers','Readers','One name per line. Initials or numbers work too. Everyone who opens the link sees this list.',area('readers',d.readers,6,'aria-describedby="readersh"'));
+    var last=sets().readers||'',ln=CT.parsePeople(last).length;
+    h=stepHead(d,4,'Who is reading?')+(ln&&!d.readers.trim()?'<div class="btns"><button class="btn big" data-act="lastreaders">Use the '+plural(ln,'reader')+' from last time</button></div>':'')+field('readers','Readers','One name per line. Or paste an address list from an email, and the names and addresses both come in. Readers see the names, never the addresses.',area('readers',d.readers,6,'aria-describedby="readersh"'));
     h+=field('email','Email address where scores should come','Yours, most likely. Readers get a button that opens an email to this address.',inp('email',d.email,'email','aria-describedby="emailh" inputmode="email"'));
     if(d.type==='score'){
       h+=field('per','How many readers for each piece?','','<select id="per">'+[['1','One reader'],['2','Two readers'],['3','Three readers'],['0','Every reader reads every piece']].map(function(x){return '<option value="'+x[0]+'"'+(d.per===x[0]?' selected':'')+'>'+x[1]+'</option>';}).join('')+'</select>');
@@ -544,7 +925,7 @@ function setup(){
     h+=field('due','Finish by (optional)','',inp('due',d.due,'date'));
     h+=field('note','Note to readers (optional)','',area('note',d.note,3));
     h+='<div id="skips">'+skipShow(d)+'</div>';
-    h+=nav(d,'make','Make the reader link');
+    h+=nav(d,'make','Next: send it');
   }
   draw('Setup, step '+d.step,h);
 }
@@ -561,30 +942,34 @@ function rubShow(d){
 }
 function rubFull(r){return r.lines.map(function(l){return '<h3>'+esc(l.n)+'</h3>'+(l.d?'<dl>'+r.levels.map(function(v,i){return l.d[i]?'<dt>'+esc((v.v+' '+v.n).trim())+'</dt><dd>'+para(l.d[i])+'</dd>':'';}).join('')+'</dl>':'<p>No descriptions.</p>');}).join('');}
 function workShow(w){
-  if(!w.work.length)return '';var ids=w.work.map(function(x){return x.id;}),h='<p><strong>'+plural(ids.length,'piece')+':</strong> '+esc(ids.length>14?ids.slice(0,8).join(', ')+' and on to '+ids[ids.length-1]:ids.join(', '))+'.'+(w.work.some(function(x){return x.url;})?' '+plural(w.work.filter(function(x){return x.url;}).length,'link')+' found.':'')+'</p>';
+  if(!w.typed.length)return '';var ids=w.typed.map(function(x){return x.id;}),h='<p><strong>'+plural(ids.length,'piece')+':</strong> '+esc(ids.length>14?ids.slice(0,8).join(', ')+' and on to '+ids[ids.length-1]:ids.join(', '))+'.'+(w.typed.some(function(x){return x.url;})?' '+plural(w.typed.filter(function(x){return x.url;}).length,'link')+' found.':'')+'</p>';
   if(w.dup.length)h+='<p>Listed twice, kept once: '+esc(w.dup.slice(0,8).join(', '))+'.</p>';
   if(w.warn.length)h+='<div class="warn"><p><strong>These look like student names or ID numbers:</strong> '+esc(w.warn.slice(0,5).join(', '))+(w.warn.length>5?' and '+(w.warn.length-5)+' more':'')+'. They can\u2019t go to readers or into this app.</p><button class="btn" data-act="codes">Replace them with codes and save me the key</button></div>';
   return h;
 }
 function shareShow(d){
-  var n=draftReaders(d),w=CT.parseWork(d.work).work,kn=0;if(!n.length||!w.length)return '';
+  var n=draftReaders(d),w=workOf(d).work,kn=0;if(!n.length||!w.length)return '';
   if(d.type==='norm'||d.per==='0')return '<p class="note">'+plural(n.length,'reader')+', each reading all '+w.length+' pieces.</p>';
   var r=draftRubric(d);if(r)kn=Object.keys(CT.parseKnown(d.known,r).known).length;var live=w.length-kn,tot=live*(+d.per),a=Math.floor(tot/n.length),b=Math.ceil(tot/n.length);
   if(n.length<+d.per)return '<p class="warn">You need at least '+d.per+' readers for this.</p>';
   return '<p class="note">'+plural(n.length,'reader')+', about '+(a===b?a:a+' or '+b)+' pieces each'+(kn?', plus '+plural(kn,'piece')+' with known scores':'')+'.</p>';
 }
 function skipShow(d){
-  var names=draftReaders(d);if(!names.length||d.type!=='score')return '';
-  return '<details'+(Object.keys(d.skip||{}).some(function(k){return d.skip[k];})?' open':'')+'><summary>Keep readers away from their own students (optional)</summary><p>Type the codes a reader should not get, such as A-4, A-9. A letter alone, such as B, covers every code that starts with it.</p>'+names.map(function(n,i){return field('skip'+i,esc(n)+' should not read','',inp('skip'+i,(d.skip||{})[n]||'','text','data-skip="'+esc(n)+'"'));}).join('')+'</details>';
+  var names=draftReaders(d);if(!names.length||d.type!=='score')return '';var it=d.items,open=Object.keys(d.skip||{}).some(function(k){return d.skip[k];});
+  return '<details'+(open&&!it.length?' open':'')+'><summary>Keep readers away from their own students (optional)</summary>'+(it.length?'<p>Open a reader\u2019s name and tick the files they should not get. Only you see the file names.</p>'+names.map(function(n,i){var on=String((d.skip||{})[n]||'').split(', ');return '<details class="inner"><summary>'+esc(n)+(on[0]?', '+plural(on.length,'piece')+' kept away':'')+'</summary>'+it.map(function(x,j){return '<label class="check"><input type="checkbox" data-skipbox="'+esc(n)+'" value="'+esc(x.id)+'"'+(on.indexOf(x.id)>=0?' checked':'')+'><span>'+esc(x.label)+', '+esc(x.id)+'</span></label>';}).join('')+'</details>';}).join(''):
+    '<p>Type the codes a reader should not get, such as A-4, A-9. A letter alone, such as B, covers every code that starts with it.</p>'+names.map(function(n,i){return field('skip'+i,esc(n)+' should not read','',inp('skip'+i,(d.skip||{})[n]||'','text','data-skip="'+esc(n)+'"'));}).join(''))+'</details>';
 }
 function pastAnchors(sig){var T=tasks(),o=[];Object.keys(T).forEach(function(id){var t=T[id];if(t.sample||CT.rubSig(t.rub)!==sig)return;var n=anchorsOf(t).length;if(n)o.push({id:id,name:t.name,n:n});});return o;}
 function anchorsOf(t){var a=CT.analyse(t),o=[];a.items.forEach(function(it){var ok=it.fin.every(function(f){return f.v!=null&&(f.how==='set'||(f.how==='match'&&it.rd.length>1));});if(ok&&(t.type==='norm'||it.fin.some(function(f){return f.how==='set';})||t.work[it.i].chk))o.push({id:it.id,url:t.work[it.i].url||'',v:it.fin.map(function(f){return f.v;})});});return o;}
 function pull(){ // read the form into the draft
   var d=draft();if(!d)return null;var g=function(id){var e=$(id);return e?e.value:undefined;};
   ['name','ptext','tlines','tscale','tcustom','rubTitle','rubUrl','work','folder','known','readers','per','split','fin','email','due','note','rkey'].forEach(function(k){var v=g(k);if(v!==undefined)d[k]=v;});
-  var q=document.querySelector('input[name=type]:checked');if(q){if(q.value!==d.type&&!d.touchedRub)d.rkey=q.value==='score'?'placement':'reading';d.type=q.value;}
+  var q=document.querySelector('input[name=type]:checked');if(d.step!==1)q=null;if(q){if(q.value!==d.type&&!d.touchedRub)d.rkey=q.value==='score'?'placement':'reading';d.type=q.value;}
   q=document.querySelector('input[name=rmode]:checked');if(q)d.rmode=q.value;if($('tna'))d.tna=$('tna').checked;
   if($('rkey'))d.touchedRub=1;
+  if(d.step===1&&q&&d.name===d.auto){d.auto=d.name=autoName(q.value);}
+  if($('okcant')){d.items.forEach(function(it){if(itemState(it)==='cant')it.okd=$('okcant').checked?1:0;});}
+  var sb=document.querySelectorAll('[data-skipbox]');if(sb.length){d.skip={};sb.forEach(function(e){if(e.checked){var n=e.dataset.skipbox;d.skip[n]=(d.skip[n]?d.skip[n]+', ':'')+e.value;}});}
   document.querySelectorAll('[data-skip]').forEach(function(e){d.skip=d.skip||{};d.skip[e.getAttribute('data-skip')]=e.value;});
   if(d.prub){document.querySelectorAll('[data-lv]').forEach(function(e){d.prub.levels[+e.dataset.lv].v=e.value.trim();});document.querySelectorAll('[data-ln]').forEach(function(e){d.prub.levels[+e.dataset.ln].n=e.value.trim();});document.querySelectorAll('[data-rl]').forEach(function(e){if(d.prub.lines[+e.dataset.rl])d.prub.lines[+e.dataset.rl].n=e.value.trim();});if($('pna'))d.prub.na=$('pna').checked;}
   put(K_DRAFT,d);return d;
@@ -592,11 +977,11 @@ function pull(){ // read the form into the draft
 function fail(msg,id){var e=$('err');e.textContent=msg;var f=id&&$(id);if(f){f.setAttribute('aria-invalid','true');f.focus();}else e.scrollIntoView&&e.scrollIntoView({block:'center'});return false;}
 function check(d){
   if(d.step===1){if(!d.name.trim())return fail('Give the task a name.','name');return true;}
-  if(d.step===2){if(d.rmode==='paste'&&!d.prub){if(d.ptext.trim()&&readTable(d))d=draft();else return fail('Paste the rubric table first.','ptext');redraw(setup);return fail('Check the rubric, then press Next.','lv0');}
+  if(d.step===2){if(d.rmode==='paste'&&!d.prub){if(d.ptext.trim()&&readTable(d))d=draft();else return fail('Browse for the rubric file, or paste its table.','ptext');redraw(setup);return fail('Check the rubric, then press Next.','lv0');}
     var r=draftRubric(d);if(!r)return fail(d.rmode==='type'?'List at least one thing to score, and at least two levels.':'Pick a rubric.',d.rmode==='type'?'tlines':'rkey');
     var vs=r.levels.map(function(l){return l.v;});if(vs.some(function(v){return !v;})||new Set(vs).size<vs.length)return fail('Each level needs its own number.','lv0');if(r.lines.some(function(l){return !l.n;}))return fail('Each line needs a name, or remove it.');if(r.levels.length>12)return fail('Use 12 levels or fewer.');
     if(d.rubUrl&&d.rmode!=='saved'&&!CT.safeUrl(d.rubUrl))return fail('That rubric link does not look right. It should start with https://.','rubUrl');return true;}
-  if(d.step===3){var w=CT.parseWork(d.work);if(!w.work.length)return fail('List at least one ID code.','work');if(w.warn.length)return fail('Replace the student names or ID numbers with codes first.','work');if(d.folder&&!CT.safeUrl(d.folder))return fail('That folder link does not look right. It should start with https://.','folder');
+  if(d.step===3){if(busy)return fail('Still reading the files. Try again in a moment.');var w=workOf(d);if(!w.work.length)return fail('Browse for the student work first.','workfile');if(cantOf(d).some(function(it){return !it.okd;}))return fail('Look at the pieces the app can\u2019t check, then tick the box.','okcant');if(w.warn.length)return fail('Replace the student names or ID numbers with codes first.','work');if(d.folder&&!CT.safeUrl(d.folder))return fail('That folder link does not look right. It should start with https://.','folder');
     var k=CT.parseKnown(d.known,draftRubric(d));if(k.bad.length)return fail('I could not read this known score: '+k.bad[0]+'. It needs a code, a colon, and one score for each rubric line.','known');
     var ids=w.work.map(function(x){return x.id.toLowerCase();}),miss=Object.keys(k.known).filter(function(x){return ids.indexOf(x.toLowerCase())<0;});if(miss.length)return fail('Known score for '+miss[0]+', but that code is not in your list.','known');return true;}
   var n=draftReaders(d);if(!n.length)return fail('Add at least one reader.','readers');if(d.type==='score'&&+d.per>n.length)return fail('You need at least '+d.per+' readers, or fewer readers for each piece.','readers');
@@ -606,39 +991,57 @@ function readTable(d,rows){
   try{var r=CT.rowsToRubric(rows||CT.textToRows(d.ptext));d.prub=r;put(K_DRAFT,d);return true;}catch(e){return false;}
 }
 function make(){
-  var d=pull();if(!check(d))return;var r=CT.clone(draftRubric(d)),w=CT.parseWork(d.work).work,names=draftReaders(d),k=CT.parseKnown(d.known,r).known,known={};
+  var d=pull();if(!check(d))return;var r=CT.clone(draftRubric(d)),w=workOf(d).work,ppl=draftPeople(d),names=draftReaders(d),k=CT.parseKnown(d.known,r).known,known={};
   Object.keys(k).forEach(function(id){var i=w.findIndex(function(x){return x.id.toLowerCase()===id.toLowerCase();});if(i>=0){known[i]=k[id];if(d.type==='score')w[i].chk=1;}});
-  var pl=isPlacement(r),t={v:1,id:CT.rid(8),type:d.type,name:d.name.trim(),due:d.due||'',note:d.note.trim(),email:CT.safeMail(d.email),made:Date.now(),rub:r,work:w,folder:CT.safeUrl(d.folder),readers:names.map(function(n){return{n:n};}),per:d.type==='norm'?0:+d.per,split:d.split||(pl?'name':'2'),fin:d.fin||(pl?'settle':'avg'),skip:{},known:known,agreed:{},got:{},rev:1};
+  var pl=isPlacement(r),t={v:1,id:CT.rid(8),type:d.type,name:d.name.trim(),due:d.due||'',note:d.note.trim(),email:CT.safeMail(d.email),made:Date.now(),rub:r,work:w,folder:CT.safeUrl(d.folder),readers:ppl,per:d.type==='norm'?0:+d.per,split:d.split||(pl?'name':'2'),fin:d.fin||(pl?'settle':'avg'),skip:{},known:known,agreed:{},got:{},rev:1};
   names.forEach(function(n,i){if(d.type==='score'&&d.skip&&d.skip[n])t.skip[i]=d.skip[n];});
+  if(d.items.length){t.wk=d.wk;t.items=d.items;}
   var a=CT.assign(t);t.asg=a.asg;if(a.short.length)return fail('Not enough readers can take '+a.short.slice(0,4).join(', ')+'. Loosen who should not read what.');
-  if(t.email)setOne('email',t.email);saveTask(t);put(K_DRAFT,null);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}
-  go('task/'+t.id+'/send');setTimeout(function(){say('The task is ready. Next, send it to your readers.');},300);
+  if(t.email)setOne('email',t.email);setOne('readers',d.readers);saveTask(t);put(K_DRAFT,null);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}
+  go('task/'+t.id+'/send');setTimeout(function(){say('The task is ready. Next, send it.');},300);
 }
 
 /* ================= COORDINATOR: ONE TASK ================= */
 var TABS=[['send','Send'],['scores','Scores in'],['results','Results'],['save','Save']];
 function taskHead(t,tab){
-  var a=CT.analyse(t),h='<p class="step">'+typeWord(t)+(t.sample?', sample data':'')+(t.done?', finished':'')+'</p><h1>'+esc(t.name)+'</h1>';
+  var a=CT.analyse(t),h=kindLine(t,(t.sample?', sample data':'')+(t.done?', finished':''))+'<h1>'+esc(t.name)+'</h1>';
   h+='<nav class="tabs" aria-label="This task">'+TABS.map(function(x){return '<a href="#task/'+t.id+'/'+x[0]+'"'+(x[0]===tab?' aria-current="page"':'')+'>'+x[1]+'</a>';}).join('')+'</nav>';
   if(t.sample)h+='<p class="warn">This is a sample. The scores are made up, and no student work stands behind it.</p>';
   return {h:h,a:a};
 }
 async function taskView(id,tab){
   var t=task(id);if(!t){draw('Not found','<h1>That task isn\u2019t in this browser</h1><p>Tasks stay in the browser where you set them up. If you saved an archive file, open it here.</p>'+openFile());return;}
-  if(tab==='send')return sendTab(t);if(tab==='results')return resultsTab(t);if(tab==='save')return saveTab(t);return scoresTab(t);
+  if(tab==='send')return t.wk?sendWork(t):sendTab(t);if(tab==='results')return resultsTab(t);if(tab==='save')return saveTab(t);return scoresTab(t);
 }
-function openFile(){return '<div class="btns"><label class="btn file" for="anyfile">Open a Confluence file<input type="file" id="anyfile" accept=".json,application/json,text/plain"></label><a class="btn ghost" href="#home">Home</a></div>';}
+function openFile(){return '<div class="btns">'+fileBtn('anyfile','Open a Confluence file')+'<a class="btn ghost" href="#home">Home</a></div>';}
 async function inviteOf(t){
   var link=base()+'#t='+await CT.pack(CT.toPublic(t)),long=link.length>CT.LINK_MAX,brief=null;
   if(long&&!t.rub.key&&t.rub.lines.some(function(l){return l.d;})){brief=base()+'#t='+await CT.pack(CT.toPublic(t,{brief:1}));if(brief.length>CT.LINK_MAX)brief=null;}
   return {link:link,long:long,brief:brief};
 }
-function inviteText(t,link,asFile){
-  var due=dueText(t.due),L=['You\u2019re reading for: '+t.name+(due?'. Please finish by '+due+'.':'.'),''];
-  if(asFile)L.push('1. Save the attached task file.','2. Open '+base()+' and press Open a Confluence file. Choose the task file.','3. Tap your name and score one piece at a time.');
-  else L.push('1. Open this link: '+link,'2. Tap your name.','3. Score one piece at a time.');
-  L.push('4. At the end, press Email my scores, then press Send in your email.','','You don\u2019t need an account. Stay in the same browser until you finish, because your scores are kept there.');
+function inviteText(t,link,how){ // how: '' a link, 'file' a v1 task file, 'pack' work attached, 'url' work in Drive, 'again' work already sent
+  var due=dueText(t.due),L=['You\u2019re reading for: '+t.name+(due?'. Please finish by '+due+'.':'.'),''],n=1,s=function(x){L.push((n++)+'. '+x);},f=packName(t),blind=how&&how!=='file'&&!link;
+  if(how==='pack')L.push('The student work file is attached: '+f,'');
+  if(how==='file')s('Save the attached task file.');
+  if(how==='pack')s('Save the attached file. On an iPhone, press and hold it, then choose Save to Files.');
+  if(how==='url')s('Download the student work file: '+t.packurl);
+  if(how==='file'){s('Open '+base()+' and press Open a Confluence file. Choose the task file.');s('Tap your name and score one piece at a time.');}
+  else if(blind){s('Open '+base()+'#open');s('Press Open the student work file, and choose the file you saved. Then tap your name.');s('Read and score one piece at a time.');}
+  else{s('Open this link: '+link);s('Tap your name.');if(how==='pack'||how==='url')s('Press Open the student work file, and choose the file you saved.');s(how&&how!=='again'?'Read and score one piece at a time.':'Score one piece at a time.');}
+  s('At the end, press Email my scores, then press Send in your email.');
+  if(how==='again')L.push('','The student work file you already have still works.');
+  L.push('','You don\u2019t need an account. Stay in the same browser until you finish, because your scores are kept there.');
+  if(how==='pack'||how==='url')L.push('Please don\u2019t pass the student work on, and delete the file when you\u2019ve finished.');
   if(t.type==='norm')L.push('Please score on your own before we talk.');return L.join('\n');
+}
+function packName(t){return slug(t.name)+'-student-work.zip';}
+function addrs(t){return t.readers.filter(function(r){return r.e;}).map(function(r){return r.e;});}
+function sendTail(t){
+  var h='';
+  h+='<h2>See it as a reader</h2><div class="btns"><a class="btn ghost" href="#read/'+t.id+'">Open the reader\u2019s view</a></div>';
+  h+='<h2>Who reads what</h2>'+(t.type==='norm'||!t.per?'<p>Everyone reads all '+plural(t.work.length,'piece')+'.</p>':'<ul class="plain">'+t.readers.map(function(r,i){var p=CT.piecesFor(t,i);return '<li><details><summary>'+esc(r.n)+': '+plural(p.length,'piece')+'</summary><p>'+esc(p.map(function(j){return t.work[j].id;}).join(', ')||'None yet')+'</p></details></li>';}).join('')+'</ul>');
+  h+='<details><summary>Add a reader who joined late</summary>'+field('newreader','New reader\u2019s name','',inp('newreader',''))+'<div class="btns"><button class="btn ghost" data-act="addreader">Add this reader</button></div>'+(t.type==='score'&&t.per?'<p>A new reader starts with no pieces. They pick up third reads, and pieces you hand over from someone else in Scores in.</p>':'')+'</details><div id="copyfall"></div>';
+  return h;
 }
 async function sendTab(t){
   var x=taskHead(t,'send'),v=await inviteOf(t),h=x.h,useFile=v.long&&!t.sendBrief,link=t.sendBrief&&v.brief?v.brief:v.link;if(t.sendBrief&&!v.brief)useFile=v.long;
@@ -648,23 +1051,21 @@ async function sendTab(t){
     h+='<p>With everything in it, this link is too long for some email programs, so send it as a file.</p><ol class="steps"><li><button class="btn" data-act="taskfile">Save the task file</button></li><li><button class="btn" data-act="copyinvitefile">Copy the message</button></li><li>Paste the message into one email to all your readers, and attach the file.</li></ol>';
     if(v.brief)h+='<p>Or send a short link instead. Readers see the level names but not the full descriptions'+(t.rub.url?', and can open the full rubric from your link':'')+'.</p><div class="btns"><button class="btn ghost" data-act="brief">Use a short link</button></div>';
   }else{
-    h+='<p>One message goes to everyone. The link opens the task, and each reader taps their own name.</p><div class="btns"><button class="btn" data-act="copyinvite">Copy the message with the link</button><a class="btn ghost" href="'+esc('mailto:?subject='+encodeURIComponent(t.name)+'&body='+encodeURIComponent(inviteText(t,link).replace(/\n/g,'\r\n')))+'">Start an email with it</a></div>';
+    h+='<p>One message goes to everyone. The link opens the task, and each reader taps their own name.</p><div class="btns"><button class="btn" data-act="copyinvite">Copy the message with the link</button><a class="btn ghost" href="'+esc(mailto(addrs(t),t.name,inviteText(t,link)))+'">Start an email with it</a></div>';
     h+='<details><summary>Read the message first</summary><pre class="msg" tabindex="0">'+esc(inviteText(t,link))+'</pre></details>';
   }
   if(!t.email)h+='<p class="warn">You left out an email address, so readers will need to copy their scores and send them to you themselves.</p>';
-  h+='<h2>See it as a reader</h2><div class="btns"><a class="btn ghost" href="#read/'+t.id+'">Open the reader\u2019s view</a></div>';
-  h+='<h2>Who reads what</h2>'+(t.type==='norm'||!t.per?'<p>Everyone reads all '+plural(t.work.length,'piece')+'.</p>':'<ul class="plain">'+t.readers.map(function(r,i){var p=CT.piecesFor(t,i);return '<li><details><summary>'+esc(r.n)+': '+plural(p.length,'piece')+'</summary><p>'+esc(p.map(function(j){return t.work[j].id;}).join(', ')||'None yet')+'</p></details></li>';}).join('')+'</ul>');
-  h+='<details><summary>Add a reader who joined late</summary>'+field('newreader','New reader\u2019s name','',inp('newreader',''))+'<div class="btns"><button class="btn ghost" data-act="addreader">Add this reader</button></div>'+(t.type==='score'&&t.per?'<p>A new reader starts with no pieces. They pick up third reads, and pieces you hand over from someone else in Scores in.</p>':'')+'</details><div id="copyfall"></div>';
+  h+=sendTail(t);
   draw(t.name+', Send',h);
 }
 function scoresTab(t){
   var x=taskHead(t,'scores'),a=x.a,h=x.h;
   h+='<h2>'+(a.readersIn===a.readersDue&&a.readersDue?'Every reader is done':a.readersIn+' of '+a.readersDue+' readers '+isAre(a)+' done')+'</h2>';
-  h+='<p>When a reader\u2019s email comes, open the link in it on this device. Their scores land here by themselves.</p>';
-  if(a.readersAny)h+='<div class="btns"><a class="btn" href="#task/'+t.id+'/results">See the results</a></div>';
+  if(t.copy)h+='<p class="warn">This is a copy made from a reader\u2019s email. Scores you opened in another browser are not in it, so stay with one browser and open every reader\u2019s email there.</p>';
+  h+='<p>When a reader\u2019s email comes, open the link in it. Or copy the email and press the first button.</p><div class="btns"><button class="btn" data-act="clip">Add scores I copied</button>'+(a.readersAny?'<a class="btn ghost" href="#task/'+t.id+'/results">See the results</a>':'')+(a.readersIn<a.readersDue?'<button class="btn ghost" data-act="chase">Email the readers who aren\u2019t done</button>':'')+'</div><p id="clipsay" role="status"></p>';
   h+='<ul class="plain rows">'+t.readers.map(function(r,i){var p=CT.piecesFor(t,i),g=t.got[i],dn=p.filter(function(j){return g&&g.s[j];}).length,left=p.length-dn;
     return '<li class="row"><strong>'+esc(r.n)+'</strong><span>'+(!p.length?'No pieces to read yet':left===0?'Done, '+plural(dn,'piece'):g?dn+' of '+p.length+' pieces in':'Nothing in yet, '+plural(p.length,'piece')+' to read')+(g&&g.last?'. Last sent '+day(g.last):'')+'</span>'+(left?'<div class="btns"><button class="btn ghost" data-act="enter" data-r="'+i+'">Enter '+esc(r.n)+'\u2019s scores here</button>'+(t.type==='score'&&t.per&&t.readers.length>1?'<button class="btn ghost" data-act="handover" data-r="'+i+'">Give '+esc(r.n)+'\u2019s unread pieces to others</button>':'')+'</div>':'')+'</li>';}).join('')+'</ul>';
-  h+='<h2>If a link won\u2019t open</h2>'+field('pastemail','Paste the reader\u2019s email here','You can paste several emails at once.',area('pastemail','',4,'aria-describedby="pastemailh"'))+'<div class="btns"><button class="btn ghost" data-act="pastescores">Add the scores I pasted</button><label class="btn ghost file" for="anyfile">Open a scores file<input type="file" id="anyfile" multiple accept=".json,application/json,text/plain"></label></div>';
+  h+='<h2>If a link won\u2019t open</h2>'+field('pastemail','Paste the reader\u2019s email here','You can paste several emails at once.',area('pastemail','',4,'aria-describedby="pastemailh"'))+'<div class="btns"><button class="btn ghost" data-act="pastescores">Add the scores I pasted</button>'+fileBtn('anyfile','Open a scores file','','ghost','multiple')+'</div>';
   draw(t.name+', Scores in',h);
 }
 function who(t,r){return sets().names?t.readers[r].n:'Reader '+(r+1);}
@@ -674,7 +1075,7 @@ function headline(t,a){
   var s=a.readersIn+' of '+a.readersDue+' readers '+isAre(a)+' done. ';if(a.pairs)s+='When two readers scored the same thing, they matched '+pct(a.exact)+' of the time and were within one level '+pct(a.within)+' of the time.';else s+='No piece has two readings yet, so there is nothing to compare.';return s;
 }
 function pieceCard(t,it,hl){
-  var norm=t.type==='norm',h='<section class="card"><'+hl+'>'+esc(it.id)+(t.work[it.i].url?' <a class="open" href="'+esc(t.work[it.i].url)+'" target="_blank" rel="noopener noreferrer">Open the work</a>':'')+'</'+hl+'>';
+  var norm=t.type==='norm',h='<section class="card"><'+hl+'>'+esc(it.id)+(t.work[it.i].url?' <a class="open" href="'+esc(t.work[it.i].url)+'" target="_blank" rel="noopener noreferrer">Open the work</a>':t.work[it.i].fs?' <a class="open" href="#look/'+t.id+'/'+it.i+'">Read it<span class="sr">, '+esc(it.id)+'</span></a>':'')+'</'+hl+'>';
   var same=[],ds=t.rub.lines.map(function(l,k){var f=it.fin[k],id='f'+it.i+'_'+k;
     var x='<div class="lineres"><p><strong>'+esc(l.n)+'</strong><br>'+(it.rd.length?it.rd.map(function(x){return esc(who(t,x.r))+': <b class="num">'+esc(lv(t,x.a[k]))+'</b>';}).join(', '):'No readings yet')+(t.known&&t.known[it.i]?'. Known score: <b class="num">'+esc(lv(t,t.known[it.i][k]))+'</b>':'')+'</p>';
     x+='<label for="'+id+'">'+(norm?'Agreed score':'Final score')+' for '+esc(l.n)+'<span class="sr">, '+esc(it.id)+'</span></label><select id="'+id+'" data-agree="'+it.i+'_'+k+'"><option value="">'+(f.how==='set'?'Clear what I set':norm&&f.how==='open'?'Not agreed yet':esc(CT.HOW[f.how])+(CT.finalText(t,f)?': '+esc(CT.finalText(t,f)):''))+'</option>'+t.rub.levels.map(function(z,i){return '<option value="'+i+'"'+(f.how==='set'&&f.v===i?' selected':'')+'>'+esc((z.v+' '+z.n).trim())+'</option>';}).join('')+(t.rub.na?'<option value="x"'+(f.how==='set'&&f.v==='x'?' selected':'')+'>Not applicable</option>':'')+'</select></div>';
@@ -718,12 +1119,15 @@ function saveTab(t){
   var x=taskHead(t,'save'),h=x.h;
   h+='<h2>Take the results with you</h2><div class="btns col"><button class="btn" data-act="csv">Save the spreadsheet</button><button class="btn" data-act="copysummary">Copy a short summary</button></div><label class="check"><input type="checkbox" id="csvnames"'+(sets().csvnames?' checked':'')+'><span>Put reader names in the spreadsheet</span></label><p>The spreadsheet opens in Google Sheets or Excel.</p>';
   h+='<h2>Keep this task safe</h2><p>Your tasks live in this browser, and a browser can clear them, Safari after about a week away. Save an archive file after each session and keep it in Drive. It brings back every task, on any device.</p><div class="btns"><button class="btn" data-act="archive">Save the archive file</button></div>'+(sets().arch?'<p>Last saved '+day(sets().arch)+'.</p>':'<p>Not saved yet.</p>');
+  if(t.wk)h+='<h2>Student work</h2>'+(t.gone?'<p>The student work has been removed from this browser.</p><div class="btns">'+fileBtn('packfile','Open the student work file again','','ghost')+'</div>':'<p>'+plural(t.work.filter(function(w){return w.fs;}).length,'piece')+' kept in this browser. The archive file does not hold them, so keep the student work file with it.</p><div class="btns"><button class="btn ghost" data-act="savepack">Save the student work file</button>'+(t.items?'<button class="btn ghost" data-act="key">Save the list of codes and file names</button>':'')+'<button class="btn ghost" data-act="askwipe">Remove the student work from this browser</button></div><div id="wipe"></div>');
   h+='<h2>Use this setup again</h2><div class="btns"><button class="btn ghost" data-act="again">Start a new task from this one</button></div>';
   h+='<h2>Close it</h2><div class="btns"><button class="btn ghost" data-act="done">'+(t.done?'Open this task again':'Mark this task finished')+'</button><button class="btn ghost" data-act="askdel">Delete this task</button></div><div id="del"></div><div id="copyfall"></div>';
   draw(t.name+', Save',h);
 }
 
 /* ================= READER ================= */
+function hasFs(id,r){var t=task(id);if(t&&t.wk&&!t.gone&&t.work.some(function(w){return w.fs;}))return true;return !!(r&&r.fs&&Object.keys(r.fs).length);}
+function needs(id,r){return !!r.task.wk&&!hasFs(id,r);}
 function rec(id){var r=readRec(id),t=task(id);if(t&&(!r||r.self||(r.task.rev||1)<t.rev)){var pub=CT.fromPublic(CT.toPublic(t),RUBRICS);if(!r)r={self:1,me:null,by:{}};r.task=pub;saveRead(id,r);}return r;}
 function mine(r){return r.by[r.me]||(r.by[r.me]={s:{},o:{},sent:0,dirty:0});}
 function full(r,i){var a=mine(r).s[i];return !!a&&a.length===r.task.rub.lines.length&&a.every(function(v){return v!=null;});}
@@ -733,14 +1137,16 @@ function readerView(id,arg){
   if(arg==='send')return readerSend(id,r);var m=/^p(\d+)$/.exec(arg||'');if(m&&CT.piecesFor(t,r.me).indexOf(+m[1])>=0)return readerPiece(id,r,+m[1]);return readerList(id,r);
 }
 function readerPick(id,r){
-  var t=r.task;draw(t.name,'<p class="step">'+typeWord(t)+(t.sample?', sample data':'')+'</p><h1>'+esc(t.name)+'</h1><p class="lead">'+(t.type==='norm'?'Everyone reads the same pieces, on their own first. Then you compare.':'You\u2019ll score a share of the work.')+'</p><h2>Tap your name</h2><div class="stack">'+t.readers.map(function(x,i){return '<button class="btn big" data-act="iam" data-id="'+id+'" data-r="'+i+'">'+esc(x.n)+'</button>';}).join('')+'</div><p>Not here? Ask your coordinator to add you.</p>');
+  var t=r.task;draw(t.name,kindLine(t,t.sample?', sample data':'')+'<h1>'+esc(t.name)+'</h1><p class="lead">'+(t.type==='norm'?'Everyone reads the same pieces, on their own first. Then you compare.':'You\u2019ll score a share of the work.')+'</p><h2>Tap your name</h2><div class="stack">'+t.readers.map(function(x,i){return '<button class="btn big" data-act="iam" data-id="'+id+'" data-r="'+i+'">'+esc(x.n)+'</button>';}).join('')+'</div><p>Not here? Ask your coordinator to add you.</p>');
 }
 function readerList(id,r){
-  var t=r.task,p=CT.piecesFor(t,r.me),dn=p.filter(function(i){return full(r,i);}).length,next=p.filter(function(i){return !full(r,i);})[0],m=mine(r),h='<p class="step">'+typeWord(t)+(t.sample?', sample data':'')+'</p><h1>'+esc(t.name)+'</h1><p>You are reading as <strong>'+esc(t.readers[r.me].n)+'</strong>. <a href="#read/'+id+'/who">Change</a></p>';
+  var t=r.task,p=CT.piecesFor(t,r.me),dn=p.filter(function(i){return full(r,i);}).length,next=p.filter(function(i){return !full(r,i);})[0],m=mine(r),h=kindLine(t,t.sample?', sample data':'')+'<h1>'+esc(t.name)+'</h1><p>You are reading as <strong>'+esc(t.readers[r.me].n)+'</strong>. <a href="#read/'+id+'/who">Change</a></p>';
   if(t.due)h+='<p>Please finish by <strong>'+dueText(t.due)+'</strong>.</p>';if(t.note)h+='<p class="note">'+para(t.note)+'</p>';
   if(!p.length){h+='<p class="lead">You have nothing to read yet. Your coordinator will send the link again if that changes.</p>';draw(t.name,h);return;}
+  var ask=needs(id,r);if(ask&&next!=null)h+=packAsk(t);
   h+='<p class="lead">'+dn+' of '+plural(p.length,'piece')+' scored.</p><div class="btns col">';
-  if(next!=null)h+='<a class="btn big" href="#read/'+id+'/p'+next+'">'+(dn?'Go on with ':'Start with ')+esc(t.work[next].id)+'</a>';
+  if(next!=null&&!ask)h+='<a class="btn big" href="#read/'+id+'/p'+next+'">'+(dn?'Go on with ':'Start with ')+esc(t.work[next].id)+'</a>';
+  if(!ask&&r.fs){var ms=p.filter(function(i){return !r.fs[t.work[i].id];});if(ms.length)h+='<p class="warn">Your file does not have '+esc(ms.slice(0,6).map(function(i){return t.work[i].id;}).join(', '))+'. Ask your coordinator for the newest one.</p>';}
   if(dn)h+='<a class="btn '+(next!=null?'ghost':'big')+'" href="#read/'+id+'/send">'+(next!=null?'Send what I have so far':m.sent&&!m.dirty?'Send my scores again':'Send my scores')+'</a>';
   if(t.folder)h+='<a class="btn ghost" href="'+esc(t.folder)+'" target="_blank" rel="noopener noreferrer">Open the folder of student work</a>';
   h+='</div><h2>Your pieces</h2><ul class="rows">'+p.map(function(i){return '<li><a class="row" href="#read/'+id+'/p'+i+'"><strong>'+esc(t.work[i].id)+'</strong><span>'+(full(r,i)?'Scored: '+m.s[i].map(function(v){return esc(v==='x'?'N/A':t.rub.levels[v].v);}).join(', '):'Not scored yet')+'</span></a></li>';}).join('')+'</ul><p class="small">Your scores save by themselves in this browser. Come back to the same browser to finish.</p>';
@@ -748,21 +1154,26 @@ function readerList(id,r){
 }
 function readerPiece(id,r,i){
   var t=r.task,p=CT.piecesFor(t,r.me),n=p.indexOf(i),a=mine(r).s[i]||[],short=!!sets().short,has=t.rub.lines.some(function(l){return l.d;}),long=t.rub.lines.some(function(l){return l.d&&l.d.join('').length/l.d.length>420;}),h='<p class="step">Piece '+(n+1)+' of '+p.length+'</p><h1>'+esc(t.work[i].id)+'</h1>';
-  if(t.work[i].url)h+='<div class="btns"><a class="btn ghost" href="'+esc(t.work[i].url)+'" target="_blank" rel="noopener noreferrer">Open '+esc(t.work[i].id)+'</a></div>';
+  var fs=fsOf(id,i),gone=needs(id,r);if(fs)h+='<article class="paper" id="writing" aria-label="'+esc(t.work[i].id)+', the writing"><p>Opening the writing\u2026</p></article>';
+  else if(gone)h+=packAsk(t);
+  else if(t.work[i].url)h+='<div class="btns"><a class="btn ghost" href="'+esc(t.work[i].url)+'" target="_blank" rel="noopener noreferrer">Open '+esc(t.work[i].id)+'</a></div>';
   else if(t.folder)h+='<div class="btns"><a class="btn ghost" href="'+esc(t.folder)+'" target="_blank" rel="noopener noreferrer">Open the folder and find '+esc(t.work[i].id)+'</a></div>';
   else h+='<p>Find '+esc(t.work[i].id)+' in the work your coordinator shared.</p>';
   if(t.rub.url)h+='<p><a href="'+esc(t.rub.url)+'" target="_blank" rel="noopener noreferrer">Open the full rubric</a></p>';
+  if(fs)h+='<h2 id="scorehead" tabindex="-1">Score '+esc(t.work[i].id)+'</h2>';
   if(has&&!long)h+='<label class="check"><input type="checkbox" id="shortdesc"'+(short?' checked':'')+'><span>Hide the descriptions</span></label>';
   h+='<form id="score" data-id="'+id+'" data-i="'+i+'" novalidate>'+t.rub.lines.map(function(l,k){
     return '<fieldset id="q'+k+'"><legend>'+esc(l.n)+'</legend>'+(l.def?'<p>'+esc(l.def)+'</p>':'')+t.rub.levels.map(function(v,j){var nm=esc((v.v+' '+v.n).trim()),ds=l.d&&l.d[j],lid='l'+k+'_'+j;return '<label class="pick"><input type="radio" name="k'+k+'" value="'+j+'"'+(a[k]===j?' checked':'')+' aria-labelledby="'+lid+'"'+(ds&&!long&&!short?' aria-describedby="d'+lid+'"':'')+'><span><strong id="'+lid+'">'+nm+'</strong>'+(ds&&!long&&!short?'<br><span id="d'+lid+'">'+para(ds)+'</span>':'')+'</span></label>'+(ds&&long?'<details class="tuck"><summary>What '+nm+' looks like</summary><p>'+para(ds)+'</p></details>':'');}).join('')+(t.rub.na?'<label class="pick"><input type="radio" name="k'+k+'" value="x"'+(a[k]==='x'?' checked':'')+'><span><strong>N/A</strong>, not applicable to the assignment</span></label>':'')+'</fieldset>';}).join('');
   h+=field('pnote','What made you land there? (optional)','Your coordinator sees this note. Leave out student names.',area('pnote',mine(r).o[i]||'',3,'aria-describedby="pnoteh" maxlength="600"'));
   h+='<p class="err" id="err" role="alert"></p><div class="btns"><button class="btn" type="submit">'+(p.some(function(z){return z!==i&&!full(r,z);})?'Save and go to the next piece':'Save and finish')+'</button><a class="btn ghost" href="#read/'+id+'">Back to my list</a></div></form>';
-  draw(t.work[i].id+', '+t.name,h);
+  if(fs)h+='<div class="swap"><button type="button" class="btn" id="swap" data-act="swap">Score this piece</button></div>';
+  draw(t.work[i].id+', '+t.name,h);if(fs)showWriting($('writing'),fs,t.work[i].id,id);
 }
 async function readerSend(id,r){
   var t=r.task,m=mine(r),p=CT.piecesFor(t,r.me),dn=p.filter(function(i){return full(r,i);}).length,local=task(id),now=Date.now(),me=t.readers[r.me].n;
-  var pay=CT.encScores(t,r.me,m.s,m.o,now),link=base()+'#s='+await CT.pack(pay),long=link.length>CT.LINK_MAX;
-  if(long){var q=CT.encScores(t,r.me,m.s,{},now),l2=base()+'#s='+await CT.pack(q);if(l2.length<=CT.LINK_MAX){link=l2;}}
+  var pay=CT.encScores(t,r.me,m.s,m.o,now),pub=CT.toPublic(t),lite=pay,link,long;pay.T=pub;link=base()+'#s='+await CT.pack(pay); // the task rides along, so any browser can take the scores in
+  if(link.length>CT.LINK_MAX){lite=CT.encScores(t,r.me,m.s,m.o,now);link=base()+'#s='+await CT.pack(lite);}
+  long=link.length>CT.LINK_MAX;if(long){lite=CT.encScores(t,r.me,m.s,{},now);link=base()+'#s='+await CT.pack(lite);}
   var body='My scores for '+t.name+': '+dn+' of '+plural(p.length,'piece')+', from '+me+'.\n\nOpen this link to add them:\n'+link+'\n';
   var h='<p class="step">'+esc(t.name)+'</p><h1>Send your scores</h1><p class="lead">'+dn+' of '+plural(p.length,'piece')+' scored, as <strong>'+esc(me)+'</strong>.</p>';
   if(local){h+='<p>This is the coordinator\u2019s own device, so the scores can go straight in.</p><div class="btns"><button class="btn big" data-act="direct" data-id="'+id+'">Add these scores to the results</button></div><h2>What a reader sees</h2>';}
@@ -770,6 +1181,7 @@ async function readerSend(id,r){
   if(long)h+='<p class="warn">Your notes are too long for an email link, so the email carries your scores without them. Save the file and attach it to include your notes.</p>';
   h+='<div id="sentnote" role="status">'+(m.sent?sentNote(t,m):'<p class="warn"><strong>Not sent yet.</strong> The button opens an email with your scores in it. Press Send there.</p>')+'</div>';
   if(t.type==='norm')h+='<p>Once you\u2019ve sent them, leave your scores as they are. After the talk, your coordinator records the score the group agrees on.</p>';
+  if(!local&&r.fs&&Object.keys(r.fs).length&&dn===p.length)h+='<h2>When your email has gone</h2><p>Remove the student work from this browser. Then delete the file you saved and the email it came in. Your scores stay.</p><div class="btns"><button class="btn ghost" data-act="wiperead" data-id="'+id+'">Remove the student work</button></div>';
   h+='<div class="btns"><a class="btn ghost" href="#read/'+id+'">Back to my list</a></div><div id="copyfall"></div>';
   draw('Send your scores',h);sendCache={id:id,body:body,pay:pay};
 }
@@ -777,9 +1189,9 @@ function sentNote(t,m){return '<p class="warn"><strong>Check that you pressed Se
 var sendCache=null;
 
 /* ================= LINKS AND FILES COMING IN ================= */
-async function inTask(p){
+async function inTask(p,stay){
   var t=CT.fromPublic(p,RUBRICS),r=readRec(t.id);if(!r)r={me:null,by:{}};
-  if(!r.task||r.self||(t.rev>=(r.task.rev||1)))r.task=t;delete r.self;saveRead(t.id,r);location.replace('#read/'+t.id);
+  if(!r.task||r.self||(t.rev>=(r.task.rev||1)))r.task=t;delete r.self;saveRead(t.id,r);if(stay)return r;location.replace('#read/'+t.id);
 }
 function takeScores(p){ // returns {ok, res, task} or {ok:false, why}
   if(!p||!/^[a-z0-9]{6,12}$/.test(p.i||''))return {ok:false,why:'bad'};var t=task(p.i);if(!t)return {ok:false,why:'away',p:p};
@@ -790,7 +1202,10 @@ function receipt(list){
   if(ok.length){var t=ok[0].task,a=CT.analyse(task(t.id)),r=ok[0].res;h+='<p class="step">'+esc(t.name)+'</p><h1>'+(ok.length===1?esc(r.reader)+'\u2019s scores are in':ok.length+' sets of scores are in')+'</h1>';
     h+='<ul>'+ok.map(function(x){var z=x.res;return '<li>'+esc(z.reader)+': '+z.done+' of '+plural(z.due,'piece')+(z.changed?', '+plural(z.changed,'score sheet')+' updated':'')+(z.older&&!z.fresh&&!z.changed?', nothing newer than what you have':'')+(z.bad?', '+z.bad+' could not be read':'')+'.</li>';}).join('')+'</ul><p class="lead">'+a.readersIn+' of '+a.readersDue+' readers '+isAre(a)+' done.</p><div class="btns"><a class="btn" href="#task/'+t.id+'/results">See the results</a><a class="btn ghost" href="#task/'+t.id+'/scores">See who is left</a></div>';}
   bad.forEach(function(b){
-    if(b.why==='away'){var nm=esc(String(b.p.n||'a task').slice(0,140)),q=esc(String(b.p.q||'a reader').slice(0,60));h+=(h?'<h2>':'<h1>')+'These scores belong to a task in another browser'+(h?'</h2>':'</h1>')+'<p>'+q+' sent scores for <strong>'+nm+'</strong>, but that task was set up in another browser or on another device.</p><ul><li>Open the email on the device where you set it up, in the same browser.</li><li>Or open your archive file here, then open the email link again.</li></ul>'+openFile()+'<p>If you are a reader, you don\u2019t need to open this link. Your coordinator does.</p>';}
+    if(b.why==='away'){var nm=esc(String(b.p.n||'a task').slice(0,140)),q=esc(String(b.p.q||'a reader').slice(0,60)),rr=readRec(b.p.i),H=function(x){return (h?'<h2>':'<h1>')+x+(h?'</h2>':'</h1>');};
+      if(rr&&rr.me!=null&&!rr.self)h+=H('This link is for your coordinator')+'<p>You don\u2019t need to open it. If the email has gone, your scores for <strong>'+nm+'</strong> are on their way.</p><div class="btns"><a class="btn" href="#read/'+b.p.i+'">Back to my pieces</a></div>';
+      else if(b.p.T){away=b.p;h+=H('This task was set up in another browser')+'<p>'+q+' sent scores for <strong>'+nm+'</strong>. If the other browser is easy to get to, open the email there. Or collect the scores here from now on.</p><div class="btns"><button class="btn big" data-act="collect">Collect the scores in this browser</button></div><p>That makes a copy of the task here. Scores already opened in the other browser stay there, so open those emails again here too.</p>';}
+      else h+=H('These scores belong to a task in another browser')+'<p>'+q+' sent scores for <strong>'+nm+'</strong>, but that task was set up in another browser or on another device.</p><ul><li>Open the email on the device where you set it up, in the same browser.</li><li>Or open your archive file here, then open the email link again.</li></ul>'+openFile()+'<p>If you are a reader, you don\u2019t need to open this link. Your coordinator does.</p>';}
     else if(b.why==='reader')h+=(h?'<h2>':'<h1>')+'That reader isn\u2019t on this task'+(h?'</h2>':'</h1>')+'<p>The link names '+esc(String(b.p.q||'someone').slice(0,60))+', who isn\u2019t in that place on the reader list for '+esc(b.task.name)+'. Nothing was added.</p>';
     else h+=(h?'<h2>':'<h1>')+'That link is damaged'+(h?'</h2>':'</h1>')+cutHelp();});
   draw('Scores',h);
@@ -801,11 +1216,11 @@ async function incoming(kind,body){
   if(kind==='t'){try{await inTask(p);}catch(e){draw('Link problem','<h1>That link is damaged</h1>'+cutHelp());}return;}
   var r=takeScores(p);if(r.ok){lastReceipt=[r];location.replace('#in');}else receipt([r]);
 }
-var lastReceipt=null;
-function archiveFile(){var o={confluence:'archive',v:1,saved:Date.now(),tasks:tasks()};download('confluence-archive-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(o));setOne('arch',Date.now());}
+var lastReceipt=null,away=null;
+function archiveFile(){var T=tasks();Object.keys(T).forEach(function(k){delete T[k].items;if(T[k].wk)T[k].gone=1;});var o={confluence:'archive',v:1,saved:Date.now(),tasks:T};download('confluence-archive-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(o));setOne('arch',Date.now());}
 function goodTask(t){return t&&/^[a-z0-9]{6,12}$/.test(t.id||'')&&(t.type==='norm'||t.type==='score')&&t.rub&&Array.isArray(t.rub.lines)&&t.rub.lines.length&&Array.isArray(t.rub.levels)&&Array.isArray(t.work)&&Array.isArray(t.readers)&&Array.isArray(t.asg)&&t.got&&typeof t.got==='object';}
 async function files(list){
-  var got=[];for(var i=0;i<list.length;i++){var o=null;try{var tx=await list[i].text();if(tx.length>2e7)throw 0;o=JSON.parse(tx);}catch(e){}
+  var got=[];for(var i=0;i<list.length;i++){if(/\.zip$/i.test(list[i].name||'')||list.length>1&&/confluence\.json$/.test(list[i].name||'')){await openPack(list,null);return;}var o=null;try{var tx=await list[i].text();if(tx.length>2e7)throw 0;o=JSON.parse(tx);}catch(e){}
     if(o&&o.confluence==='task'&&o.task){try{await inTask(o.task);return;}catch(e){}}
     if(o&&o.confluence==='scores'&&o.scores){got.push(takeScores(o.scores));continue;}
     if(o&&o.confluence==='archive'&&o.tasks){var T=tasks(),n=0,kept=0;Object.keys(o.tasks).forEach(function(id){var t=o.tasks[id];if(!goodTask(t)||t.id!==id)return;t.folder=CT.safeUrl(t.folder);t.email=CT.safeMail(t.email);t.rub.url=CT.safeUrl(t.rub.url);t.work.forEach(function(w){if(w.url)w.url=CT.safeUrl(w.url);});if(T[id]&&(T[id].at||0)>=(t.at||0)){kept++;return;}T[id]=t;n++;});put(K_TASKS,T);go('home');setTimeout(function(){say(plural(n,'task')+' brought in from the archive.'+(kept?' '+plural(kept,'task')+' here already had the same or newer work, so I left '+(kept===1?'it':'them')+' alone.':''));},300);return;}
@@ -814,50 +1229,267 @@ async function files(list){
 }
 
 /* ================= SAMPLE ================= */
-function sample(){
-  var r=CT.clone(RUBRICS.islo5),t={v:1,id:'samp'+CT.rid(4),sample:1,type:'norm',name:'Sample: ISLO #5 norming',due:'',note:'',email:'',made:Date.now(),rub:r,work:CT.parseWork('S-1 to S-4').work,folder:'',readers:['Reader One','Reader Two','Reader Three','Reader Four'].map(function(n){return{n:n};}),per:0,split:'2',fin:'settle',skip:{},known:{},agreed:{},got:{},rev:1};
-  t.asg=CT.assign(t).asg;var D=[[[1,1,3],[2,2,2],[0,1,1],[3,3,4]],[[1,2,2],[2,2,3],[1,1,3],[3,3,3]],[[0,1,2],[2,2,2],[1,1,'x'],[3,3,4]]];
+/* ================= STUDENT WORK: ADDING IT ================= */
+var busy=false,packed=null,toolsOpen='';
+function usedCodes(d){var u={};d.items.forEach(function(x){u[x.id.toLowerCase()]=1;});CT.parseWork(d.work).work.forEach(function(x){u[x.id.toLowerCase()]=1;});return u;}
+function sortItems(d){d.items.sort(function(a,b){return a.id.localeCompare(b.id,'en',{numeric:true});});}
+function asEntry(f){return {path:f.webkitRelativePath||f.name,size:f.size,get:async function(){return new Uint8Array(await f.arrayBuffer());}};}
+function metaOf(c,k,name){return {k:k,name:name,kind:c.kind,n:c.kind==='text'?c.n:0,pics:c.pics||0,alone:c.alone||[],black:c.black||0};}
+function working(m){var e=$('busy');if(e)e.textContent=m;}
+async function unite(wk,it){ // a name found in one file of a piece is covered in all of them
+  if(it.files.length<2)return;var R=[],names=[];for(var i=0;i<it.files.length;i++){var c=await Store.get(wk+'/'+it.files[i].k);R.push(c);if(c&&c.kind==='text')c.names.forEach(function(n){if(names.indexOf(n)<0)names.push(n);});}
+  for(var j=0;j<R.length;j++){var c2=R[j];if(!c2||c2.kind!=='text'||c2.names.length===names.length)continue;c2.names=names.slice();WK.recover(c2);await Store.put(wk+'/'+it.files[j].k,c2);it.files[j]=metaOf(c2,it.files[j].k,it.files[j].name);}
+}
+async function addWork(list){
+  if(busy)return;busy=true;var d=pull(),bad=[],dup=0,made=[],first=!d.items.length;working('Opening '+plural(list.length,'file')+'\u2026');
+  try{
+    var g=await WK.gather(list),seen={};bad=g.bad;d.items.forEach(function(it){it.files.forEach(function(f){if(f.h)seen[f.h]=1;});});
+    var used=usedCodes(d),n=0;
+    for(var i=0;i<g.pieces.length;i++){var p=g.pieces[i],it={label:p.label,from:p.from,o:d.seq++,files:[]};working('Reading '+(i+1)+' of '+g.pieces.length+'\u2026');
+      for(var j=0;j<p.files.length;j++){var f=p.files[j],c,h='';try{
+          if(f.text!=null)c=WK.textRec({html:/<\/?(p|div|br|span)\b/i.test(f.text)?f.text:WK.plain(f.text),hints:[],heads:[],pics:0},p.hint);
+          else{var u=await f.get();h=WK.hash(u);if(seen[h]){dup++;continue;}c=await WK.read(f.name,u,Object.assign({file:p.hint.file?p.hint.file+' '+WK.stem(f.name):WK.stem(f.name)},{name:p.hint.name,user:p.hint.user}));}
+          var k='f'+(d.seq++);await Store.put(d.wk+'/'+k,c);var m=metaOf(c,k,f.name);if(h){m.h=h;seen[h]=1;}it.files.push(m);
+        }catch(e){bad.push({name:f.name,why:WK.WHY[e.message]||WK.WHY.damaged});}}
+      if(it.files.length){await unite(d.wk,it);made.push(it);}
+    }
+    made.forEach(function(it){var c=it.files.length===1?WK.codeFrom(it.files[0].name):it.from==='folder'?WK.codeFrom(it.label+'.x'):'';if(c&&!used[c.toLowerCase()]){it.id=c;used[c.toLowerCase()]=1;}});
+    var mix=made.filter(function(it){return !it.id;});for(var a=mix.length-1;a>0;a--){var b=Math.floor(Math.random()*(a+1)),z=mix[a];mix[a]=mix[b];mix[b]=z;} // so codes do not follow the roster
+    mix.forEach(function(it){it.id=WK.nextCode(used,'A-');});
+    var now=pull()||d;now.items=d.items.concat(made);now.seq=d.seq;var ph=made.filter(function(it){return it.from==='photo'&&it.files[0].kind==='img';});
+    now.last={files:g.files,made:made.length,bad:bad,dup:dup,older:g.older,photos:ph.length>1&&ph.length===made.length?ph.map(function(x){return x.id;}):null,folders:made.filter(function(x){return x.from==='folder'&&x.files.length>1;}).map(function(x){return x.id;})};
+    sortItems(now);put(K_DRAFT,now);d=now;working('');
+  }catch(e){working(e.message==='pack'?'That is a student work file this app already made for a task. To read from it, open it from Home.':'Something went wrong with those files, and none were added. Try them again, fewer at a time.');busy=false;return;}
+  busy=false;if(location.hash==='#setup'&&d.step===3){redraw(setup);var e=$('goth');if(e){e.focus({preventScroll:true});if(first)e.scrollIntoView({block:'start'});}}
+}
+function kindWord(f){return f.kind==='pdf'?'a PDF':'a photo';}
+function stateText(it){
+  var s=itemState(it),al=[];it.files.forEach(function(f){(f.alone||[]).forEach(function(a){if(al.indexOf(a)<0)al.push(a);});});
+  var W=it.files.filter(function(f){return f.kind!=='text';}).map(kindWord).filter(function(v,i,a){return a.indexOf(v)===i;}),nm=it.files.some(function(f){return f.n;}),T=it.files.some(function(f){return f.kind==='text';});
+  var x=(it.seen||it.okd)&&s!=='covered'?'You checked it':[T?(nm?'Name covered':'No name found'):'',W.length?'The app can\u2019t look inside '+W.join(' or '):s==='cant'?'It has a picture the app can\u2019t check':''].filter(Boolean).join('. ');
+  return x+(al.length&&!it.seen?'. \u201c'+al.join('\u201d, \u201c')+'\u201d also appears by itself':'');
+}
+function gotShow(d){
+  var L=d.last,h='',I=d.items;if(!I.length&&!L)return '';
+  h+='<h2 id="goth" tabindex="-1">'+(I.length?plural(I.length,'piece')+' of student work':'Nothing was added')+'</h2>';
+  if(L){var s=[plural(L.files,'file')+' chosen, '+plural(L.made,'piece')+' added'];if(L.bad.length)s.push(plural(L.bad.length,'file')+' not read');if(L.dup)s.push(plural(L.dup,'file')+' already here');h+='<p>'+s.join(', ')+'.'+(L.older?' Where a student handed in more than once, I kept the newest.':'')+'</p>';
+    if(L.bad.length)h+='<div class="warn"><p><strong>Not read:</strong></p><ul>'+L.bad.slice(0,12).map(function(b){return '<li><strong>'+esc(b.name)+'</strong>. '+esc(b.why)+'</li>';}).join('')+'</ul>'+(L.bad.length>12?'<p>And '+(L.bad.length-12)+' more.</p>':'')+'</div>';
+    if(L.photos)h+='<div class="note"><p><strong>Are these '+L.photos.length+' photos pages of one piece?</strong></p><div class="btns"><button class="btn" data-act="joinphotos">Yes, one piece</button><button class="btn ghost" data-act="keepphotos">No, a piece each</button></div></div>';
+    if(L.folders.length)h+='<p>Files in the same folder went together as one piece. <button class="link" data-act="splitfolders">Make every file its own piece</button></p>';}
+  if(!I.length)return h;
+  var st={cant:[],none:[],covered:[]},un,nc=I.filter(function(it){return it.files.some(function(f){return f.n;});}).length;I.forEach(function(it,i){st[itemState(it)].push(i);});un=st.cant.filter(function(i){return !I[i].seen;});
+  h+='<p class="note"><strong>Readers see codes, never file names.</strong> '+[nc?'Name covered in '+nc+'.':'',st.none.length?'No name found in '+st.none.length+'.':'',st.cant.length?st.cant.length+(st.cant.length===1?' has':' have')+' a PDF, photo or picture the app can\u2019t check.':''].filter(Boolean).join(' ')+'</p>';
+  var row=function(i){var it=I[i],f=it.files;return '<li><a class="row" href="#setup/p/'+i+'"><strong>'+esc(it.id)+'</strong><span>'+esc(it.label)+(f.length>1?' ('+f.length+' files)':'')+'<br>'+esc(stateText(it))+'</span></a></li>';};
+  var odd=un.concat(st.none.filter(function(i){return !I[i].seen;}),st.covered.filter(function(i){return !I[i].seen&&I[i].files.some(function(f){return (f.alone||[]).length;});})),rest=I.map(function(_,i){return i;}).filter(function(i){return odd.indexOf(i)<0;});
+  if(odd.length)h+='<h3>Take a look at '+(odd.length===1?'this one':'these')+'</h3><ul class="rows">'+odd.slice(0,12).map(row).join('')+'</ul>'+(odd.length>12?'<details><summary>'+(odd.length-12)+' more to look at</summary><ul class="rows">'+odd.slice(12).map(row).join('')+'</ul></details>':'');
+  if(un.length)h+='<label class="check"><input type="checkbox" id="okcant"'+(un.every(function(i){return I[i].okd;})?' checked':'')+'><span>I looked at '+esc(un.slice(0,8).map(function(i){return I[i].id;}).join(', '))+(un.length>8?' and '+(un.length-8)+' more':'')+', and no names show</span></label>';
+  if(rest.length)h+='<details'+(rest.length<6&&!odd.length?' open':'')+'><summary>'+(odd.length?'The other '+plural(rest.length,'piece'):'See all '+plural(rest.length,'piece'))+'</summary><ul class="rows">'+rest.map(row).join('')+'</ul></details>';
+  return h;
+}
+async function pieceView(i){
+  var d=draft(),it=d&&d.items[i];if(!it){go('setup');return;}var R=[],h='<p class="step">What readers will see</p><h1>'+esc(it.id)+'</h1><p><strong>'+esc(it.label)+'</strong>. Only you see that name.</p>';
+  for(var j=0;j<it.files.length;j++)R.push(await Store.get(d.wk+'/'+it.files[j].k));
+  var txt=R.filter(function(c){return c&&c.kind==='text';}),cov=[],alone=[];txt.forEach(function(c){c.names.concat(c.extra).forEach(function(n){if(cov.indexOf(n)<0)cov.push(n);});c.alone.forEach(function(n){if(alone.indexOf(n)<0)alone.push(n);});});
+  if(alone.length)h+='<p class="warn">\u201c'+esc(alone.join('\u201d, \u201c'))+'\u201d is also an ordinary word or a writer\u2019s name, so I left it where it stands by itself. <button class="link" data-act="covermore" data-i="'+i+'" data-v="'+esc(alone.join('|'))+'">Cover it too</button></p>';
+  h+='<div class="paper" id="writing"></div>';
+  if(it.files.some(function(f){return f.kind==='pdf';}))h+='<p>If a name shows in the PDF, take it out in the original, then remove this piece and add the new file.</p>';
+  h+='<div class="btns"><button class="btn big" data-act="seen" data-i="'+i+'">Looks right</button><a class="btn ghost" href="#setup">Back to the list</a></div>';
+  var tools='';if(txt.length)tools+=field('hidew','Cover a name or word','',inp('hidew',''))+'<div class="btns"><button class="btn ghost" data-act="coverword" data-i="'+i+'">Cover it</button>'+cov.map(function(n){return '<button class="btn ghost" data-act="uncover" data-i="'+i+'" data-v="'+esc(n)+'">Stop covering '+esc(n)+'</button>';}).join('')+(txt.some(function(c){return c.hide;})?'<button class="btn ghost" data-act="showtop" data-i="'+i+'">Show the opening lines</button>':'')+'</div>';
+  R.forEach(function(c,j){if(c&&c.kind==='img')tools+='<div class="btns"><button class="btn ghost" data-act="black" data-i="'+i+'" data-j="'+j+'" data-by="1">Black out '+(c.black?'more of ':'')+'the top'+(R.length>1?' of part '+(j+1):'')+'</button>'+(c.black?'<button class="btn ghost" data-act="black" data-i="'+i+'" data-j="'+j+'" data-by="0">Take the black off</button>':'')+'</div>';});
+  if(tools)h+='<details id="tools"'+(toolsOpen===it.id?' open':'')+'><summary>Cover or uncover something</summary>'+tools+'</details>';toolsOpen='';
+  h+='<details><summary>Join, split or remove</summary>'+(d.items.length>1?field('joinsel','Put this together with','','<select id="joinsel">'+d.items.map(function(x,k){return k===i?'':'<option value="'+k+'">'+esc(x.id+', '+x.label)+'</option>';}).join('')+'</select>')+'<div class="btns"><button class="btn ghost" data-act="joinwith" data-i="'+i+'">Join them as one piece</button></div>':'')+'<div class="btns">'+(it.files.length>1?'<button class="btn ghost" data-act="splitone" data-i="'+i+'">Make each file its own piece</button>':'')+'<button class="btn ghost" data-act="dropitem" data-i="'+i+'">Remove '+esc(it.id)+'</button></div></details>';
+  if(location.hash!=='#setup/p/'+i)return;draw(it.id+', check',h);showWriting($('writing'),{wk:d.wk,fs:it.files},it.id);
+}
+async function editText(i,f){var d=draft(),it=d.items[i];for(var j=0;j<it.files.length;j++){var c=await Store.get(d.wk+'/'+it.files[j].k);if(!c||c.kind!=='text')continue;f(c);WK.recover(c);await Store.put(d.wk+'/'+it.files[j].k,c);it.files[j]=Object.assign({},it.files[j],metaOf(c,it.files[j].k,it.files[j].name));}put(K_DRAFT,d);var y=window.scrollY;toolsOpen=it.id;await pieceView(i);window.scrollTo(0,y);}
+function joinItems(d,L){L.sort(function(a,b){return a.o-b.o;});var ids=L.map(function(x){return x.id;}).sort(function(a,b){return a.localeCompare(b,'en',{numeric:true});}),one=L[0];one.id=ids[0];one.from='joined';one.seen=0;one.okd=0;L.slice(1).forEach(function(x){one.files=one.files.concat(x.files);d.items.splice(d.items.indexOf(x),1);});return one;}
+function splitItem(d,it){var used=usedCodes(d),f=it.files;it.files=[f[0]];it.label=f[0].name;it.seen=0;it.from='file';f.slice(1).forEach(function(x){d.items.push({id:WK.nextCode(used,'A-'),label:x.name,from:'file',o:d.seq++,files:[x]});});}
+var MORE={
+  joinphotos:async function(){var d=pull(),n=d.last.photos,L=d.items.filter(function(x){return n.indexOf(x.id)>=0;});var it=joinItems(d,L);it.label=plural(L.length,'photo');d.last.photos=null;d.last.made=1;sortItems(d);put(K_DRAFT,d);redraw(setup,'goth');say(it.id+' now holds '+plural(it.files.length,'photo')+', in the order you chose them.');},
+  keepphotos:function(){var d=pull();d.last.photos=null;put(K_DRAFT,d);redraw(setup,'goth');},
+  splitfolders:function(){var d=pull();d.items.filter(function(x){return d.last.folders.indexOf(x.id)>=0;}).forEach(function(x){splitItem(d,x);});d.last.folders=[];sortItems(d);put(K_DRAFT,d);redraw(setup,'goth');say(plural(d.items.length,'piece')+' now.');},
+  coverword:function(b){var v=$('hidew').value.trim();if(!v){$('hidew').focus();return say('Type the name or word first.');}return editText(+b.dataset.i,function(c){c.extra.push(v);}).then(function(){say('Covered.');});},
+  covermore:function(b){var v=b.dataset.v.split('|');return editText(+b.dataset.i,function(c){c.extra=c.extra.concat(v);}).then(function(){say('Covered.');});},
+  uncover:function(b){var v=b.dataset.v;return editText(+b.dataset.i,function(c){c.names=c.names.filter(function(n){return n!==v;});c.extra=c.extra.filter(function(n){return n!==v;});}).then(function(){say(v+' shows again.');});},
+  showtop:function(b){return editText(+b.dataset.i,function(c){c.hide=0;}).then(function(){say('The opening lines show again.');});},
+  black:async function(b){var d=draft(),i=+b.dataset.i,f=d.items[i].files[+b.dataset.j],c=await Store.get(d.wk+'/'+f.k);var n=b.dataset.by==='1'?Math.min(0.9,(c.black||0)+0.1):0;try{c.bytes=n?await WK.io.draw(c.base,'image/jpeg',2000,n):c.base;}catch(e){return say('This browser could not change the photo.');}c.black=n;await Store.put(d.wk+'/'+f.k,c);f.black=n;put(K_DRAFT,d);var y=window.scrollY;toolsOpen=d.items[i].id;await pieceView(i);window.scrollTo(0,y);say(n?'The top is covered.':'The black is off.');},
+  seen:function(b){var d=draft(),i=+b.dataset.i;d.items[i].seen=1;put(K_DRAFT,d);var n=d.items.findIndex(function(it){return !it.seen&&itemState(it)!=='covered';});if(n>=0){go('setup/p/'+n);setTimeout(function(){say('Next one to look at.');},300);}else go('setup');},
+  joinwith:async function(b){var d=draft(),i=+b.dataset.i,it=joinItems(d,[d.items[i],d.items[+$('joinsel').value]]);await unite(d.wk,it);sortItems(d);put(K_DRAFT,d);go('setup/p/'+d.items.indexOf(it));},
+  splitone:function(b){var d=draft();splitItem(d,d.items[+b.dataset.i]);sortItems(d);put(K_DRAFT,d);go('setup');},
+  dropitem:async function(b){var d=draft(),it=d.items.splice(+b.dataset.i,1)[0];for(var j=0;j<it.files.length;j++)await Store.del(d.wk+'/'+it.files[j].k);d.last=null;put(K_DRAFT,d);go('setup');setTimeout(function(){say(it.id+' removed.');},300);},
+  savepack:async function(){var t=cur(),p=await makePack(t);if(!p)return say('The student work is no longer in this browser.');download(packName(t),p.blob);var m=$('mailstep');if(m)m.removeAttribute('aria-disabled');var s=$('savedsay');if(s)s.textContent='Saved. It is in your downloads.';else say('Saved to your downloads.');},
+  sharepack:async function(){var t=cur(),e=$('sharesay');if(!packed||packed.id!==t.id)return;try{await navigator.share({files:[packed.file],title:t.name,text:packed.text});e.innerHTML='<p class="warn"><strong>Check that the email went.</strong> Look in your Sent mail. This page can\u2019t tell.</p>';clearResend(t);}catch(x){e.innerHTML=x&&x.name==='AbortError'?'<p>Closed before it was sent. Nothing went out.</p>':'<p class="warn">Sharing didn\u2019t work in this browser. Use the steps below.</p>';if(!(x&&x.name==='AbortError')&&$('byhand'))$('byhand').open=true;}},
+  mailpack:function(b){if(b.getAttribute('aria-disabled')){$('savedsay').textContent='Save the student work file first, so you can attach it.';return;}var t=cur();mail(mailto(addrs(t),t.name,packed.text));$('savedsay').textContent='Now attach '+packName(t)+' in your email, then press Send.';clearResend(t);},
+  copypack:async function(){var t=cur();if(await copy(packed.text,'Copied. Paste it into your email.')){var m=$('mailstep');clearResend(t);}},
+  copyaddr:function(){copy(addrs(cur()).join(', '),'Addresses copied.');},
+  driveurl:function(){var t=cur(),u=CT.safeUrl($('packurl').value);if(!u){$('packurl').focus();return say('That link does not look right. It should start with https://.');}t.packurl=u;t.byurl=1;t.rev++;saveTask(t);sendWork(t).then(function(){say('The message now has your link in it.');});},
+  bydrive:function(){var t=cur();t.byurl=1;saveTask(t);sendWork(t);},
+  byattach:function(){var t=cur();t.byurl=0;delete t.packurl;t.rev++;saveTask(t);sendWork(t);}
+};
+/* drag and drop, folders too */
+async function walk(en,pre,out){if(!en)return;if(en.isFile){await new Promise(function(y){en.file(function(f){out.push({path:pre+f.name,size:f.size,raw:f,get:async function(){return new Uint8Array(await f.arrayBuffer());}});y();},y);});return;}var rd=en.createReader();for(;;){var b=await new Promise(function(y){rd.readEntries(y,function(){y([]);});});if(!b.length)break;for(var i=0;i<b.length;i++)await walk(b[i],pre+en.name+'/',out);}}
+document.addEventListener('dragover',function(e){var z=$('drop');if(!z)return;e.preventDefault();z.classList.add('hot');});
+document.addEventListener('dragleave',function(e){if(!e.relatedTarget&&$('drop'))$('drop').classList.remove('hot');});
+document.addEventListener('drop',async function(e){var z=$('drop');if(!z)return;e.preventDefault();z.classList.remove('hot');var dt=e.dataTransfer,en=[],out=[];if(!dt)return;
+  if(dt.items&&dt.items.length&&dt.items[0].webkitGetAsEntry){for(var i=0;i<dt.items.length;i++)en.push(dt.items[i].webkitGetAsEntry());for(var j=0;j<en.length;j++)await walk(en[j],'',out);}else out=Array.prototype.map.call(dt.files||[],asEntry);
+  if(!out.length)return;if($('workfile'))addWork(out);else openPack(out.map(function(o){return o.raw?Object.assign(o.raw,{rel:o.path}):o;}),location.hash.split('/')[1]||null);});
+
+async function rubricFile(f){
+  var d=pull(),e=$('rubsay');e.textContent='Reading '+f.name+'\u2026';var T,ok=null;
+  try{T=await WK.rubricTables(f.name,new Uint8Array(await f.arrayBuffer()));}catch(x){e.textContent=x.message==='look'?'The app can\u2019t read a rubric out of a PDF or a photo. Open it, copy the table and paste it below, or choose Type what gets scored.':'I could not read '+f.name+'. Word, Excel and CSV files work.';return;}
+  if(T[0]===null)T=[CT.textToRows(T[1])];
+  for(var i=0;i<T.length&&!ok;i++){try{CT.rowsToRubric(T[i]);ok=T[i];}catch(x){}}
+  if(!ok){$('rubsay').textContent='I found no rubric table in '+f.name+'. It needs level names across the top and what gets scored down the side.';return;}
+  d=pull();d.ptext='';readTable(d,ok);d=draft();if(!d.rubTitle)d.rubTitle=WK.stem(f.name).replace(/[_]+/g,' ').slice(0,80);put(K_DRAFT,d);redraw(setup,'lv0');$('rubsay').textContent='Read '+plural(d.prub.lines.length,'line')+' and '+d.prub.levels.length+' levels from '+f.name+'. Check them below.';
+}
+
+/* ================= STUDENT WORK: SHOWING IT ================= */
+function fsOf(id,i){var t=task(id),r=readRec(id),w=t&&t.work[i];if(w&&w.fs&&!t.gone)return {wk:t.wk,fs:w.fs};if(r&&r.fs&&r.task.wk){var c=r.task.work[i],f=c&&r.fs[c.id];if(f)return {wk:r.task.wk,fs:f};}return null;}
+async function showWriting(el,x,name,id){
+  var h='',lost=0,many=x.fs.length>1,mk=function(c,m){var u=URL.createObjectURL(new Blob([c.bytes],{type:m}));urls.push(u);return u;};
+  for(var j=0;j<x.fs.length;j++){var c=await Store.get(x.wk+'/'+x.fs[j].k),pt=many?', part '+(j+1):'';if(!c){lost++;continue;}
+    if(many)h+='<h2>Part '+(j+1)+' of '+x.fs.length+'</h2>';
+    if(c.kind==='text')h+=WK.clean(c.html);else if(c.kind==='img')h+='<img alt="'+esc(name+pt)+', a photo of the page" src="'+mk(c,'image/jpeg')+'">';
+    else h+='<p><a class="btn big" target="_blank" href="'+mk(c,'application/pdf')+'">Open '+esc(name+pt)+'<span>A PDF, in a new tab'+($('score')?'. Come back here to score':'')+'</span></a></p>';}
+  if(!el.isConnected)return;if(lost&&id){var r=readRec(id),t=task(id);if(t){t.gone=1;saveTask(t);}if(r&&r.fs){r.fs={};saveRead(id,r);}el.innerHTML='<p class="warn">The browser has cleared the student work. Your scores are safe. Open the student work file again to go on.</p>'+fileBtn('packfile','Open the student work file','','big');return;}
+  el.innerHTML=h||'<p>Nothing to show.</p>';el.querySelectorAll('img').forEach(function(m){m.addEventListener('load',swapLabel);});if($('swap')){if(x.fs.every(function(f){return f.kind==='pdf';}))$('swap').parentNode.remove();else swapLabel();}
+}
+function lookView(id,i){var t=task(id);if(!t||!t.work[i])return home();var x=fsOf(id,i);draw(t.work[i].id,'<p class="step">'+esc(t.name)+'</p><h1>'+esc(t.work[i].id)+'</h1><article class="paper" id="writing">'+(x?'':fileBtn('packfile','Open the student work file','','big'))+'</article><div class="btns"><a class="btn" href="#task/'+id+'/results">Back to the results</a></div>');if(x)showWriting($('writing'),x,t.work[i].id,id);}
+function packAsk(t){
+  return '<div id="drop" class="drop"><p><strong>First, open the student work.</strong> '+(t.packurl?'Download the file, then open it here. You do this once.':'It came with the email as an attachment. Save it, then open it here. You do this once.')+'</p>'+(t.packurl?'':'<p class="touch">On an iPhone or iPad, press and hold the attachment in the email and choose Save to Files. Then press this button and choose Files.</p>')+(t.packurl?'<div class="btns"><a class="btn ghost" target="_blank" rel="noopener noreferrer" href="'+esc(t.packurl)+'">Get the student work file</a></div>':'')+fileBtn('packfile','Open the student work file',esc(packName(t)),'big')+'<p id="packsay" role="status"></p>'+
+    '<details><summary>I need help finding it</summary><ul><li>On an iPhone or iPad: press and hold the attachment in the email and choose Save to Files. Come back here, press the button, and choose Files.</li><li>On a computer: download the attachment, then look in Downloads.</li><li>If the Mac opened the ZIP into a folder, drag the folder onto this box'+(CANDIR?', or use the next button':'')+'.</li></ul><div class="btns">'+(CANDIR?fileBtn('packdir','Choose the folder','','ghost','webkitdirectory multiple'):'')+(t.email?'<a class="btn ghost" href="'+esc(mailto([t.email],'I need the student work file: '+t.name,'I can\u2019t find the student work file for '+t.name+'. Could you send it again?'))+'">Ask the coordinator for it</a>':'')+'</div></details></div>';
+}
+function openView(){draw('Open the student work','<h1>Open the student work file</h1><p class="lead">Choose the ZIP file from your coordinator\u2019s email. It has the task and the student work in it.</p>'+fileBtn('packfile','Open the student work file','Its name ends in student-work.zip','big')+'<p id="packsay" role="status"></p><p>On an iPhone or iPad, press and hold the attachment in the email and choose Save to Files first.</p>');}
+
+/* ================= THE STUDENT WORK FILE ================= */
+async function makePack(t){
+  var key=t.id+'|'+t.rev+'|'+t.work.length;if(packed&&packed.key===key)return packed;var F=[],M=[],used={};
+  for(var i=0;i<t.work.length;i++){var w=t.work[i];if(!w.fs)continue;var m={id:w.id,files:[]};
+    for(var j=0;j<w.fs.length;j++){var c=await Store.get(t.wk+'/'+w.fs[j].k),pt=w.fs.length>1?', part '+(j+1):'';if(!c)return null;var b=WK.safeName(w.id)+(w.fs.length>1?'-part-'+(j+1):''),x=c.kind==='text'?'.html':c.kind==='pdf'?'.pdf':'.jpg',n=b,q=2;while(used[(n+x).toLowerCase()])n=b+'_'+(q++);used[(n+x).toLowerCase()]=1;
+      F.push({name:'student-work/'+n+x,bytes:c.kind==='text'?new TextEncoder().encode(WK.page(w.id,pt,WK.clean(c.html))):new Uint8Array(c.bytes),pack:c.kind==='text'});m.files.push({f:n+x,k:c.kind});}
+    M.push(m);}
+  if(!M.length)return null;
+  F.unshift({name:'READ ME FIRST.txt',bytes:new TextEncoder().encode(t.name+'\r\n\r\nThis file holds student work. Please don\u2019t pass it on, and delete it when you have finished.\r\n\r\nTo read and score:\r\n1. Open '+base()+'#open\r\n2. Press Open the student work file, and choose this ZIP file.\r\n3. Tap your name.\r\n'),pack:true},
+    {name:'confluence.json',bytes:new TextEncoder().encode(JSON.stringify({confluence:'work',v:2,task:CT.toPublic(t),pieces:M})),pack:true});
+  var u=await WK.zip(F),blob=new Blob([u],{type:'application/zip'});packed={key:key,id:t.id,blob:blob,size:u.length,count:M.length,file:typeof File==='function'?new File([u],packName(t),{type:'application/zip'}):null};return packed;
+}
+async function openPack(list,want){ // want: the task the person has open, if any
+  var tell=function(m){var e=$('packsay');if(e)e.textContent=m;else say(m);},get={},man=null;tell('Opening the student work\u2026');
+  try{
+    if(list.length===1&&!/confluence\.json$/.test(list[0].name)){var u=new Uint8Array(await list[0].arrayBuffer());WK.unzip(u).forEach(function(e){if(!e.dir&&!/__MACOSX/.test(e.path))get[e.path.split('/').pop()]=e.get;});}
+    else list.forEach(function(f){get[(f.rel||f.webkitRelativePath||f.name).split('/').pop()]=async function(){return new Uint8Array(await f.arrayBuffer());};});
+    if(!get['confluence.json'])throw new Error('not');man=JSON.parse(new TextDecoder().decode(await get['confluence.json']()));if(man.confluence!=='work'||!Array.isArray(man.pieces))throw new Error('not');
+  }catch(e){tell('That isn\u2019t the student work file. Look for one whose name ends in student-work.zip'+(e.message==='old'?', and update this browser if it still won\u2019t open':'')+'.');return;}
+  var t;try{t=CT.fromPublic(man.task,RUBRICS);}catch(e){tell('That file is damaged. Ask your coordinator to send it again.');return;}
+  if(want&&t.id!==want&&!/^(setup|home|open|in)$/.test(want)){tell('That file is for another task, \u201c'+t.name+'\u201d. Look for '+packName((readRec(want)||{}).task||task(want)||t)+'.');return;}
+  var mineT=task(t.id),r=mineT?null:await inTask(man.task,true),fs={},n=0,bad=0;
+  for(var i=0;i<man.pieces.length&&i<3000;i++){var p=man.pieces[i],id=String(p.id).slice(0,40),L=[];
+    for(var j=0;j<(p.files||[]).length&&j<60;j++){var x=p.files[j],g=get[String(x.f)],k='p'+i+'_'+j;if(!g||!/^(text|pdf|img)$/.test(x.k)){bad++;continue;}
+      try{var b=await g(),c=x.k==='text'?{kind:'text',html:WK.bodyOf(new TextDecoder().decode(b))}:{kind:x.k,bytes:b};if(x.k==='pdf'&&String.fromCharCode.apply(null,b.subarray(0,1024)).indexOf('%PDF')<0)throw 0;await Store.put(t.wk+'/'+k,c);L.push({k:k,kind:x.k});}catch(e){bad++;}}
+    if(L.length){fs[id]=L;n++;}if(i%5===4)tell('Opened '+(i+1)+' of '+man.pieces.length+'\u2026');}
+  if(mineT){mineT.work.forEach(function(w){if(fs[w.id])w.fs=fs[w.id];});delete mineT.gone;saveTask(mineT);packed=null;}
+  else{r=readRec(t.id);r.fs=fs;saveRead(t.id,r);}
+  if(want===t.id)route();else go((mineT?'task/':'read/')+t.id+(mineT?'/send':''));
+  setTimeout(function(){say(plural(n,'piece')+' ready to read.'+(bad?' '+plural(bad,'file')+' could not be opened. Tell your coordinator.':''));},300);
+}
+var MAXMAIL=15e6;
+async function sendWork(t){
+  var x=taskHead(t,'send'),h=x.h,v=await inviteOf(t),link=v.long?'':v.link,again=t.resend&&!t.newreader;
+  if(t.gone){draw(t.name+', Send',h+'<h2>The student work isn\u2019t in this browser</h2><p>Open the student work file you saved, and you can send it again.</p>'+fileBtn('packfile','Open the student work file','','big')+'<p id="packsay" role="status"></p>'+sendTail(t));return;}
+  if(!packed||packed.id!==t.id){draw(t.name+', Send',h+'<p>Getting the student work ready\u2026</p>');}
+  var p=await makePack(t);if(!p){t.gone=1;saveTask(t);return sendWork(t);}if(location.hash.indexOf('#task/'+t.id+'/send')!==0)return;
+  var how=again?'again':t.byurl?'url':'pack',can=false;p.text=inviteText(t,link,how);try{can=!!(p.file&&navigator.canShare&&navigator.canShare({files:[p.file]}));}catch(e){}
+  var ad=addrs(t),big=p.size>MAXMAIL,prev='<details><summary>Read or copy the message</summary><div class="btns"><button class="btn ghost" data-act="copypack">Copy the message</button></div><pre class="msg" tabindex="0">'+esc(p.text)+'</pre></details>',plainMail='<div class="btns"><button class="btn" data-act="mailpack">Start the email</button></div><p id="savedsay" role="status"></p>';
+  if(t.resend)h+='<p class="warn"><strong>The task changed, so send it again.</strong> '+esc(t.resend)+' Scores already in are safe.</p>';
+  h+='<h2>Send it to your readers</h2>';
+  if(how==='again')h+='<p>Readers already have the student work file, so this email only needs the new link.</p>'+plainMail.replace('data-act="mailpack"','data-act="mailagain"')+prev+'<details><summary>Send the student work file again too</summary><div class="btns"><button class="btn ghost" data-act="savepack">Save the student work file</button></div></details>';
+  else if(how==='url'){
+    h+='<ol class="steps"><li><button class="btn'+(t.packurl?' ghost':'')+'" data-act="savepack">Save the student work file</button></li><li>Put the file in a folder in your MassBay Google Drive, and share it with your readers only.</li><li>'+field('packurl','Paste the link to the file here','',inp('packurl',t.packurl||'','url','inputmode="url"'))+'<button class="btn'+(t.packurl?' ghost':'')+'" data-act="driveurl">Use this link</button></li></ol>'+(t.packurl?'<p>The message has your link in it.</p>'+plainMail.replace('data-act="mailpack"','data-act="mailagain"')+prev:'<p id="savedsay" role="status"></p>')+'<div class="btns"><button class="btn ghost" data-act="byattach">Attach the file to the email instead</button></div>';
+  }else{
+    var byhand='<ol class="steps"><li><button class="btn'+(can?' ghost':'')+'" data-act="savepack">Save the student work file</button></li><li><button class="btn'+(can?' ghost':'')+'" id="mailstep" data-act="mailpack" aria-disabled="true">Start the email</button></li><li>Attach <strong>'+esc(packName(t))+'</strong> to the email, then press Send.</li></ol><p id="savedsay" role="status"></p>';
+    h+='<p>One email does it: a link, and one file with '+(p.count===t.work.length?'all '+plural(p.count,'piece'):plural(p.count,'piece'))+' under '+(p.count===1?'its code':'their codes')+' ('+mb(p.size)+'). Send it from your MassBay account.</p>';
+    if(big)h+='<p class="warn"><strong>This file is large for an email.</strong> Many mail systems stop at 20 or 25 MB. Drive is the safer way.</p><div class="btns"><button class="btn" data-act="bydrive">Send a Drive link instead</button></div>';
+    if(can)h+=(ad.length?'<div class="btns"><button class="btn ghost" data-act="copyaddr">Copy the readers\u2019 addresses</button></div>':'')+'<div class="btns"><button class="btn big" data-act="sharepack">Send with the file attached<span>Choose Mail or Outlook in the list that opens</span></button></div><div id="sharesay" role="status"></div>'+prev+'<details id="byhand"><summary>That didn\u2019t work, or I want to attach it myself</summary>'+byhand+'</details>';
+    else h+=byhand+prev;
+    if(!big)h+='<details><summary>Send a Drive link instead of an attachment</summary><p>Good for large files, or if you want to be able to take the work back later.</p><div class="btns"><button class="btn ghost" data-act="bydrive">Use a Drive link</button></div></details>';
+  }
+  if(!t.email)h+='<p class="warn">You left out an email address, so readers will need to copy their scores and send them to you themselves.</p>';
+  h+=sendTail(t);draw(t.name+', Send',h);
+}
+MORE.mailagain=function(){var t=cur();mail(mailto(addrs(t),t.name,packed.text));$('savedsay').textContent='Check the addresses, then press Send in your email.';clearResend(t);};
+
+/* ================= SAMPLE ================= */
+var SAMPLE=['<p class="c">[Opening lines covered: name, teacher, course or date]</p><h3>Who Waits for the Bus</h3><p>The 7:10 bus is the only one that gets me to the hospital laundry before my shift. When the city cut it, the notice said <em>low ridership</em>. Everybody at my stop laughed at that. There are eleven of us, and we are there every day.</p><p>I read the minutes of the meeting where they voted. Nobody from our stop spoke, because the meeting was at two in the afternoon. The people who decide what counts as ridership are not the people who ride. That is not an accident. It is how the meeting is built.</p><p>I started a list with everyone\u2019s name and shift, and we asked for an evening meeting. We got one. The bus is back on Tuesdays and Thursdays, which is not enough, but it is not nothing.</p>',
+'<p>My topic is about hair rules at my old school. The rule said hair must be neat. It was mostly Black girls who got sent to the office for it. I think this was unfair because neat is an opinion.</p><p>One teacher told my friend she looked unprofessional and she was thirteen years old. Schools should not do this. If the rule was the same for everybody then it would be different, but it was not the same for everybody.</p><p>In conclusion, rules should be fair and schools should listen to students.</p>',
+'<p>Immigration has always been an important topic in America. Many people come here from many countries for many reasons. Some people agree with it and some people disagree with it.</p><p>In the article we read, the author talks about her grandmother, who came here with one suitcase. This shows that people work hard. Everyone should be treated equally no matter what.</p>',
+'<h3>The Form Has Two Boxes</h3><p>At intake the form asks for <em>primary language</em> and gives one line. My mother speaks three before breakfast. The nurse wrote \u201cother.\u201d</p><p>That word follows her. Because the chart says \u201cother,\u201d nobody calls the interpreter line, and because nobody calls, I become the interpreter, at fifteen, for a conversation about her heart. The hospital has a policy that children should not do this. The policy is on the wall, in English.</p><p>I am not blaming the nurse, who had nine other patients. The form was designed by someone who pictured one kind of family. Change the line to a list, and train the desk to ask, and you change who gets to be a patient and who has to be a problem.</p>'];
+async function sample(){
+  var r=CT.clone(RUBRICS.islo5),t={v:1,id:'samp'+CT.rid(4),wk:CT.rid(8),sample:1,type:'norm',name:'Sample: ISLO #5 norming',due:'',note:'',email:'',made:Date.now(),rub:r,work:CT.parseWork('S-1 to S-4').work,folder:'',readers:['Reader One','Reader Two','Reader Three','Reader Four'].map(function(n){return{n:n};}),per:0,split:'2',fin:'settle',skip:{},known:{},agreed:{},got:{},rev:1};
+  for(var j=0;j<4;j++){await Store.put(t.wk+'/f'+j,{kind:'text',html:'<p><strong>Invented sample writing, not a student\u2019s.</strong></p>'+SAMPLE[j]});t.work[j].fs=[{k:'f'+j,kind:'text'}];}
+  t.asg=CT.assign(t).asg;var D=[[[3,1,1],[1,2,3],[3,3,4],[1,0,1]],[[1,2,1],[2,2,3],[3,3,3],[0,0,1]],[[1,1,0],[2,3,3],[3,4,'x'],[0,1,1]]];
   D.forEach(function(x,i){var s={};x.forEach(function(a,j){s[j]=a;});CT.addScores(t,CT.encScores(t,i,s,{},Date.now()-864e5));});saveTask(t);go('task/'+t.id+'/results');
 }
 
 /* ================= EVENTS ================= */
 var ACT={
-  new:function(b){var d=draft();var n=blank(b.dataset.type);put(K_DRAFT,n);go('setup');if(d&&d.name)setTimeout(function(){say('Started fresh.');},300);},
+  new:function(b){var d=draft();if(d&&started(d)){draw('Setup','<h1>You have a setup in progress</h1><p><strong>'+esc(d.name)+'</strong>'+(d.items.length?', with '+plural(d.items.length,'piece')+' of student work':'')+'.</p><div class="stack"><button class="btn big" data-act="resume">Go on with it</button><button class="btn big ghost" data-act="fresh" data-type="'+b.dataset.type+'">Drop it and start fresh</button></div>');return;}ACT.fresh(b);},
+  fresh:function(b){var d=draft();if(d)Store.wipe(d.wk);put(K_DRAFT,blank(b.dataset.type));go('setup');},
   resume:function(){go('setup');},
-  next:function(){var d=pull();if(!check(d))return;d=draft();d.step++;put(K_DRAFT,d);hush();setup();},
+  next:function(){var d=pull();if(!check(d))return;d=draft();if(d.step===3)d.items.forEach(function(it){if(it.okd)it.seen=1;});d.step++;put(K_DRAFT,d);hush();setup();},
   back:function(){var d=pull();d.step--;put(K_DRAFT,d);hush();setup();},
   make:make,
   readtable:function(){var d=pull();if(readTable(d)){redraw(setup,'lv0');say('Read '+plural(d.prub.lines.length,'line')+' and '+d.prub.levels.length+' levels. Check them.');}else fail('I could not find a table in that. Copy the whole table, with its top row, and paste again. Or choose Type what gets scored.','ptext');},
   dropline:function(b){var d=pull();if(d.prub.lines.length<2)return say('Keep at least one line.');d.prub.lines.splice(+b.dataset.i,1);put(K_DRAFT,d);redraw(setup,'rl0');say('Line removed.');},
   codes:function(){var d=pull(),w=CT.parseWork(d.work),n=0,key=[['Code','What it stands for']];var used={};w.work.forEach(function(x){used[x.id.toLowerCase()]=1;});var out=w.work.map(function(x){if(!CT.looksPersonal(x.id))return x.id+(x.url?' '+x.url:'');var c;do{n++;c='P-'+n;}while(used[c.toLowerCase()]);key.push([c,x.id]);return c+(x.url?' '+x.url:'');});
     download('code-key-keep-private.csv','\ufeff'+key.map(function(r){return r.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(',');}).join('\r\n'),'text/csv');d.work=out.join('\n');put(K_DRAFT,d);redraw(setup,'work');say('Done. The key is in your downloads. Rename the files in your folder to match, and keep the key private.');},
-  pullanchors:function(){var d=pull(),t=task($('pastsel').value);if(!t)return;var A=anchorsOf(t),have=CT.parseWork(d.work).work.map(function(x){return x.id.toLowerCase();}),kn=CT.parseKnown(d.known,t.rub).known;A.forEach(function(x){if(have.indexOf(x.id.toLowerCase())<0)d.work=(d.work.trim()?d.work.trim()+'\n':'')+x.id+(x.url?' '+x.url:'');if(!kn[x.id])d.known=(d.known.trim()?d.known.trim()+'\n':'')+x.id+': '+x.v.map(function(v){return v==='x'?'N/A':t.rub.levels[v].v;}).join(', ');});put(K_DRAFT,d);redraw(setup,'known');say(plural(A.length,'piece')+' added with known scores. Make sure readers can open them.');},
+  pullanchors:async function(){var d=pull(),t=task($('pastsel').value);if(!t)return;var A=anchorsOf(t),used=usedCodes(d),lost=0,kn=[];
+    for(var i=0;i<A.length;i++){var x=A[i],w=t.work.filter(function(z){return z.id===x.id;})[0],id=x.id,fs=w&&w.fs,ok=!!fs&&!t.gone;
+      if(ok){var from=t.id+'|'+x.id;if(d.items.some(function(z){return z.from===from;}))continue;id=WK.nextCode(used,'A-');var it={id:id,label:x.id+' from '+t.name,from:from,seen:1,o:d.seq++,files:[]},src=(t.items||[]).filter(function(z){return z.id===x.id;})[0];for(var j=0;j<fs.length;j++){var c=await Store.get(t.wk+'/'+fs[j].k),k='f'+(d.seq++);if(!c){ok=false;break;}await Store.put(d.wk+'/'+k,c);it.files.push(Object.assign({},src&&src.files[j]||{name:x.id,n:c.n},{k:k,kind:c.kind}));}if(ok)d.items.push(it);}
+      if(!ok){if(fs)lost++;if(used[id.toLowerCase()]&&d.items.some(function(z){return z.id.toLowerCase()===id.toLowerCase();}))id=WK.nextCode(used,'K-');used[id.toLowerCase()]=1;if(!CT.parseWork(d.work).work.some(function(z){return z.id.toLowerCase()===id.toLowerCase();}))d.work=(d.work.trim()?d.work.trim()+'\n':'')+id+(x.url?' '+x.url:'');}
+      kn.push(id+': '+x.v.map(function(v){return v==='x'?'N/A':t.rub.levels[v].v;}).join(', '));}
+    var have=CT.parseKnown(d.known,t.rub).known;kn=kn.filter(function(l){return !have[l.split(':')[0]];});d.known=(d.known.trim()?d.known.trim()+'\n':'')+kn.join('\n');sortItems(d);put(K_DRAFT,d);redraw(setup,'known');say(plural(A.length,'piece')+' added with known scores.'+(lost?' The writing for '+lost+' of them is no longer in this browser, so readers will need it from you.':''));},
   sample:sample,
   archive:function(){archiveFile();if(/\/save$/.test(location.hash))redraw(function(){saveTab(cur());});say('Archive saved to your downloads. Put it in your Drive folder.');},
   copyinvite:async function(){var t=cur(),v=await inviteOf(t);await copy(inviteText(t,t.sendBrief&&v.brief?v.brief:v.link),'Copied. Paste it into one email to all your readers.');clearResend(t);},
-  copyinvitefile:async function(){var t=cur();await copy(inviteText(t,'',true),'Copied. Paste it into an email and attach the task file.');clearResend(t);},
+  copyinvitefile:async function(){var t=cur();await copy(inviteText(t,'','file'),'Copied. Paste it into an email and attach the task file.');clearResend(t);},
   taskfile:function(){var t=cur();download(slug(t.name)+'-task.json',JSON.stringify({confluence:'task',v:1,task:CT.toPublic(t)}));say('Task file saved to your downloads.');},
   brief:function(){var t=cur();t.sendBrief=1;saveTask(t);sendTab(t).then(function(){say('Using a short link.');});},
-  addreader:function(){var t=cur(),n=$('newreader').value.trim().slice(0,60);if(!n)return say('Type a name first.');if(t.readers.some(function(r){return r.n.toLowerCase()===n.toLowerCase();}))return say(n+' is already on the list.');t.readers.push({n:n});if(t.type==='norm'||!t.per)t.asg.forEach(function(a){a.push(t.readers.length-1);});else t.asg.forEach(function(a,i){if(t.work[i].chk)a.push(t.readers.length-1);});t.rev++;t.resend=n+' was added.';saveTask(t);sendTab(t).then(function(){say(n+' added.');});},
+  addreader:function(){var t=cur(),n=$('newreader').value.trim().slice(0,60);if(!n)return say('Type a name first.');if(t.readers.some(function(r){return r.n.toLowerCase()===n.toLowerCase();}))return say(n+' is already on the list.');t.readers.push({n:n});if(t.type==='norm'||!t.per)t.asg.forEach(function(a){a.push(t.readers.length-1);});else t.asg.forEach(function(a,i){if(t.work[i].chk)a.push(t.readers.length-1);});t.rev++;t.resend=n+' was added.';t.newreader=1;saveTask(t);taskView(t.id,'send').then(function(){say(n+' added.');});},
   enter:function(b){var t=cur(),r=rec(t.id);r.me=+b.dataset.r;var g=t.got[r.me],m=mine(r);if(g)Object.keys(g.s).forEach(function(i){if(!m.s[i])m.s[i]=g.s[i].slice();});saveRead(t.id,r);go('read/'+t.id);},
   handover:function(b){var t=cur(),i=+b.dataset.r,x=CT.handOver(t,i);if(x.moved){t.resend=t.readers[i].n+'\u2019s '+plural(x.moved,'unread piece')+' went to other readers.';saveTask(t);go('task/'+t.id+'/send');}setTimeout(function(){say((x.moved?plural(x.moved,'piece')+' handed over. Send the link again.':'')+(x.stuck.length?' No one else can take '+x.stuck.slice(0,5).join(', ')+'.':''));},300);},
   third:function(){var t=cur(),x=CT.assignThird(t);if(x.done.length){var n={};x.done.forEach(function(z){n[t.readers[z.r].n]=1;});t.resend='New pieces for '+Object.keys(n).join(', ')+'.';saveTask(t);go('task/'+t.id+'/send');}setTimeout(function(){say((x.done.length?plural(x.done.length,'third read')+' assigned. Send the link again.':'')+(x.stuck.length?' Every reader has already read '+x.stuck.slice(0,5).join(', ')+'. Set the final score yourself, or add a reader.':''));},300);if(!x.done.length){t.split='never';saveTask(t);redraw(function(){resultsTab(t);});}},
-  pastescores:async function(){var L=CT.findLinks($('pastemail').value).filter(function(x){return x.kind==='s';}),o=[];if(!L.length)return say('I could not find any scores in that. Copy the whole email, link included.');for(var i=0;i<L.length;i++){try{o.push(takeScores(await CT.unpack(L[i].body)));}catch(e){o.push({ok:false,why:'bad'});}}lastReceipt=o;go('in');},
+  pastescores:function(){return takeText($('pastemail').value);},
+  clip:async function(){var x='';try{x=await navigator.clipboard.readText();}catch(e){}if(!x){$('clipsay').textContent='This browser did not let the page read what you copied. Paste it in the box below.';$('pastemail').focus();return;}if(!await takeText(x))$('clipsay').textContent='There were no scores in what you copied. In the reader\u2019s email, select everything, copy it, and press the button again.';},
+  chase:async function(){var t=cur(),v=await inviteOf(t),L=t.readers.filter(function(r,i){var p=CT.piecesFor(t,i),g=t.got[i];return p.some(function(j){return !(g&&g.s[j]);});}),due=dueText(t.due);
+    mail(mailto(L.map(function(r){return r.e;}).filter(Boolean),'Scores still to come: '+t.name,'Your scores for '+t.name+' are not all in yet.'+(due?' They\u2019re due '+due+'.':'')+'\n\nGo back to the browser where you started. Your pieces and any scores you gave are there.'+(v.long?'':'\n'+v.link)+'\n\nWhen you finish, press Email my scores, then press Send in your email. If you have sent them already, please send them again.'));
+    $('clipsay').textContent='An email is open for '+L.map(function(r){return r.n;}).join(', ')+'.'+(L.some(function(r){return !r.e;})?' Add the addresses the app doesn\u2019t have.':'');},
   csv:function(){var t=cur();download(slug(t.name)+'-scores.csv',CT.toCsv(t,CT.analyse(t),!!sets().csvnames),'text/csv');say('Spreadsheet saved to your downloads.');},
   copysummary:function(){copy(summaryText(cur()),'Summary copied.');},
-  again:function(){var t=cur(),d=blank(t.type);d.rmode='saved';d.rkey=t.rub.key||'t:'+t.id;d.touchedRub=1;d.readers=t.readers.map(function(r){return r.n;}).join('\n');d.folder='';d.per=String(t.per||(t.type==='score'?0:2));d.split=t.split;d.fin=t.fin;d.email=t.email||d.email;put(K_DRAFT,d);go('setup');setTimeout(function(){say('The rubric and readers are filled in. Give the new task a name and its own list of work.');},300);},
-  done:function(){var t=cur();t.done=!t.done;saveTask(t);redraw(function(){saveTab(t);});say(t.done?'Marked finished. It stays in Your tasks.':'Open again.');},
+  again:function(){var od=draft();if(od)Store.wipe(od.wk);var t=cur(),d=blank(t.type);d.rmode='saved';d.rkey=t.rub.key||'t:'+t.id;d.touchedRub=1;d.readers=t.readers.map(function(r){return r.n+(r.e?' <'+r.e+'>':'');}).join('\n');d.folder='';d.per=String(t.per||(t.type==='score'?0:2));d.split=t.split;d.fin=t.fin;d.email=t.email||d.email;put(K_DRAFT,d);go('setup');setTimeout(function(){say('The rubric and readers are filled in. Next, add the student work.');},300);},
+  done:function(){var t=cur();if(!t.done&&t.wk&&!t.gone&&!$('fin2')){$('del').innerHTML='<div class="warn"><p><strong>Finished with the student work too?</strong></p><div class="btns"><button class="btn" id="fin2" data-act="finwipe">Finish, and remove the student work</button><button class="btn ghost" data-act="done">Finish, and keep it here</button></div></div>';$('fin2').focus();return;}t.done=!t.done;saveTask(t);redraw(function(){saveTab(t);});say(t.done?'Marked finished. It stays in Your tasks.':'Open again.');},
   askdel:function(){$('del').innerHTML='<div class="warn"><p><strong>Delete this task and every score in it?</strong> Only an archive file could bring it back.</p><div class="btns"><button class="btn" id="keep" data-act="nodel">Keep it</button><button class="btn ghost" data-act="del">Yes, delete it</button></div></div>';$('keep').focus();},
+  finwipe:async function(){var t=cur();await Store.wipe(t.wk);t.gone=1;t.done=true;saveTask(t);redraw(function(){saveTab(t);});say('Finished. The student work is gone from this browser. Delete the ZIP file and any emails that carried it too.');},
+  askwipe:function(){$('wipe').innerHTML='<div class="warn"><p><strong>Remove the student work from this browser?</strong> Scores and codes stay. Save the student work file first if you may need it.</p><div class="btns"><button class="btn" id="keepw" data-act="nowipe">Keep it</button><button class="btn ghost" data-act="dowipe">Yes, remove it</button></div></div>';$('keepw').focus();},
+  nowipe:function(){$('wipe').innerHTML='';},
+  dowipe:async function(){var t=cur();await Store.wipe(t.wk);t.gone=1;saveTask(t);packed=null;redraw(function(){saveTab(t);});say('Removed. Delete the ZIP file and any emails that carried it too.');},
+  wiperead:async function(b){var id=b.dataset.id,r=rec(id);await Store.wipe(r.task.wk);r.fs={};saveRead(id,r);await readerSend(id,r);say('The student work is gone from this browser. Now delete the file you saved and the email it came in.');},
+  key:function(){var t=cur();download(slug(t.name)+'-codes-keep-private.csv','\ufeff'+[['Code','File']].concat([].concat.apply([],t.items.map(function(it){return it.files.map(function(f){return [it.id,(it.label!==f.name?it.label+': ':'')+f.name];});}))).map(function(r){return r.map(function(v){return '"'+String(v).replace(/"/g,'""').replace(/^([=+@-])/,"'$1")+'"';}).join(',');}).join('\r\n'),'text/csv');say('Saved. It links codes to students, so keep it private.');},
+  lastreaders:function(){var d=pull();d.readers=sets().readers||'';put(K_DRAFT,d);redraw(setup,'readers');},
+  collect:function(){var p=away,t;try{t=CT.copyOf(p.T,RUBRICS);if(t.id!==p.i)throw 0;}catch(e){return say('That link is damaged. Ask the reader to send it again.');}var r=readRec(t.id);if(t.wk)t.gone=1;saveTask(t);lastReceipt=[takeScores(p)];if(location.hash==='#in')receipt(lastReceipt);else go('in');},
+  swap:function(){var f=$('scorehead'),b=$('swap');if(b.dataset.at==='score'){window.scrollTo(0,+b.dataset.y||0);$('app').querySelector('h1').focus({preventScroll:true});}else{b.dataset.y=window.scrollY;f.scrollIntoView({block:'start'});f.focus({preventScroll:true});}setTimeout(swapLabel,60);},
   nodel:function(){$('del').innerHTML='';},
-  del:function(){var t=cur(),a=tasks();delete a[t.id];put(K_TASKS,a);var r=reading();if(r[t.id]&&r[t.id].self){delete r[t.id];put(K_READ,r);}go('home');setTimeout(function(){say('Task deleted.');},300);},
+  del:function(){var t=cur(),a=tasks();delete a[t.id];put(K_TASKS,a);Store.wipe(t.wk);var r=reading();if(r[t.id]&&r[t.id].self){delete r[t.id];put(K_READ,r);}go('home');setTimeout(function(){say('Task deleted.');},300);},
   iam:function(b){var r=rec(b.dataset.id);r.me=+b.dataset.r;mine(r);saveRead(b.dataset.id,r);go('read/'+b.dataset.id);},
   direct:function(b){var r=rec(b.dataset.id),m=mine(r);var x=takeScores(CT.encScores(r.task,r.me,m.s,m.o,Date.now()));m.sent=Date.now();m.dirty=0;saveRead(b.dataset.id,r);lastReceipt=[x];go('in');},
   mailed:function(b){mark(b.dataset.id);},
   copyscores:async function(b){if(await copy(sendCache.body,'Copied. Paste it into an email to your coordinator, then press Send.'))mark(b.dataset.id);},
   scorefile:function(b){download(slug(sendCache.pay.q+' '+sendCache.pay.n)+'-scores.json',JSON.stringify({confluence:'scores',v:1,scores:sendCache.pay}));say('File saved. Attach it to an email to your coordinator.');mark(b.dataset.id);}
 };
+Object.assign(ACT,MORE);
 function mark(id){var r=rec(id),m=mine(r);m.sent=Date.now();m.dirty=0;saveRead(id,r);$('sentnote').innerHTML=sentNote(r.task,m);}
-function clearResend(t){if(t.resend){delete t.resend;saveTask(t);}}
+function clearResend(t){if(t.resend){delete t.resend;delete t.newreader;saveTask(t);}}
+async function takeText(x){var L=CT.findLinks(x).filter(function(x){return x.kind==='s';}),o=[];if(!L.length){say('I could not find any scores in that. Copy the whole email, link included.');return false;}for(var i=0;i<L.length;i++){try{o.push(takeScores(await CT.unpack(L[i].body)));}catch(e){o.push({ok:false,why:'bad'});}}lastReceipt=o;go('in');return true;}
+function swapLabel(){var b=$('swap'),f=$('scorehead');if(!b||!f)return;var at=f.getBoundingClientRect().top<window.innerHeight*0.6;b.dataset.at=at?'score':'read';b.textContent=at?'Back to the writing':'Score this piece';}
+window.addEventListener('scroll',function(){var b=$('swap');if(b){if(b.dataset.at!=='score')b.dataset.y=window.scrollY;swapLabel();}},{passive:true});
 function cur(){return task((location.hash.split('/')[1])||'');}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b)return;var f=ACT[b.dataset.act];if(!f)return;if(b.tagName==='BUTTON')e.preventDefault();f(b);});
 document.addEventListener('submit',function(e){
@@ -869,7 +1501,8 @@ document.addEventListener('submit',function(e){
 function keepPiece(f){var id=f.dataset.id,i=+f.dataset.i,r=rec(id),m=mine(r),a=(m.s[i]||[]).slice();r.task.rub.lines.forEach(function(_,k){var c=f.querySelector('input[name=k'+k+']:checked');a[k]=c?(c.value==='x'?'x':+c.value):null;});
   if(a.some(function(v){return v!=null;})){if(JSON.stringify(a)!==JSON.stringify(m.s[i]||[]))m.dirty=1;m.s[i]=a;}var n=$('pnote').value.trim();if(n!==(m.o[i]||'')){m.dirty=1;if(n)m.o[i]=n;else delete m.o[i];}saveRead(id,r);}
 document.addEventListener('change',function(e){
-  var x=e.target;if(x.id==='anyfile'){if(x.files.length)files(x.files);return;}
+  var x=e.target;if(x.type==='file'){var fl=Array.prototype.slice.call(x.files||[]);if(!fl.length)return;
+    if(x.id==='anyfile')files(fl);else if(x.id==='packfile'||x.id==='packdir')openPack(fl,location.hash.split('/')[1]||null);else if(x.id==='workfile'||x.id==='workdir')addWork(fl.map(asEntry));else if(x.id==='rubfile')rubricFile(fl[0]);try{x.value='';}catch(z){}return;}
   var f=x.closest('#score');if(f){keepPiece(f);return;}
   if(x.id==='shortdesc'){setOne('short',x.checked);redraw(function(){route();},'shortdesc');return;}
   if(x.id==='shownames'){setOne('names',x.checked);redraw(function(){resultsTab(cur());},'shownames');return;}
@@ -877,18 +1510,17 @@ document.addEventListener('change',function(e){
   if(x.dataset.agree){var t=cur(),p=x.dataset.agree.split('_'),i=p[0],k=+p[1];t.agreed[i]=t.agreed[i]||t.rub.lines.map(function(){return null;});t.agreed[i][k]=x.value===''?null:x.value==='x'?'x':+x.value;saveTask(t);var bid=x.id;redraw(function(){resultsTab(t);},bid);var y=$(bid);if(y){var dt=y.closest('details');while(dt){dt.open=true;dt=dt.parentElement.closest('details');}y.focus();}say(t.work[i].id+', '+t.rub.lines[k].n+': '+(x.value===''?'cleared.':'set to '+(x.value==='x'?'Not applicable':(t.rub.levels[+x.value].v+' '+t.rub.levels[+x.value].n).trim())+'.'));return;}
   if(location.hash.indexOf('#setup')===0){var d=pull();if(x.name==='rmode'||x.id==='tscale'){redraw(setup,x.id);var q=x.name&&document.querySelector('input[name="'+x.name+'"]:checked');if(q)q.focus();}else if(x.id==='per')$('share').innerHTML=shareShow(d);else if(x.id==='rkey'||x.id==='tna')$('rubshow').innerHTML=rubShow(d);}
 });
-document.addEventListener('input',function(e){var x=e.target;x.removeAttribute&&x.removeAttribute('aria-invalid');if($('err')&&$('err').textContent)$('err').textContent='';if(location.hash.indexOf('#setup')===0&&(x.tagName==='TEXTAREA'||x.tagName==='INPUT')){pull();if(x.id==='work')$('workshow').innerHTML=workShow(CT.parseWork(x.value));if(x.id==='tlines'||x.id==='tcustom')$('rubshow').innerHTML=rubShow(draft());if(x.id==='readers'){$('share').innerHTML=shareShow(draft());$('skips').innerHTML=skipShow(draft());}}if(x.id==='pnote')keepPiece(x.closest('form'));});
+document.addEventListener('input',function(e){var x=e.target;x.removeAttribute&&x.removeAttribute('aria-invalid');if($('err')&&$('err').textContent)$('err').textContent='';if(location.hash.indexOf('#setup')===0&&(x.tagName==='TEXTAREA'||x.tagName==='INPUT')){pull();if(x.id==='work')$('workshow').innerHTML=workShow(workOf(draft()));if(x.id==='tlines'||x.id==='tcustom')$('rubshow').innerHTML=rubShow(draft());if(x.id==='readers'){$('share').innerHTML=shareShow(draft());$('skips').innerHTML=skipShow(draft());}}if(x.id==='pnote')keepPiece(x.closest('form'));});
 document.addEventListener('paste',function(e){ // a table copied from Word, Docs or Sheets carries its cells in the HTML
   if(e.target.id!=='ptext')return;var html='';try{html=e.clipboardData.getData('text/html');}catch(x){}if(!/<table/i.test(html))return;
-  var doc=new DOMParser().parseFromString(html,'text/html'),tb=doc.querySelector('table'),rows=[];if(!tb)return;
-  tb.querySelectorAll('tr').forEach(function(tr){var r=[];Array.prototype.forEach.call(tr.children,function(td){if(!/^T[DH]$/.test(td.tagName))return;td.querySelectorAll('br,p,li,div').forEach(function(n){n.insertAdjacentText(n.tagName==='BR'?'beforebegin':'afterend','\n');});r.push(td.textContent);var s=Math.min(+td.getAttribute('colspan')||1,12);while(s-->1)r.push('');});rows.push(r);});
+  var doc=new DOMParser().parseFromString(html,'text/html'),tb=doc.querySelector('table');if(!tb)return;var rows=WK.tableRows(tb);
   e.preventDefault();var d=pull();d.ptext=rows.map(function(r){return r.map(function(c){return c.replace(/\s+/g,' ').trim();}).join('\t');}).join('\n');if(!d.rubTitle)d.rubTitle='';
   if(readTable(d,rows)){redraw(setup,'lv0');say('Read '+plural(d.prub.lines.length,'line')+' and '+d.prub.levels.length+' levels. Check them.');}else{put(K_DRAFT,d);redraw(setup,'ptext');fail('I found a table but could not read it as a rubric. It needs level names across the top and what gets scored down the side.','ptext');}
 });
 window.addEventListener('storage',function(e){if(e.key===K_TASKS&&/^#task\/[^/]+\/(scores|results)/.test(location.hash)){redraw(route);say('New scores arrived.');}});
 function route(){
   var h=location.hash.replace(/^#/,''),m=/^([ts])=(.*)$/.exec(h);if(m){try{m[2]=decodeURIComponent(m[2]);}catch(e){}return incoming(m[1],m[2].replace(/\s/g,''));}
-  var p=h.split('/');if(p[0]==='setup')return setup();if(p[0]==='task')return taskView(p[1]||'',p[2]||'scores');if(p[0]==='read')return readerView(p[1]||'',p[2]||'');if(p[0]==='in'&&lastReceipt)return receipt(lastReceipt);return home();
+  var p=h.split('/');if(p[0]==='setup')return p[1]==='p'?pieceView(+p[2]):setup();if(p[0]==='look')return lookView(p[1]||'',+p[2]);if(p[0]==='open')return openView();if(p[0]==='task')return taskView(p[1]||'',p[2]||'scores');if(p[0]==='read')return readerView(p[1]||'',p[2]||'');if(p[0]==='in'&&lastReceipt)return receipt(lastReceipt);return home();
 }
 window.addEventListener('hashchange',function(){hush();route();});
 function modeLabel(){$('mode').textContent=document.documentElement.getAttribute('data-comfort')==='night'?'Light screen':'Dark screen';}
