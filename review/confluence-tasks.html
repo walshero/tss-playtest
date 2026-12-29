@@ -355,10 +355,13 @@ function assignThird(task){
   var a=analyse(task),done=[],stuck=[];a.need.forEach(function(it){var b=leastLoaded(task,it.i);if(b<0){stuck.push(it.id);return;}task.asg[it.i].push(b);done.push({i:it.i,r:b});});
   if(done.length)task.rev=(task.rev||1)+1;return {done:done,stuck:stuck};
 }
-function levelSpread(task,an){ // final scores by level for each line, check pieces left out
-  return task.rub.lines.map(function(l,k){var c=task.rub.levels.map(function(){return 0;}),na=0,n=0,other=0;
-    an.items.forEach(function(it){if(task.work[it.i].chk)return;var f=it.fin[k];if(f.v==='x'){na++;n++;}else if(f.v!=null){c[f.v]++;n++;}else if(f.how==='avg'||f.how==='same')other++;});
-    return {line:l.n,c:c,na:na,n:n,other:other};});
+function levelSpread(task,an){ // final scores by level for each line, check pieces left out; by level name when names decide (placement)
+  var by=task.split==='name'&&task.type==='score'&&task.rub.levels.every(function(l){return l.n;}),keys=[];
+  task.rub.levels.forEach(function(l){var x=by?l.n:(l.v+' '+l.n).trim();if(keys.indexOf(x)<0)keys.push(x);});
+  return task.rub.lines.map(function(l,k){var c=keys.map(function(){return 0;}),na=0,n=0,other=0;
+    an.items.forEach(function(it){if(task.work[it.i].chk)return;var f=it.fin[k],v=f.v==null?null:task.rub.levels[f.v];
+      if(f.v==='x'){na++;n++;}else if(v){c[keys.indexOf(by?v.n:(v.v+' '+v.n).trim())]++;n++;}else if(f.how==='same'&&by){c[keys.indexOf(f.name)]++;n++;}else if(f.how==='avg'||f.how==='same')other++;});
+    return {line:l.n,rows:keys.map(function(x,i){return {label:x,c:c[i]};}),na:na,n:n,other:other};});
 }
 function againstKnown(task){
   var o=[];task.readers.forEach(function(_,r){var g=task.got[r],n=0,ex=0,sum=0,sn=0;if(!g)return;Object.keys(task.known||{}).forEach(function(i){if(!g.s[i])return;task.known[i].forEach(function(kv,k){if(kv==null)return;var v=g.s[i][k];n++;if(v===kv)ex++;var a=num(task.rub,v),b=num(task.rub,kv);if(a!=null&&b!=null){sum+=a-b;sn++;}});});if(n)o.push({r:r,n:n,ex:ex,lean:sn?sum/sn:null});});return o;
@@ -441,6 +444,7 @@ function para(v){return esc(v).split('\n').join('<br>');}
 function $(i){return document.getElementById(i);}
 function base(){return location.origin==='null'||location.protocol==='file:'?location.href.split('#')[0]:location.origin+location.pathname;}
 function plural(n,a,b){return n+' '+(n===1?a:(b||a+'s'));}
+function isAre(a){return a.readersIn===1?'is':'are';}
 function pct(x){return x==null?'':Math.round(x*100)+'%';}
 function day(t){try{return new Date(t).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});}catch(e){return '';}}
 function dueText(d){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||'');return m?new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}):'';}
@@ -468,7 +472,7 @@ function home(){
   if(rids.length){h+='<h2>Tasks you are reading for</h2><ul class="rows">';rids.forEach(function(id){h+='<li><a class="row" href="#read/'+id+'"><strong>'+esc(R[id].task.name)+'</strong><span>Reading as '+esc(R[id].task.readers[R[id].me].n)+'</span></a></li>';});h+='</ul>';}
   h+='<h2>Your tasks</h2>';
   if(!ids.length)h+='<p>None on this device yet. Each task you set up stays here with its rubric, its scores and its agreed scores.</p>';
-  else{h+='<ul class="rows">';ids.forEach(function(id){var t=T[id],a=CT.analyse(t);h+='<li><a class="row" href="#task/'+id+'/'+(t.done?'results':'scores')+'"><strong>'+esc(t.name)+'</strong><span>'+typeWord(t)+', '+plural(t.work.length,'piece')+'. '+(t.done?'Finished.':a.readersIn+' of '+a.readersDue+' readers are done.')+'</span></a></li>';});h+='</ul>';}
+  else{h+='<ul class="rows">';ids.forEach(function(id){var t=T[id],a=CT.analyse(t);h+='<li><a class="row" href="#task/'+id+'/'+(t.done?'results':'scores')+'"><strong>'+esc(t.name)+'</strong><span>'+typeWord(t)+', '+plural(t.work.length,'piece')+'. '+(t.done?'Finished.':a.readersIn+' of '+a.readersDue+' readers '+isAre(a)+' done.')+'</span></a></li>';});h+='</ul>';}
   h+='<h2>More</h2><div class="btns"><label class="btn ghost file" for="anyfile">Open a Confluence file<input type="file" id="anyfile" accept=".json,application/json,text/plain"></label>'+(ids.length?'<button class="btn ghost" data-act="archive">Save an archive of all tasks</button>':'')+'<button class="btn ghost" data-act="sample">Try the sample task</button></div>';
   h+='<p class="small">A Confluence file is a task, a reader\u2019s scores or an archive. Any of the three opens here.</p><div id="copyfall"></div>';
   draw('Home',h);
@@ -654,7 +658,7 @@ async function sendTab(t){
 }
 function scoresTab(t){
   var x=taskHead(t,'scores'),a=x.a,h=x.h;
-  h+='<h2>'+(a.readersIn===a.readersDue&&a.readersDue?'Every reader is done':a.readersIn+' of '+a.readersDue+' readers are done')+'</h2>';
+  h+='<h2>'+(a.readersIn===a.readersDue&&a.readersDue?'Every reader is done':a.readersIn+' of '+a.readersDue+' readers '+isAre(a)+' done')+'</h2>';
   h+='<p>When a reader\u2019s email comes, open the link in it on this device. Their scores land here by themselves.</p>';
   if(a.readersAny)h+='<div class="btns"><a class="btn" href="#task/'+t.id+'/results">See the results</a></div>';
   h+='<ul class="plain rows">'+t.readers.map(function(r,i){var p=CT.piecesFor(t,i),g=t.got[i],dn=p.filter(function(j){return g&&g.s[j];}).length,left=p.length-dn;
@@ -666,7 +670,7 @@ function who(t,r){return sets().names?t.readers[r].n:'Reader '+(r+1);}
 function lv(t,v){return v==='x'?'N/A':t.rub.levels[v].v;}
 function headline(t,a){
   if(!a.readersAny)return 'No scores are in yet.';
-  var s=a.readersIn+' of '+a.readersDue+' readers are done. ';if(a.pairs)s+='When two readers scored the same thing, they matched '+pct(a.exact)+' of the time and were within one level '+pct(a.within)+' of the time.';else s+='No piece has two readings yet, so there is nothing to compare.';return s;
+  var s=a.readersIn+' of '+a.readersDue+' readers '+isAre(a)+' done. ';if(a.pairs)s+='When two readers scored the same thing, they matched '+pct(a.exact)+' of the time and were within one level '+pct(a.within)+' of the time.';else s+='No piece has two readings yet, so there is nothing to compare.';return s;
 }
 function pieceCard(t,it,hl){
   var norm=t.type==='norm',h='<section class="card"><'+hl+'>'+esc(it.id)+(t.work[it.i].url?' <a class="open" href="'+esc(t.work[it.i].url)+'" target="_blank" rel="noopener noreferrer">Open the work</a>':'')+'</'+hl+'>';
@@ -695,7 +699,7 @@ function resultsTab(t){
       if(a.call.length)h+='<h2>'+plural(a.call.length,'piece')+' '+(a.call.length===1?'needs':'need')+' your call</h2><p>These readers didn\u2019t agree, and no more reads are due. You set the final score.</p>'+a.call.map(function(it){return pieceCard(t,it,'h3');}).join('');
       if(!a.need.length&&!a.call.length)h+='<h2>'+(a.wait?plural(a.wait,'piece')+' still being read':'Every piece has a final score')+'</h2>';
       else if(a.wait)h+='<p>'+plural(a.wait,'piece')+' '+(a.wait===1?'is':'are')+' still being read.</p>';
-      h+='<h2>Final scores so far</h2>'+CT.levelSpread(t,a).map(function(s){return '<div class="tw"><table><caption>'+esc(s.line)+'</caption><thead><tr><th scope="col">Level</th><th scope="col">Pieces</th><th scope="col">Share</th></tr></thead><tbody>'+t.rub.levels.map(function(z,i){var p=s.n?s.c[i]/s.n:0;return '<tr><th scope="row">'+esc((z.v+' '+z.n).trim())+'</th><td>'+s.c[i]+'</td><td><span class="bar" style="width:'+Math.round(p*100)+'%" aria-hidden="true"></span>'+pct(p)+'</td></tr>';}).join('')+(t.rub.na?'<tr><th scope="row">Not applicable</th><td>'+s.na+'</td><td>'+pct(s.n?s.na/s.n:0)+'</td></tr>':'')+'</tbody></table></div>'+(s.other?'<p>'+plural(s.other,'more piece')+' landed between levels, so '+(s.other===1?'it is':'they are')+' in the spreadsheet and not in this table.</p>':'');}).join('');
+      h+='<h2>Final scores so far</h2>'+CT.levelSpread(t,a).map(function(s){return '<div class="tw"><table><caption>'+esc(s.line)+'</caption><thead><tr><th scope="col">Level</th><th scope="col">Pieces</th><th scope="col">Share</th></tr></thead><tbody>'+s.rows.map(function(z){var p=s.n?z.c/s.n:0;return '<tr><th scope="row">'+esc(z.label)+'</th><td>'+z.c+'</td><td><span class="bar" style="width:'+Math.round(p*100)+'%" aria-hidden="true"></span>'+pct(p)+'</td></tr>';}).join('')+(t.rub.na?'<tr><th scope="row">Not applicable</th><td>'+s.na+'</td><td>'+pct(s.n?s.na/s.n:0)+'</td></tr>':'')+'</tbody></table></div>'+(s.other?'<p>'+plural(s.other,'more piece')+' landed between levels, so '+(s.other===1?'it is':'they are')+' in the spreadsheet and not in this table.</p>':'');}).join('');
       h+='<details><summary>Every piece</summary>'+a.items.map(function(it){return pieceCard(t,it,'h3');}).join('')+'</details>';
     }
     h+='<details><summary>More about how readers agreed</summary><div class="tw"><table><caption>Pairs of readers who scored the same piece</caption><thead><tr><th scope="col">Rubric line</th><th scope="col">Same score</th><th scope="col">Within one level</th></tr></thead><tbody>'+a.lines.map(function(l,k){return '<tr><th scope="row">'+esc(t.rub.lines[k].n)+'</th><td>'+(l.n?l.ex+' of '+l.n+', '+pct(l.ex/l.n):'None yet')+'</td><td>'+(l.n?l.w1+' of '+l.n+', '+pct(l.w1/l.n):'None yet')+'</td></tr>';}).join('')+'</tbody></table></div>'+(a.ac!=null?'<p>Agreement beyond chance (Gwet\u2019s AC1, averaged over the rubric lines): <strong>'+(Math.round(a.ac*100)/100).toFixed(2)+'</strong>. 1 is perfect, and 0 is what chance would give.</p>':'')+'</details>';
@@ -706,7 +710,7 @@ function resultsTab(t){
 function summaryText(t){
   var a=CT.analyse(t),L=[t.name+(t.sample?' (sample data, not real scores)':''),typeWord(t)+', '+plural(t.work.length,'piece')+', '+plural(t.readers.length,'reader')+'. Rubric: '+t.rub.title+'.','As of '+day(Date.now())+'.','',headline(t,a),''];
   if(t.type==='norm'){L.push('Discussed, widest gap first:');a.talk.forEach(function(it){L.push('- '+it.id+': '+t.rub.lines.map(function(l,k){return l.n+' '+it.rd.map(function(x){return lv(t,x.a[k]);}).join(', ')+(it.fin[k].v!=null?' (agreed '+lv(t,it.fin[k].v)+')':'');}).join('; '));});if(!a.talk.length)L.push('- Nothing to discuss yet.');}
-  else{CT.levelSpread(t,a).forEach(function(s){L.push(s.line+':');t.rub.levels.forEach(function(z,i){L.push('- '+(z.v+' '+z.n).trim()+': '+s.c[i]+' ('+pct(s.n?s.c[i]/s.n:0)+')');});if(t.rub.na)L.push('- Not applicable: '+s.na);if(s.other)L.push('- Between levels: '+s.other);});if(a.need.length)L.push('','Needs a third read: '+a.need.map(function(i){return i.id;}).join(', '));if(a.call.length)L.push('','Needs the coordinator\u2019s call: '+a.call.map(function(i){return i.id;}).join(', '));}
+  else{CT.levelSpread(t,a).forEach(function(s){L.push(s.line+':');s.rows.forEach(function(z){L.push('- '+z.label+': '+z.c+' ('+pct(s.n?z.c/s.n:0)+')');});if(t.rub.na)L.push('- Not applicable: '+s.na);if(s.other)L.push('- Between levels: '+s.other);});if(a.need.length)L.push('','Needs a third read: '+a.need.map(function(i){return i.id;}).join(', '));if(a.call.length)L.push('','Needs the coordinator\u2019s call: '+a.call.map(function(i){return i.id;}).join(', '));}
   return L.join('\n');
 }
 function saveTab(t){
@@ -783,7 +787,7 @@ function takeScores(p){ // returns {ok, res, task} or {ok:false, why}
 function receipt(list){
   var ok=list.filter(function(x){return x.ok;}),bad=list.filter(function(x){return !x.ok;}),h='';
   if(ok.length){var t=ok[0].task,a=CT.analyse(task(t.id)),r=ok[0].res;h+='<p class="step">'+esc(t.name)+'</p><h1>'+(ok.length===1?esc(r.reader)+'\u2019s scores are in':ok.length+' sets of scores are in')+'</h1>';
-    h+='<ul>'+ok.map(function(x){var z=x.res;return '<li>'+esc(z.reader)+': '+z.done+' of '+plural(z.due,'piece')+(z.changed?', '+plural(z.changed,'score sheet')+' updated':'')+(z.older&&!z.fresh&&!z.changed?', nothing newer than what you have':'')+(z.bad?', '+z.bad+' could not be read':'')+'.</li>';}).join('')+'</ul><p class="lead">'+a.readersIn+' of '+a.readersDue+' readers are done.</p><div class="btns"><a class="btn" href="#task/'+t.id+'/results">See the results</a><a class="btn ghost" href="#task/'+t.id+'/scores">See who is left</a></div>';}
+    h+='<ul>'+ok.map(function(x){var z=x.res;return '<li>'+esc(z.reader)+': '+z.done+' of '+plural(z.due,'piece')+(z.changed?', '+plural(z.changed,'score sheet')+' updated':'')+(z.older&&!z.fresh&&!z.changed?', nothing newer than what you have':'')+(z.bad?', '+z.bad+' could not be read':'')+'.</li>';}).join('')+'</ul><p class="lead">'+a.readersIn+' of '+a.readersDue+' readers '+isAre(a)+' done.</p><div class="btns"><a class="btn" href="#task/'+t.id+'/results">See the results</a><a class="btn ghost" href="#task/'+t.id+'/scores">See who is left</a></div>';}
   bad.forEach(function(b){
     if(b.why==='away'){var nm=esc(String(b.p.n||'a task').slice(0,140)),q=esc(String(b.p.q||'a reader').slice(0,60));h+=(h?'<h2>':'<h1>')+'These scores belong to a task in another browser'+(h?'</h2>':'</h1>')+'<p>'+q+' sent scores for <strong>'+nm+'</strong>, but that task was set up in another browser or on another device.</p><ul><li>Open the email on the device where you set it up, in the same browser.</li><li>Or open your archive file here, then open the email link again.</li></ul>'+openFile()+'<p>If you are a reader, you don\u2019t need to open this link. Your coordinator does.</p>';}
     else if(b.why==='reader')h+=(h?'<h2>':'<h1>')+'That reader isn\u2019t on this task'+(h?'</h2>':'</h1>')+'<p>The link names '+esc(String(b.p.q||'someone').slice(0,60))+', who isn\u2019t in that place on the reader list for '+esc(b.task.name)+'. Nothing was added.</p>';
