@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="spec-source" content="build-cards/confluence-tasks.md">
+<meta name="audience" content="MassBay assessment coordinators and faculty readers">
+<script>(function(){var m=null;try{m=localStorage.getItem("conftasks_mode");}catch(e){}if(!m)m=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"night":"day";document.documentElement.setAttribute("data-comfort",m);})();</script>
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Confluence Tasks v1</title>
+<!--
+  CONFLUENCE TASKS v1, 2026-12-29. A small app beside the full Confluence (confluence-TRUNK.html is not touched).
+  Ask, Matt Walsh, 2026-12-29: "I'd like you to create a simple confluence app that allows assessment
+  coordinator to set up any norming or scoring task."
+  How scores travel: the task goes out inside the part of the link after the #, which browsers do not send to the
+  web host. Scores come back the same way, in an email link the coordinator opens. No server, no account, no outside hosts.
+  Rubrics: MassBay Reading SLO, ISLO #5 and Portfolio Placement, descriptors taken from the full Confluence.
+  Placement level 6 is named EN102 (ruling of July 6, 2026). No anchor scores are built in.
+  Keeps ID codes only. No student names, no student writing.
+-->
+<style>
+:root{color-scheme:light;--paper:#fbfaf7;--ink:#0a0a0a;--pine:#0d3322;--card:#fff;--btn:#0d3322;--btnink:#fff;--line:#4a5750;--rule:#c9d3cd;--tint:#e9f1ec;--gold:#fdf0cf;--goldline:#7a5200;--focus:#b45300;--err:#7a1020;}
+html[data-comfort="night"]{color-scheme:dark;--paper:#101512;--ink:#f3f3ec;--pine:#a9dcc3;--card:#19211d;--btn:#a9dcc3;--btnink:#0b1611;--line:#94a89d;--rule:#43524a;--tint:#22312a;--gold:#352a0b;--goldline:#f0c255;--focus:#ffb347;--err:#ffb3ba;}
+@media (prefers-color-scheme:dark){:root:not([data-comfort="day"]){color-scheme:dark;--paper:#101512;--ink:#f3f3ec;--pine:#a9dcc3;--card:#19211d;--btn:#a9dcc3;--btnink:#0b1611;--line:#94a89d;--rule:#43524a;--tint:#22312a;--gold:#352a0b;--goldline:#f0c255;--focus:#ffb347;--err:#ffb3ba;}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.25rem/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-wrap:break-word}
+header,main,footer{max-width:46rem;margin:0 auto;padding:0 1.1rem}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.2rem 1rem;padding-top:.6rem;padding-bottom:.6rem}
+.home{display:inline-flex;align-items:center;min-height:48px;font-weight:800;font-size:1.3rem;color:var(--pine);text-decoration:underline;text-underline-offset:4px}
+.ver{font-size:1.125rem}
+.mode{min-height:48px;padding:.3rem .9rem;border:2px solid var(--pine);border-radius:10px;background:var(--card);color:var(--pine);font:inherit;font-size:1.125rem;font-weight:700;cursor:pointer}
+.hr{display:flex;align-items:center;gap:1rem}
+main{padding-bottom:3rem;min-height:60vh}
+footer{border-top:2px solid var(--line);padding-top:1rem;padding-bottom:6rem;font-size:1.125rem}
+footer p{margin:.4rem 0}
+h1{font-size:1.9rem;line-height:1.2;margin:.4rem 0 .8rem;font-weight:800}
+h1:focus{outline:none}
+h2{font-size:1.5rem;line-height:1.25;margin:2.2rem 0 .6rem;font-weight:800}
+h3{font-size:1.3rem;line-height:1.3;margin:1.2rem 0 .4rem;font-weight:800}
+p{margin:.7rem 0}
+ul,ol{padding-left:1.5rem;margin:.7rem 0}
+li{margin:.35rem 0}
+a{color:var(--pine);text-underline-offset:4px}
+.lead{font-size:1.35rem}
+.small{font-size:1.125rem}
+.step{font-weight:700;margin:.6rem 0 0}
+.band{margin:0 0 1rem;height:clamp(120px,24vh,230px);border-radius:16px;overflow:hidden;border:2px solid var(--pine)}
+.band svg{display:block;width:100%;height:100%}
+.btn{display:inline-flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;min-height:56px;max-width:100%;padding:.6rem 1.2rem;border:3px solid var(--pine);border-radius:12px;background:var(--btn);color:var(--btnink);font:inherit;font-weight:700;line-height:1.3;text-decoration:none;cursor:pointer;white-space:normal}
+.btn.ghost{background:var(--card);color:var(--pine)}
+.btn.big{width:100%;min-height:76px;font-size:1.4rem;padding:.9rem 1.2rem}
+.btn.big span{font-size:1.125rem;font-weight:400;margin-top:.15rem}
+.btn:hover{text-decoration:underline;text-underline-offset:4px}
+.btns{display:flex;flex-wrap:wrap;gap:.8rem;margin:1rem 0}
+.btns.col{flex-direction:column;align-items:stretch}
+.stack{display:grid;gap:.9rem;margin:1.1rem 0}
+.link{border:0;background:none;font:inherit;font-weight:700;color:var(--pine);text-decoration:underline;text-underline-offset:4px;min-height:48px;padding:0 .3rem;cursor:pointer}
+:focus-visible{outline:4px solid var(--focus);outline-offset:3px}
+.file{position:relative}.file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:1.125rem}
+.file:focus-within{outline:4px solid var(--focus);outline-offset:3px}
+.skip{position:absolute;left:-9999px}.skip:focus{position:static;display:inline-block;padding:.8rem 1.1rem}
+.field{margin:1.4rem 0}
+label,legend{font-weight:700}
+.field>label{display:block;margin-bottom:.2rem}
+.hint{margin:0 0 .4rem;font-size:1.125rem}
+input:not([type=radio]):not([type=checkbox]):not([type=file]),select,textarea{width:100%;min-height:56px;padding:.65rem .8rem;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+textarea{line-height:1.5;resize:vertical}
+select{text-overflow:ellipsis}
+[aria-invalid=true]{border-width:4px!important;border-color:var(--err)!important}
+.err{color:var(--err);font-weight:800;margin:.8rem 0}.err:empty{margin:0}
+fieldset{border:2px solid var(--line);border-radius:12px;padding:.4rem 1rem 1rem;margin:1.4rem 0;min-width:0}
+legend{font-size:1.3rem;padding:0 .4rem}
+.pick,.check{display:flex;gap:.8rem;align-items:flex-start;min-height:56px;font-weight:400;cursor:pointer}
+.pick{border:2px solid var(--line);border-radius:10px;padding:.75rem .9rem;margin:.6rem 0;background:var(--card)}
+.check{padding:.6rem 0}
+.pick input,.check input{flex:none;width:28px;height:28px;margin:.1rem 0 0;accent-color:var(--pine)}
+.pick:has(input:checked){border-width:4px;border-color:var(--pine);background:var(--tint);padding:calc(.75rem - 2px) calc(.9rem - 2px)}
+.pick:focus-within{outline:4px solid var(--focus);outline-offset:2px}.pick input:focus-visible{outline:none}
+.pick span{min-width:0}
+.tuck{margin:-.2rem 0 1rem}.tuck p{margin:.2rem 0}
+.pair{display:grid;grid-template-columns:minmax(6rem,1fr) 3fr;gap:.8rem;margin:.6rem 0}
+.linerow{margin:1rem 0}.linerow .btn{margin-top:.5rem}
+.note,.warn{border-left:8px solid var(--pine);background:var(--tint);padding:.8rem 1rem;border-radius:8px;margin:1rem 0}
+.warn{border-color:var(--goldline);background:var(--gold)}
+.warn p{margin:.2rem 0 .6rem}
+.card{border:2px solid var(--line);border-radius:14px;background:var(--card);padding:.4rem 1.1rem 1rem;margin:1.2rem 0}
+.card h2,.card h3{margin-top:.6rem}
+.open{font-size:1.125rem;font-weight:700;margin-left:.6rem;display:inline-flex;align-items:center;min-height:48px}
+.lineres{border-top:2px solid var(--rule);padding:.5rem 0 1rem}
+.num{font-size:1.4rem}
+details{margin:1rem 0}
+summary{cursor:pointer;font-weight:700;color:var(--pine);min-height:48px;padding:.6rem 0;text-decoration:underline;text-underline-offset:4px}
+dt{font-weight:800;margin-top:.8rem}dd{margin:.1rem 0 .6rem}
+.rows,.plain{list-style:none;padding:0}
+.row{display:block;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:.8rem 1rem;margin:.7rem 0;text-decoration:none;color:var(--ink);min-height:56px}
+.row strong{display:block;font-size:1.3rem;color:var(--pine)}
+a.row strong{text-decoration:underline;text-underline-offset:4px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin:1rem 0 1.4rem}
+.tabs a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:56px;padding:.4rem .5rem;border:3px solid var(--pine);border-radius:10px;font-weight:700;background:var(--card);text-decoration:none}
+.tabs a[aria-current]{background:var(--btn);color:var(--btnink);text-decoration:underline;text-decoration-thickness:3px}
+.steps li{margin:1rem 0}
+.tw{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;background:var(--card)}
+caption{text-align:left;font-weight:800;font-size:1.3rem;padding:.4rem 0}
+th,td{border:2px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+thead th{background:var(--tint)}
+.bar{display:block;height:14px;background:var(--pine);margin:.2rem 0;max-width:100%}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere;border:2px solid var(--line);border-radius:10px;background:var(--card);padding:1rem;font:inherit}
+.status{max-width:46rem;margin:0 auto;padding:0 1.1rem;font-weight:700}
+.status.on:not(:empty){position:sticky;bottom:0;background:var(--gold);border:3px solid var(--goldline);border-radius:12px;padding:.8rem 1.1rem;margin-bottom:.6rem;max-height:40vh;overflow:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-width:34rem){.tabs{grid-template-columns:1fr 1fr}.btns .btn{width:100%}h1{font-size:1.7rem}}
+@media print{header,footer,.btns,.tabs,.status,.check{display:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#app" onclick="var h=document.querySelector('#app h1');if(h)h.focus();return false;">Skip to the page</a>
+<header><a class="home" href="#home">Confluence Tasks</a><span class="hr"><span class="ver">v1, in testing</span><button type="button" class="mode" id="mode">Dark screen</button></span></header>
+<main id="app"></main>
+<div id="status" class="status" role="status" aria-live="polite"></div>
+<footer><p>&copy; 2026 Matt Walsh. All rights reserved.</p><p>The written communication assessment work behind it was co-designed with Sean McCarthy.</p><p>Nothing you enter goes to a server. It stays in this browser and in the links and files you send.</p></footer>
+<noscript><p>This page needs JavaScript.</p></noscript>
+<script>
+/* CORE: no page access. Same code runs in the test bench. */
+var CT=(function(){
+'use strict';
+var LINK_MAX=1800;            // past this, some mail programs cut a link
+var B36='0123456789abcdefghijklmnopqrstuvwxyz';
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function rid(n){var a='abcdefghijkmnpqrstuvwxyz23456789',o='',b=new Uint8Array(n||8);crypto.getRandomValues(b);for(var i=0;i<b.length;i++)o+=a[b[i]%a.length];return o;}
+function fnv(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return ('000000'+h.toString(36)).slice(-7);}
+function rng(seed){var h=parseInt(fnv(seed),36)>>>0;return function(){h=(h+0x6D2B79F5)>>>0;var t=h;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+
+/* ---------- links: compress, check, read back ---------- */
+function b64u(u8){var s='';for(var i=0;i<u8.length;i++)s+=String.fromCharCode(u8[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function unb64u(t){var s=atob(t.replace(/-/g,'+').replace(/_/g,'/'));var u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u;}
+async function pump(u8,stream,cap){
+  var w=stream.writable.getWriter();var wp=w.write(u8).then(function(){return w.close();});wp.catch(function(){});
+  var r=stream.readable.getReader(),parts=[],n=0;
+  for(;;){var x=await r.read();if(x.done)break;n+=x.value.length;if(cap&&n>cap){r.cancel().catch(function(){});throw new Error('too big');}parts.push(x.value);}
+  var out=new Uint8Array(n),p=0;parts.forEach(function(c){out.set(c,p);p+=c.length;});return out;
+}
+async function pack(obj){
+  var raw=new TextEncoder().encode(JSON.stringify(obj)),body;
+  if(typeof CompressionStream!=='undefined'){try{body='1'+b64u(await pump(raw,new CompressionStream('deflate-raw')));}catch(e){}}
+  if(!body)body='0'+b64u(raw);
+  return body+'.'+fnv(body);
+}
+async function unpack(str){
+  var m=/^([01][A-Za-z0-9_-]+)\.([a-z0-9]{7})/.exec(str||'');
+  if(!m)throw new Error('cut');
+  if(fnv(m[1])!==m[2])throw new Error('cut');
+  var u=unb64u(m[1].slice(1));
+  if(m[1][0]==='1'){if(typeof DecompressionStream==='undefined')throw new Error('old');u=await pump(u,new DecompressionStream('deflate-raw'),3e6);}
+  return JSON.parse(new TextDecoder().decode(u));
+}
+/* Finds every task or score link in a block of pasted mail, even when mail wrapped it or rewrote it. */
+function findLinks(text){
+  var out=[],seen={},re=/(?:#|%23)([ts])(?:=|%3D)([01][A-Za-z0-9_\-\s]*?(?:=\r?\n[A-Za-z0-9_\-\s]*?)*)\.\s*([a-z0-9](?:\s*[a-z0-9]){6})/gi,m;
+  while((m=re.exec(text||''))){var b=m[2].replace(/=\r?\n/g,'').replace(/\s+/g,'')+'.'+m[3].replace(/\s+/g,'');if(!seen[b]){seen[b]=1;out.push({kind:m[1].toLowerCase(),body:b});}}
+  return out;
+}
+
+/* ---------- lists of work ---------- */
+function safeUrl(u){u=String(u||'').trim();return /^https?:\/\/[^\s"'<>]+$/i.test(u)?u:'';}
+function safeMail(e){e=String(e||'').trim();return /^[^\s@<>"',;:?&]+@[^\s@<>"',;:?&]+\.[A-Za-z]{2,}$/.test(e)?e:'';}
+function idParts(id){var m=/^(.*?)(\d+)$/.exec(id);return m?{p:m[1],n:+m[2],w:m[2].length,s:m[2]}:null;}
+function expandRange(tok){ // "A-1 to A-20", "A-1 to 20", "A1-A20", "1-20"; a plain "2026-14" or "EN101-902" stays one ID
+  tok=tok.trim();
+  var m=/^(.*?)(\d+)(\s*(?:\bto\b|\bthrough\b|\bthru\b|\.\.+|\u2013|~)\s*|\s+-\s+)(.*?)(\d+)$/i.exec(tok);
+  if(!m){m=/^(.*?)(\d+)(-)(.+?)(\d+)$/.exec(tok);if(m&&!/\D/.test(m[4]))m=null;if(!m)m=/^()([01])(-)()(\d+)$/.exec(tok);}
+  if(!m)return null;var a=+m[2],b=+m[5],p=m[1],q=m[4].trim();
+  if(q&&q.toLowerCase()!==p.trim().toLowerCase())return null;
+  if(b<=a||b-a>999)return null;
+  var w=m[2].length,o=[];for(var i=a;i<=b;i++){var s=String(i);while(s.length<w)s='0'+s;o.push(p+s);}return o;
+}
+function parseWork(text){
+  var work=[],seen={},dup=[],warn=[];
+  function add(id,url){id=id.trim().replace(/\s+/g,' ').slice(0,40);if(!id)return;var k=id.toLowerCase();if(seen[k]){dup.push(id);return;}seen[k]=1;var o={id:id};if(url)o.url=url;work.push(o);}
+  String(text||'').split(/\r?\n/).forEach(function(line){
+    if(!line.trim())return;
+    var um=/https?:\/\/\S+/i.exec(line);
+    if(um){var id=(line.slice(0,um.index)+' '+line.slice(um.index+um[0].length)).replace(/[\t,;|]+/g,' ').replace(/[\s:]+$/,'').trim();add(id||('Piece '+(work.length+1)),safeUrl(um[0].replace(/[),.;]+$/,'')));return;}
+    line.split(/[,;\t]+/).forEach(function(tok){tok=tok.trim();if(!tok)return;var r=expandRange(tok);if(r)r.forEach(function(x){add(x);});else add(tok);});
+  });
+  work.forEach(function(w){if(looksPersonal(w.id))warn.push(w.id);});
+  return {work:work,dup:dup,warn:warn};
+}
+function looksPersonal(id){
+  if(/@/.test(id))return true;
+  if(/^0?\d{7,9}$/.test(id.replace(/\s/g,'')))return true;                         // student ID number
+  if(!/\d/.test(id)&&/^[A-Za-z\u00C0-\u024F'\u2019.-]{2,}(,?\s+[A-Za-z\u00C0-\u024F'\u2019.-]{1,}){1,3}$/.test(id)&&!/^(piece|portfolio|artifact|sample|essay|paper|group|set|student)\b/i.test(id))return true; // First Last
+  return false;
+}
+function packIds(work){
+  var o=[],i=0;while(i<work.length){var a=idParts(work[i].id),j=i;
+    if(a){while(j+1<work.length){var b=idParts(work[j+1].id);if(!b||b.p!==a.p||b.n!==a.n+(j+1-i)||(a.s[0]==='0'||b.s[0]==='0'?b.w!==a.w:false))break;j++;}}
+    if(a&&j>i+1){o.push(work[i].id+'~'+idParts(work[j].id).s);i=j+1;}else{o.push(work[i].id);i++;}}
+  return o.join('\n');
+}
+function unpackIds(s){
+  var o=[];String(s).split('\n').forEach(function(t){var m=/^(.*?)(\d+)~(\d+)$/.exec(t);
+    if(m&&+m[3]>=+m[2]&&+m[3]-+m[2]<5000){for(var i=+m[2];i<=+m[3];i++){var x=String(i);while(x.length<m[2].length)x='0'+x;o.push({id:m[1]+x});}}else if(t)o.push({id:t});});
+  return o;
+}
+function groupOf(id){var m=/^([A-Za-z]+)/.exec(id);return m?m[1].toUpperCase():'';}
+function matchList(txt,id){ // "A, B-2, C-1 to C-4" against one ID; a bare letter group matches the whole group
+  var hit=false,low=id.toLowerCase();String(txt||'').split(/[,;\n]+/).forEach(function(t){t=t.trim();if(!t||hit)return;
+    if(t.toLowerCase()===low){hit=true;return;}var r=expandRange(t);if(r&&r.some(function(x){return x.toLowerCase()===low;})){hit=true;return;}
+    if(/^[A-Za-z]+$/.test(t)&&groupOf(id)===t.toUpperCase())hit=true;});return hit;
+}
+
+/* ---------- who reads what ---------- */
+function assign(task){
+  var R=task.readers.length,W=task.work,rnd=rng(task.id+'|assign'),load=[],gl=[],pair={},short=[];
+  for(var r=0;r<R;r++){load.push(0);gl.push({});}
+  var asg=W.map(function(){return[];});
+  if(task.type==='norm'||!task.per){W.forEach(function(w,i){for(var r=0;r<R;r++)if(!matchList(task.skip&&task.skip[r],w.id))asg[i].push(r);});return {asg:asg,short:short};}
+  W.forEach(function(w,i){if(w.chk){for(var r=0;r<R;r++)asg[i].push(r);}});
+  // tightest pieces first so exclusions do not strand anything
+  var order=W.map(function(w,i){var e=0;for(var r=0;r<R;r++)if(!matchList(task.skip&&task.skip[r],w.id))e++;return{i:i,e:e};}).filter(function(x){return !W[x.i].chk;});
+  order.sort(function(a,b){return a.e-b.e||a.i-b.i;});
+  order.forEach(function(x){var i=x.i,g=groupOf(W[i].id);
+    while(asg[i].length<task.per){var best=-1,bc=1e18;
+      for(var r=0;r<R;r++){if(asg[i].indexOf(r)>=0||matchList(task.skip&&task.skip[r],W[i].id))continue;
+        var pc=0;asg[i].forEach(function(q){pc+=pair[Math.min(q,r)+'_'+Math.max(q,r)]||0;});
+        var c=load[r]*1e6+(gl[r][g]||0)*1e3+pc*10+rnd();if(c<bc){bc=c;best=r;}}
+      if(best<0){short.push(W[i].id);break;}
+      asg[i].forEach(function(q){var k=Math.min(q,best)+'_'+Math.max(q,best);pair[k]=(pair[k]||0)+1;});
+      asg[i].push(best);load[best]++;gl[best][g]=(gl[best][g]||0)+1;}
+  });
+  return {asg:asg,short:short};
+}
+function piecesFor(task,r){var o=[];task.asg.forEach(function(a,i){if(a.indexOf(r)>=0)o.push(i);});return o;}
+function leastLoaded(task,i){ // next reader for piece i: fewest pieces, has not read it, may read it
+  var best=-1,bl=1e9;task.readers.forEach(function(x,r){if(task.asg[i].indexOf(r)>=0||x.out||matchList(task.skip&&task.skip[r],task.work[i].id))return;
+    if(task.got[r]&&task.got[r].s[i])return;var l=piecesFor(task,r).length;if(l<bl){bl=l;best=r;}});return best;
+}
+function handOver(task,r){ // give a reader's unread pieces to the others
+  var moved=0,stuck=[];piecesFor(task,r).forEach(function(i){if(task.got[r]&&task.got[r].s[i])return;if(task.work[i].chk)return;var b=leastLoaded(task,i);if(b<0){stuck.push(task.work[i].id);return;}task.asg[i].splice(task.asg[i].indexOf(r),1,b);moved++;});
+  if(moved)task.rev=(task.rev||1)+1;return {moved:moved,stuck:stuck};
+}
+
+/* ---------- the task as readers get it. Known and agreed scores never go in. ---------- */
+function toPublic(task,opt){
+  var p={i:task.id,y:task.type==='norm'?0:1,n:task.name,v:task.rev||1,w:packIds(task.work),p:task.readers.map(function(r){return r.n;})};
+  if(task.due)p.d=task.due;if(task.note)p.o=task.note;if(task.email)p.e=task.email;if(task.folder)p.f=task.folder;if(task.sample)p.z=1;
+  if(task.work.some(function(w){return w.url;}))p.u=task.work.map(function(w){return w.url||'';});
+  var all=task.asg.every(function(a){return a.length===task.readers.length;});
+  if(!all)p.a=task.asg.map(function(a){return a.map(function(r){return r.toString(36);}).join('');}).join(',');
+  if(task.readers.length>36)p.a=task.asg.map(function(a){return a.join('.');}).join(',');
+  if(task.rub.key)p.r=task.rub.key;else{var r=clone(task.rub);if(opt&&opt.brief){r.lines.forEach(function(l){delete l.d;delete l.def;});r.brief=1;}
+    p.r={t:r.title,l:r.levels.map(function(l){return [l.v,l.n];}),x:r.na?1:0,k:r.lines.map(function(l){return l.d&&l.d.some(Boolean)?[l.n].concat(l.d):[l.n];}),u:r.url||'',b:r.brief||0};}
+  return p;
+}
+function str(v,n){return String(v==null?'':v).slice(0,n);}
+function fromPublic(p,rubrics){
+  if(!p||typeof p!=='object'||!/^[a-z0-9]{6,12}$/.test(p.i||''))throw new Error('bad');
+  var rub;if(typeof p.r==='string'){if(!Object.prototype.hasOwnProperty.call(rubrics,p.r))throw new Error('bad');rub=rubrics[p.r];}
+  else rub={title:str(p.r.t,120),levels:p.r.l.slice(0,12).map(function(x){return{v:str(x[0],8),n:str(x[1],60)};}),na:!!p.r.x,url:safeUrl(p.r.u),brief:!!p.r.b,lines:p.r.k.slice(0,40).map(function(k){return{n:str(k[0],160),d:k.length>1?k.slice(1).map(function(z){return str(z,3000);}):null};})};
+  if(!rub.lines.length||rub.levels.length<2)throw new Error('bad');
+  var work=unpackIds(str(p.w,60000)).slice(0,3000);if(!work.length)throw new Error('bad');
+  if(p.u)work.forEach(function(w,i){var u=safeUrl(p.u[i]);if(u)w.url=u;});
+  var readers=p.p.slice(0,200).map(function(n){return{n:str(n,60)};});if(!readers.length)throw new Error('bad');
+  var asg;if(p.a){var dot=readers.length>36;asg=String(p.a).split(',').map(function(s){return (dot?s.split('.').filter(Boolean).map(Number):s.split('').map(function(c){return parseInt(c,36);})).filter(function(r){return r>=0&&r<readers.length;});});while(asg.length<work.length)asg.push([]);}
+  else asg=work.map(function(){return readers.map(function(_,r){return r;});});
+  return {id:p.i,type:p.y?'score':'norm',name:str(p.n,140),rev:+p.v||1,due:str(p.d,20),note:str(p.o,1200),email:safeMail(p.e),folder:safeUrl(p.f),sample:!!p.z,rub:rub,work:work,readers:readers,asg:asg};
+}
+
+/* ---------- scores home. One character per rubric line: level position, x for not applicable. ---------- */
+function encScores(task,r,s,notes,t){
+  var o={i:task.id,n:task.name,r:r,q:task.readers[r].n,t:t||Date.now(),v:task.rev||1},parts=[];
+  Object.keys(s).map(Number).sort(function(a,b){return a-b;}).forEach(function(i){var a=s[i];if(a&&a.length===task.rub.lines.length&&a.every(function(x){return x!=null;}))parts.push(i.toString(36)+':'+a.map(function(x){return x==='x'?'x':x.toString(36);}).join(''));});
+  o.s=parts.join(',');var nn={};Object.keys(notes||{}).forEach(function(i){var x=String(notes[i]||'').trim();if(x)nn[i]=x.slice(0,600);});if(Object.keys(nn).length)o.o=nn;return o;
+}
+function decScores(task,p){
+  var L=task.rub.levels.length,K=task.rub.lines.length,s={},bad=0;
+  String(p.s||'').split(',').forEach(function(t){if(!t)return;var m=/^([0-9a-z]+):([0-9a-z]+)$/.exec(t);if(!m){bad++;return;}var i=parseInt(m[1],36);if(i>=task.work.length||m[2].length!==K){bad++;return;}
+    var a=m[2].split('').map(function(c){if(c==='x')return task.rub.na?'x':null;var v=parseInt(c,36);return v<L?v:null;});if(a.some(function(x){return x==null;})){bad++;return;}s[i]=a;});
+  return {s:s,bad:bad};
+}
+function addScores(task,p){
+  var r=p.r;if(typeof r!=='number'||!task.readers[r])throw new Error('reader');
+  if(str(p.q,60)!==task.readers[r].n)throw new Error('reader');
+  var d=decScores(task,p),t=+p.t||0,g=task.got[r]||(task.got[r]={s:{},t:{},o:{},last:0}),fresh=0,changed=0,older=0;
+  Object.keys(d.s).forEach(function(i){if(g.t[i]!=null&&g.t[i]>t){older++;return;}
+    if(!g.s[i])fresh++;else if(g.s[i].join()!==d.s[i].join())changed++;
+    g.s[i]=d.s[i];g.t[i]=t;var n=p.o&&typeof p.o==='object'?p.o[i]:'';if(n)g.o[i]=str(n,600);else delete g.o[i];});
+  g.last=Math.max(g.last||0,t);
+  return {reader:task.readers[r].n,r:r,count:Object.keys(d.s).length,fresh:fresh,changed:changed,older:older,bad:d.bad,due:piecesFor(task,r).length,done:piecesFor(task,r).filter(function(i){return g.s[i];}).length};
+}
+
+/* ---------- results ---------- */
+function readingsOf(task,i){var o=[];task.readers.forEach(function(_,r){var g=task.got[r];if(g&&g.s[i])o.push({r:r,a:g.s[i],o:g.o[i]||''});});return o;}
+function dist(a,b){if(a===b)return 0;if(a==='x'||b==='x')return 99;return Math.abs(a-b);}
+function spread(vals){var m=0;for(var i=0;i<vals.length;i++)for(var j=i+1;j<vals.length;j++)m=Math.max(m,dist(vals[i],vals[j]));return m;}
+function levelName(rub,v){if(v==='x')return 'Not applicable';var l=rub.levels[v];return l?(l.n||l.v):'';}
+function sameName(rub,vals){var n=vals.map(function(v){return levelName(rub,v).toLowerCase();});return n.every(function(x){return x===n[0];});}
+function isSplit(task,vals){
+  if(vals.length<2||task.split==='never')return false;var s=spread(vals);if(s===0)return false;if(s===99)return true;
+  if(task.split==='name')return !sameName(task.rub,vals);
+  return s>=(+task.split||2);
+}
+function majority(vals){var c={};vals.forEach(function(v){c[v]=(c[v]||0)+1;});var top=Object.keys(c).sort(function(a,b){return c[b]-c[a];})[0];return vals.length>=3&&c[top]*2>vals.length?(top==='x'?'x':+top):null;}
+function num(rub,v){if(v==='x'||v==null)return null;var n=parseFloat(rub.levels[v].v);return isNaN(n)?null:n;}
+/* how one line of one piece stands: {how, v (level) or avg or name} */
+function finalOf(task,i,k){
+  var ag=task.agreed&&task.agreed[i]?task.agreed[i][k]:null;
+  var vals=readingsOf(task,i).map(function(x){return x.a[k];});
+  if(ag!=null)return {how:'set',v:ag,vals:vals};
+  if(!vals.length)return {how:'none',vals:vals};
+  if(task.type==='score'&&vals.length<Math.min(task.per||task.readers.length,task.readers.length)&&!task.work[i].chk)return {how:'waiting',vals:vals};
+  if(spread(vals)===0)return {how:vals.length>1?'match':'one',v:vals[0],vals:vals};
+  if(task.type==='norm')return {how:'open',vals:vals};
+  var m=majority(vals);if(m!=null&&task.fin!=='avg')return {how:'most',v:m,vals:vals};
+  if(vals.length===2&&isSplit(task,vals))return {how:'third',vals:vals};
+  if(task.split==='name'&&sameName(task.rub,vals))return {how:'same',name:levelName(task.rub,vals[0]),vals:vals};
+  if(task.fin==='avg'&&vals.indexOf('x')<0){var ns=vals.map(function(v){return num(task.rub,v);});if(ns.every(function(x){return x!=null;}))return {how:'avg',avg:ns.reduce(function(a,b){return a+b;},0)/ns.length,vals:vals};}
+  return {how:'open',vals:vals};
+}
+function finalText(task,f){
+  if(f.v!=null)return f.v==='x'?'Not applicable':task.rub.levels[f.v].v+(task.rub.levels[f.v].n?' '+task.rub.levels[f.v].n:'');
+  if(f.how==='same')return f.name;if(f.how==='avg')return String(Math.round(f.avg*100)/100);return '';
+}
+var HOW={set:'You set it',match:'Readers match',one:'One reading',most:'Most readers match',same:'Same level name',avg:'Average',third:'Needs a third read',open:'Needs your call',waiting:'Waiting for readings',none:'No readings yet'};
+function analyse(task){
+  var K=task.rub.lines.length,L=task.rub.levels.length,lines=[],pe=0,pn=0,pt=0,items=[],need=[],call=[],wait=0;
+  for(var k=0;k<K;k++)lines.push({n:0,ex:0,w1:0,cats:{},items:0,pa:0});
+  task.work.forEach(function(w,i){
+    var rd=readingsOf(task,i),it={i:i,id:w.id,rd:rd,ms:0,diff:0,fin:[]};
+    for(var k=0;k<K;k++){var v=rd.map(function(x){return x.a[k];}),s=spread(v);if(s){it.diff++;it.ms=Math.max(it.ms,s);}
+      var ex=0,w1=0,n=0;for(var a=0;a<v.length;a++)for(var b=a+1;b<v.length;b++){n++;var d=dist(v[a],v[b]);if(d===0)ex++;if(d<=1)w1++;}
+      lines[k].n+=n;lines[k].ex+=ex;lines[k].w1+=w1;pn+=n;pe+=ex;pt+=w1;
+      if(v.length>1){lines[k].items++;lines[k].pa+=ex/n;v.forEach(function(x){lines[k].cats[x]=(lines[k].cats[x]||0)+1/v.length;});}
+      it.fin.push(finalOf(task,i,k));}
+    var hs=it.fin.map(function(f){return f.how;});
+    if(task.type==='score'){
+      var third=hs.indexOf('third')>=0;
+      if(third){var pend=task.asg[i].some(function(r){return !(task.got[r]&&task.got[r].s[i]);});if(pend){it.pend=true;wait++;}else need.push(it);}
+      else if(hs.indexOf('open')>=0)call.push(it);
+      else if(hs.indexOf('waiting')>=0||hs.indexOf('none')>=0)wait++;
+    }
+    items.push(it);});
+  // Gwet AC1 per line, averaged: agreement beyond chance, steady when most scores bunch at one level
+  var q=L+(task.rub.na?1:0),acs=[];lines.forEach(function(l){if(l.items<2)return;var pa=l.pa/l.items,e=0;Object.keys(l.cats).forEach(function(c){var p=l.cats[c]/l.items;e+=p*(1-p);});e=e/(q-1);l.ac=e<1?(pa-e)/(1-e):null;if(l.ac!=null)acs.push(l.ac);});
+  var talk=items.filter(function(x){return x.diff&&x.rd.length>1;}).sort(function(a,b){return b.ms-a.ms||b.diff-a.diff||a.i-b.i;});
+  return {items:items,talk:talk,lines:lines,pairs:pn,exact:pn?pe/pn:null,within:pn?pt/pn:null,ac:acs.length?acs.reduce(function(a,b){return a+b;},0)/acs.length:null,need:need,call:call,wait:wait,
+    readersIn:task.readers.filter(function(_,r){var p=piecesFor(task,r);return p.length&&task.got[r]&&p.every(function(i){return task.got[r].s[i];});}).length,
+    readersDue:task.readers.filter(function(_,r){return piecesFor(task,r).length;}).length,
+    readersAny:Object.keys(task.got).length};
+}
+function assignThird(task){
+  var a=analyse(task),done=[],stuck=[];a.need.forEach(function(it){var b=leastLoaded(task,it.i);if(b<0){stuck.push(it.id);return;}task.asg[it.i].push(b);done.push({i:it.i,r:b});});
+  if(done.length)task.rev=(task.rev||1)+1;return {done:done,stuck:stuck};
+}
+function levelSpread(task,an){ // final scores by level for each line, check pieces left out; by level name when names decide (placement)
+  var by=task.split==='name'&&task.type==='score'&&task.rub.levels.every(function(l){return l.n;}),keys=[];
+  task.rub.levels.forEach(function(l){var x=by?l.n:(l.v+' '+l.n).trim();if(keys.indexOf(x)<0)keys.push(x);});
+  return task.rub.lines.map(function(l,k){var c=keys.map(function(){return 0;}),na=0,n=0,other=0;
+    an.items.forEach(function(it){if(task.work[it.i].chk)return;var f=it.fin[k],v=f.v==null?null:task.rub.levels[f.v];
+      if(f.v==='x'){na++;n++;}else if(v){c[keys.indexOf(by?v.n:(v.v+' '+v.n).trim())]++;n++;}else if(f.how==='same'&&by){c[keys.indexOf(f.name)]++;n++;}else if(f.how==='avg'||f.how==='same')other++;});
+    return {line:l.n,rows:keys.map(function(x,i){return {label:x,c:c[i]};}),na:na,n:n,other:other};});
+}
+function againstKnown(task){
+  var o=[];task.readers.forEach(function(_,r){var g=task.got[r],n=0,ex=0,sum=0,sn=0;if(!g)return;Object.keys(task.known||{}).forEach(function(i){if(!g.s[i])return;task.known[i].forEach(function(kv,k){if(kv==null)return;var v=g.s[i][k];n++;if(v===kv)ex++;var a=num(task.rub,v),b=num(task.rub,kv);if(a!=null&&b!=null){sum+=a-b;sn++;}});});if(n)o.push({r:r,n:n,ex:ex,lean:sn?sum/sn:null});});return o;
+}
+function parseKnown(text,rub){ // "A-1: 3, 4, 2"  -> {id:[levels]}
+  var out={},bad=[];String(text||'').split(/\r?\n/).forEach(function(line){if(!line.trim())return;var m=/^\s*(.+?)\s*[:\t=]\s*(.+)$/.exec(line);if(!m){bad.push(line.trim());return;}
+    var v=m[2].split(/[\s,;]+/).filter(Boolean).map(function(t){if(/^n\/?a$/i.test(t)&&rub.na)return 'x';var i=rub.levels.findIndex(function(l){return l.v.toLowerCase()===t.toLowerCase();});return i<0?null:i;});
+    if(v.length!==rub.lines.length||v.some(function(x){return x==null;})){bad.push(line.trim());return;}out[m[1].trim()]=v;});return {known:out,bad:bad};
+}
+
+/* ---------- a rubric from a pasted table ---------- */
+var HI=/exemplary|advanced|exceed|excellent|mastery|distinguished|strong|superior|capstone|outstanding|accomplished/i,LO=/absent|beginning|not |no evidence|poor|weak|below|does ?n.t|unsatisf|emerging|benchmark|insufficient|missing/i;
+function tidy(s){return String(s||'').replace(/\u00a0/g,' ').replace(/[ \t]+/g,' ').replace(/ *\n */g,'\n').replace(/\n{2,}/g,'\n').trim();}
+function levelOf(txt){var t=tidy(txt).replace(/\n/g,' ');if(/^n\s*\/\s*a\b|^n\.a\.|not applicable/i.test(t))return {na:true};var m=/(-?\d+(?:\.\d+)?)/.exec(t);var n=t;if(m)n=t.replace(m[0],' ').replace(/\(\s*\)|\[\s*\]/g,' ').replace(/\b(points?|pts?|score|level)\b\.?/gi,' ').replace(/^[\s:=\u2013\u2014-]+|[\s:=\u2013\u2014-]+$/g,'').replace(/\s+/g,' ').trim();return {v:m?m[1]:'',n:n};}
+function rowsToRubric(rows){
+  rows=rows.map(function(r){return r.map(tidy);}).filter(function(r){return r.some(Boolean);});
+  var h=-1;for(var i=0;i<rows.length;i++){if(rows[i].filter(Boolean).length>=3||(rows[i].length>=3&&rows[i].slice(1).filter(Boolean).length>=2)){h=i;break;}}
+  if(h<0)throw new Error('table');
+  var head=rows[h],cols=[],na=false;for(var c=1;c<head.length;c++){if(!head[c])continue;var l=levelOf(head[c]);if(l.na)na=true;else cols.push({c:c,v:l.v,n:l.n});}
+  if(cols.length<2)throw new Error('table');
+  var guessed=cols.some(function(x){return x.v==='';})||new Set(cols.map(function(x){return x.v;})).size<cols.length;
+  if(guessed){var up=LO.test(cols[0].n)&&!HI.test(cols[0].n)||HI.test(cols[cols.length-1].n)&&!HI.test(cols[0].n);cols.forEach(function(x,i){if(x.v&&!x.n)x.n=x.v;x.v=String(up?i+1:cols.length-i);});}
+  var lines=[],hk=head.slice(1).join('|').toLowerCase();
+  rows.slice(h+1).forEach(function(r){if(!r[0])return;if(r.slice(1).join('|').toLowerCase()===hk)return;if(r.filter(Boolean).length===1&&r.length<3)return;
+    lines.push({n:r[0].replace(/\n/g,' ').slice(0,160),d:cols.map(function(x){return r[x.c]||'';})});});
+  if(!lines.length)throw new Error('table');
+  if(parseFloat(cols[0].v)<parseFloat(cols[cols.length-1].v)){cols.reverse();lines.forEach(function(l){l.d.reverse();});} // highest first everywhere
+  lines.forEach(function(l){if(!l.d.some(Boolean))l.d=null;});
+  return {title:'',levels:cols.map(function(x){return{v:x.v,n:x.n};}),na:na,lines:lines.slice(0,40),guessed:guessed};
+}
+function textToRows(t){
+  var rows=[],cur=null;String(t||'').replace(/\r/g,'').split('\n').forEach(function(line){if(line.indexOf('\t')>=0){cur=line.split('\t');rows.push(cur);}else if(line.indexOf('|')>=0&&line.split('|').length>3){if(/^[\s|:-]+$/.test(line))return;cur=line.replace(/^\s*\|/,'').replace(/\|\s*$/,'').split('|');rows.push(cur);}else if(cur&&line.trim())cur[cur.length-1]+='\n'+line;});return rows;
+}
+function parseScale(text){ // "4 Exemplary" per line, any order
+  var na=false,l=[];String(text||'').split(/\r?\n|,/).forEach(function(t){if(!t.trim())return;var x=levelOf(t);if(x.na)na=true;else l.push({v:x.v,n:x.n});});
+  if(l.some(function(x){return !x.v;}))l.forEach(function(x,i){x.n=(x.v+' '+x.n).trim();x.v=String(l.length-i);});
+  if(l.length>1&&parseFloat(l[0].v)<parseFloat(l[l.length-1].v))l.reverse();return {levels:l,na:na};
+}
+function rubSig(r){return r.key||fnv(JSON.stringify([r.levels.map(function(l){return l.v;}),r.lines.map(function(l){return l.n;})]));}
+
+/* ---------- spreadsheet ---------- */
+function cell(v){v=String(v==null?'':v);if(/^[=+@\t\r]/.test(v)||/^-\D/.test(v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function toCsv(task,an,names){
+  var norm=task.type==='norm',mx=0;an.items.forEach(function(it){mx=Math.max(mx,it.rd.length);});
+  var who=function(r){return names?task.readers[r].n:'Reader '+(r+1);};
+  var head=['Task','Type','Piece','Rubric line'];
+  if(norm)task.readers.forEach(function(_,r){head.push(who(r));});else for(var z=1;z<=Math.max(mx,task.per||1);z++){head.push('Reading '+z,'Read by '+z);}
+  head.push(norm?'Agreed score':'Final score','How it was set');if(task.known&&Object.keys(task.known).length)head.push('Known score');head.push('Notes');
+  var out=[head];an.items.forEach(function(it){task.rub.lines.forEach(function(l,k){
+    var row=[task.name+(task.sample?' (sample data)':''),norm?'Norming':'Scoring',it.id,l.n],val=function(v){return v==='x'?'N/A':task.rub.levels[v].v;};
+    if(norm)task.readers.forEach(function(_,r){var g=task.got[r];row.push(g&&g.s[it.i]?val(g.s[it.i][k]):'');});
+    else for(var z=0;z<Math.max(mx,task.per||1);z++){var x=it.rd[z];row.push(x?val(x.a[k]):'',x?who(x.r):'');}
+    var f=it.fin[k];row.push(f.v!=null?val(f.v):finalText(task,f),HOW[f.how]);
+    if(task.known&&Object.keys(task.known).length)row.push(task.known[it.i]?val(task.known[it.i][k]):'');
+    row.push(k===0?it.rd.filter(function(x){return x.o;}).map(function(x){return who(x.r)+': '+x.o;}).join(' / '):'');out.push(row);});});
+  return '\ufeff'+out.map(function(r){return r.map(cell).join(',');}).join('\r\n')+'\r\n';
+}
+return {LINK_MAX:LINK_MAX,clone:clone,rid:rid,fnv:fnv,pack:pack,unpack:unpack,findLinks:findLinks,safeUrl:safeUrl,safeMail:safeMail,expandRange:expandRange,parseWork:parseWork,looksPersonal:looksPersonal,packIds:packIds,unpackIds:unpackIds,matchList:matchList,assign:assign,piecesFor:piecesFor,handOver:handOver,toPublic:toPublic,fromPublic:fromPublic,encScores:encScores,decScores:decScores,addScores:addScores,readingsOf:readingsOf,analyse:analyse,assignThird:assignThird,finalOf:finalOf,finalText:finalText,HOW:HOW,levelSpread:levelSpread,againstKnown:againstKnown,parseKnown:parseKnown,rowsToRubric:rowsToRubric,textToRows:textToRows,parseScale:parseScale,rubSig:rubSig,toCsv:toCsv,spread:spread,levelName:levelName};
+})();
+</script>
+<script>
+var RUBRICS={"reading":{"key":"reading","title":"Reading SLO (0 to 4, three lines)","levels":[{"v":"4","n":"Exemplary"},{"v":"3","n":"Proficient"},{"v":"2","n":"Developing"},{"v":"1","n":"Beginning"},{"v":"0","n":"Absent"}],"na":false,"lines":[{"n":"Comprehension","def":"The extent to which a reader gets the text, both literally and figuratively, including implications, questions raised, and counterarguments.","d":["The writer uses the text, general background knowledge, and/or specific knowledge of the author's context to draw more complex inferences about the author's message, attitude, and purpose.","The writer uses the text and general background knowledge to draw clear conclusions about the author's message and purpose. Explanation of text demonstrates accuracy, though it may lack nuance or depth.","The writer references the text and attempts to make conclusions about the author's message or purpose, but these conclusions may be overly general, partially supported, or somewhat unclear. Background or contextual knowledge is limited or applied inconsistently.","The writer shows a basic understanding of the text with minimal or inaccurate conclusions about the author's message or purpose. Little to no background or contextual knowledge is applied, and interpretations may be unsupported or incorrect.","The writer does not demonstrate comprehension of the text or the author's message, attitude, or purpose. No relevant evidence or contextual understanding is present."]},{"n":"Analysis","def":"Recognizing and using features of a text (genre, language, tone, purpose, logic) to build a more advanced understanding of its meaning.","d":["The writer demonstrates nuance, precision, and an advanced understanding of how textual elements shape meaning. Includes a sophisticated evaluation of textual features as they contribute to the meaning of the text.","The writer's understanding is accurate and supported, but it lacks depth and consistency. Includes an evaluation of textual features as they contribute to the meaning of the text.","The writer's understanding may be uneven, general, or partially supported. Includes a preliminary evaluation of textual features.","The writer's understanding relies on surface-level observations rather than interpretations. Identifies textual features, but evaluation is limited and does not discuss how these features impact the text's overall meaning.","The writer does not identify or analyze features of the text. They may demonstrate significant misunderstandings."]},{"n":"Interpretation within Genre & Rhetorical Context","def":"The ability to recognize and apply knowledge of how different genres and authorial positions function in order to interpret meaning. Readers adjust their understanding based on type of text and rhetorical context.","d":["The writer demonstrates a sophisticated understanding of how the text's genre, purpose, and context shape its meaning and the reader's interpretation. Shows nuanced awareness of how form influences credibility, tone, perspective, and meaning.","The writer demonstrates a clear understanding that texts function differently depending on genre and purpose. Generally interprets the text in a way that accounts for its form and context.","The writer shows partial or inconsistent awareness of genre or context. Interpretation focuses mainly on what the text says rather than how genre or purpose shape meaning. Demonstrates only a surface-level distinction between different types of texts.","The writer misunderstands or misinterprets the texts' genres and contexts.","The writer may include only one text. If they include more than one, the writer reads all texts similarly, without recognizing how form or purpose shape meaning."]}]},"islo5":{"key":"islo5","title":"ISLO #5: Diversity, Equity and Inclusion (0 to 4, three lines)","levels":[{"v":"4","n":"Exemplary"},{"v":"3","n":"Proficient"},{"v":"2","n":"Developing"},{"v":"1","n":"Beginning"},{"v":"0","n":"Absent"}],"na":true,"lines":[{"n":"Systems of Power","def":"Analyzes historical, organizational, institutional, political, and/or global structures that determine who holds power and privilege.","d":["Demonstrates an advanced understanding and ability to critically analyze historical, organizational, institutional, political, and/or global structures that determine who holds power and privilege, and sees their own position within it.","Able to effectively analyze various aspects of historical, organizational, institutional, political, and/or global structures that determine who holds power and privilege.","Can explain some of the underlying aspects of historical, organizational, institutional, political, and/or global structures that determine who holds power and privilege.","Recognizes and describes some aspects of historical, organizational, institutional, political, and/or global structures that determine who holds power and privilege.","Does not address any aspects of historical, organizational, institutional, political, and/or global structures that determine who holds power and privilege."]},{"n":"Group/Individual Interactions","def":"Understands how individual and group interactions affect the individual, community, and society.","d":["Demonstrates ability to connect an understanding of the complex dynamics of individual and group interactions and their impact on the individual, community, and society, and their own experiences and relationships.","Able to analyze the complexity of individual and group interactions and their influence on the individual, community, and society.","Can explain in some depth how individual and group interactions affect the individual, community, and society.","Recognizes that people interact differently within and between groups and that individual and group interactions affect the individual, community, and society.","Does not address the idea that people interact differently within and between groups and that individual and group interactions affect the individual, community, and society."]},{"n":"Advocacy","def":"Uses communication skills and strategies to promote equity, inclusion, and cultural sensitivity.","d":["Effectively advocates for equity, inclusion, and cultural sensitivity in the communities and/or broader societies of which they are a part, acknowledging their own place in this dialogue.","Selects and applies appropriate communication skills and strategies to promote equity, inclusion, and cultural sensitivity.","Demonstrates ability to begin engaging in difficult dialogues about equity, inclusion, and cultural sensitivity.","Recognizes the importance of appropriate communication and engagement skills and strategies for promoting equity, inclusion, and cultural sensitivity.","Does not address the importance of appropriate communication and engagement skills and strategies for promoting equity, inclusion, and cultural sensitivity."]}]},"placement":{"key":"placement","title":"Portfolio placement (one score, 1 to 6)","na":false,"levels":[{"v":"6","n":"EN102"},{"v":"5","n":"EN102"},{"v":"4","n":"EN101"},{"v":"3","n":"EN101X"},{"v":"2","n":"EN101X"},{"v":"1","n":"ESL"}],"lines":[{"n":"Overall score","def":"One score for the whole portfolio. Focus, development, reading and language are there to guide it.","d":["Focus and Organization: Writing is well-planned and controlled, with carefully crafted paragraphs.\nDevelopment: Undertakes analysis and discussion of a complex topic. Uses sophisticated and extended examples. Is able to qualify and modify ideas; can deal with conflicting views and data.\nReading: References and quotations are well chosen, and are discussed and responded to at some length. Contextualizes, introduces, and explains sources fully. Handles MLA conventions with accuracy.\nLanguage: Polished, thoughtful, and complex conceptually and linguistically. Manipulates language for stylistic and argumentative effect.","Focus and Organization: Asserts a clear thesis, and maintains focus throughout. Paragraphs are almost always internally focused and structured. Paragraphs are logically sequenced.\nDevelopment: Examples are developed and detailed; factual evidence is included when needed. Shows evidence of original thinking and critical thinking. Shows a sense of audience; may anticipate readers' questions or objections. Relates topic to self and/or to a larger social or intellectual context.\nReading: References and quotations are usually well chosen, and are discussed and responded to at some length. References and quotations are introduced, explained, and contextualized. Can integrate sources and personal experience or opinions, and may be able to synthesize two or more sources. Handles MLA conventions with reasonable accuracy.\nLanguage: Language is usually clear, fluent, and controlled; and might be manipulated for stylistic or argumentative effect. Has few sentence boundary problems and few lapses from correct usage or conventions.","Focus and Organization: Usually maintains clear focus; paragraphs are relevant to main point and internally focused.\nDevelopment: Approaches topic in a balanced manner, showing an understanding of multiple perspectives. Uses descriptive and factual examples. Demonstrates ability to relate to topic and to outside sources. Demonstrates attention to audience.\nReading: Uses sources (examples and quotations) to support ideas, though sources might not be adequately explained or introduced. Attempts to synthesize multiple sources or perspectives. Attempts to use standard conventions for citing sources.\nLanguage: Might express ideas using unidiomatic language or sophisticated language that lacks full control. Might contain errors in mechanics or patterns of errors.","Focus and Organization: Usually maintains focus. Main point or purpose might be implied rather than clearly stated. Might have good ideas, but has trouble organizing or keeping hold of them. Paragraphs are usually on topic but might exhibit lack of unity or coherence.\nDevelopment: Might approach topic simplistically. Might not consider, or tend to dismiss, conflicting views or information. Examples might consist of generalizations, too little specific detail, or some good detail but inconsistently used. Might exhibit basic level of engagement with audience and material.\nReading: Generally demonstrates having understood the readings or sources quoted. Might be overly dependent on sources. Might not connect source to overall point. Might not provide sufficient context for a source.\nLanguage: Might contain errors in correct usage, mechanics, or conventions of language.","Focus and Organization: Focus often vague or rambling. Often organized by associative thought, lacks a coherent line of argument from beginning to end. Might exhibit lack of paragraphing, or paragraphs might be significantly too long or too short.\nDevelopment: Might be very short (almost all writing less than 2 pages). Might exhibit very little original thinking. Might use little detail, or irrelevant detail. Might exhibit little sense of audience. Might exhibit very little engagement with material.\nReading: Sources might be misunderstood. Might choose inappropriate sources, quotations, or information. Might make no or very brief reference to sources OR might be overly dependent on sources. Might respond to a detail in a reading and not its main point.\nLanguage: Might contain significant error, such as in syntax, word choice, or sentence boundaries. Might demonstrate oral language. ESL errors might be present, but not to the extent of interfering with meaning.","Focus and Organization: Usually maintains focus. May have difficulty maintaining or clearly expressing focus because of language difficulties or limitations. Focus may be simplistic or very tightly controlled because of language limitations.\nDevelopment: May be undeveloped, short paragraphs, few details or extended arguments. May be developed in simplistic way. May be developed in more complex way, but some parts may be hard to understand or indicate other language problems.\nReading: May misread sources because of language and/or cultural knowledge limitations. May indicate understanding of readings, but be unable to paraphrase clearly or idiomatically. May summarize readings rather than integrate into an argument. May include short quotes with no context, or overuse long quotes.\nLanguage: May have errors that frequently interfere with meaning. May have error that does not interfere with meaning, but contains frequent unidiomatic syntax or word usage. Writing may sound translated. Grammar error may be inconsistent."]}]}};
+(function(){
+'use strict';
+var VERSION='v1',K_TASKS='conftasks_v1',K_READ='conftasks_reading_v1',K_SET='conftasks_set_v1',K_DRAFT='conftasks_draft_v1';
+var mem={},memOnly=false;
+function get(k,d){try{var v=localStorage.getItem(k);if(v)return JSON.parse(v);}catch(e){}return mem[k]?JSON.parse(mem[k]):d;}
+function put(k,v){var s=JSON.stringify(v);try{localStorage.setItem(k,s);delete mem[k];return true;}catch(e){mem[k]=s;memOnly=true;return false;}}
+function tasks(){return get(K_TASKS,{});}
+function task(id){var t=tasks();return Object.prototype.hasOwnProperty.call(t,id)?t[id]:null;}
+function saveTask(t){var a=tasks();t.at=Date.now();a[t.id]=t;put(K_TASKS,a);}
+function reading(){return get(K_READ,{});}
+function readRec(id){var a=reading();return Object.prototype.hasOwnProperty.call(a,id)?a[id]:null;}
+function saveRead(id,r){var a=reading();a[id]=r;put(K_READ,a);}
+function sets(){return get(K_SET,{});}
+function setOne(k,v){var s=sets();s[k]=v;put(K_SET,s);}
+function draft(){return get(K_DRAFT,null);}
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function para(v){return esc(v).split('\n').join('<br>');}
+function $(i){return document.getElementById(i);}
+function base(){return location.origin==='null'||location.protocol==='file:'?location.href.split('#')[0]:location.origin+location.pathname;}
+function plural(n,a,b){return n+' '+(n===1?a:(b||a+'s'));}
+function isAre(a){return a.readersIn===1?'is':'are';}
+function pct(x){return x==null?'':Math.round(x*100)+'%';}
+function day(t){try{return new Date(t).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});}catch(e){return '';}}
+function dueText(d){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||'');return m?new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}):'';}
+var sayT,sayAt=0;document.addEventListener('pointerdown',function(){if($('status').textContent&&Date.now()-sayAt>900)setTimeout(hush,0);},true);function say(m){sayAt=Date.now();var e=$('status');clearTimeout(sayT);e.textContent='';e.className='status on';sayT=setTimeout(function(){e.textContent=m;},40);}
+function hush(){clearTimeout(sayT);$('status').textContent='';$('status').className='status';}
+function go(h){if(location.hash==='#'+h)route();else location.hash=h;}
+function typeWord(t){return t.type==='norm'?'Norming':'Scoring';}
+function slug(s){return String(s||'task').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)||'task';}
+function download(name,text,mime){var b=new Blob([text],{type:mime||'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);}
+async function copy(text,ok){
+  try{await navigator.clipboard.writeText(text);say(ok);return true;}catch(e){}
+  var t=document.createElement('textarea');t.value=text;t.setAttribute('aria-label','Text to copy');document.body.appendChild(t);t.select();var y=false;try{y=document.execCommand('copy');}catch(e){}t.remove();
+  if(y)say(ok);else{var h=$('copyfall');if(h){h.innerHTML='<label for="cf">Select this and copy it</label><textarea id="cf" readonly rows="6">'+esc(text)+'</textarea>';$('cf').focus();$('cf').select();}say('This browser blocked the copy. The text is on the page, selected and ready to copy.');}return y;
+}
+function draw(title,html){var a=$('app');a.innerHTML=html;document.title=title+' | Confluence Tasks '+VERSION;var h=a.querySelector('h1');if(h){h.tabIndex=-1;try{h.focus({preventScroll:true});}catch(e){}}window.scrollTo(0,0);if(memOnly)a.insertAdjacentHTML('afterbegin','<p class="warn">This browser is not letting the page save. Your work lasts only until you close this tab. Save a file before you leave.</p>');}
+function redraw(fn,id){var y=window.scrollY;fn();var e=id&&$(id);if(e)e.focus({preventScroll:true});window.scrollTo(0,y);}
+
+/* ================= HOME ================= */
+function home(){
+  var T=tasks(),ids=Object.keys(T).sort(function(a,b){return(T[b].at||0)-(T[a].at||0);}),R=reading(),rids=Object.keys(R).filter(function(id){return R[id].me!=null&&!R[id].self;});
+  var d=draft(),h='<div class="band" aria-hidden="true"><svg viewBox="0 0 600 150" preserveAspectRatio="none" focusable="false"><path fill="#0d3322" d="M0 0h600v150H0z"/><path fill="#2f7d8c" d="M0 8C140 14 220 60 330 66s180-6 270-2v52c-90-6-190 6-290-6S140 40 0 44z"/><path fill="#d9a53a" d="M0 146c130-4 200-40 300-50s200 16 300 12V74c-100 2-210-14-310-4S130 108 0 112z"/><path fill="#f3ead2" d="M330 78c90-6 180 6 270 4v14c-90 4-190-8-270-18z"/></svg></div>';
+  h+='<h1>Set up norming or scoring</h1><p class="lead">Bring a rubric and a list of student work. Your readers get one link. Their scores come back to you.</p>';
+  h+='<div class="stack"><button class="btn big" data-act="new" data-type="norm">Set up norming<span>Everyone reads the same pieces, then you compare</span></button><button class="btn big" data-act="new" data-type="score">Set up scoring<span>Readers share out the work and record real scores</span></button></div>';
+  if(d&&d.name!=null)h+='<p class="note">You have a setup in progress'+(d.name?': <strong>'+esc(d.name)+'</strong>':'')+'. <button class="link" data-act="resume">Go on with it</button></p>';
+  if(rids.length){h+='<h2>Tasks you are reading for</h2><ul class="rows">';rids.forEach(function(id){h+='<li><a class="row" href="#read/'+id+'"><strong>'+esc(R[id].task.name)+'</strong><span>Reading as '+esc(R[id].task.readers[R[id].me].n)+'</span></a></li>';});h+='</ul>';}
+  h+='<h2>Your tasks</h2>';
+  if(!ids.length)h+='<p>None on this device yet. Each task you set up stays here with its rubric, its scores and its agreed scores.</p>';
+  else{h+='<ul class="rows">';ids.forEach(function(id){var t=T[id],a=CT.analyse(t);h+='<li><a class="row" href="#task/'+id+'/'+(t.done?'results':'scores')+'"><strong>'+esc(t.name)+'</strong><span>'+typeWord(t)+', '+plural(t.work.length,'piece')+'. '+(t.done?'Finished.':a.readersIn+' of '+a.readersDue+' readers '+isAre(a)+' done.')+'</span></a></li>';});h+='</ul>';}
+  h+='<h2>More</h2><div class="btns"><label class="btn ghost file" for="anyfile">Open a Confluence file<input type="file" id="anyfile" accept=".json,application/json,text/plain"></label>'+(ids.length?'<button class="btn ghost" data-act="archive">Save an archive of all tasks</button>':'')+'<button class="btn ghost" data-act="sample">Try the sample task</button></div>';
+  h+='<p class="small">A Confluence file is a task, a reader\u2019s scores or an archive. Any of the three opens here.</p><div id="copyfall"></div>';
+  draw('Home',h);
+}
+
+/* ================= SETUP ================= */
+var SCALES=[['4 Exemplary\n3 Proficient\n2 Developing\n1 Beginning\n0 Absent','0 to 4: Absent, Beginning, Developing, Proficient, Exemplary'],['4 Exemplary\n3 Proficient\n2 Developing\n1 Beginning','1 to 4: Beginning, Developing, Proficient, Exemplary'],['3 Meets or exceeds\n2 Partially meets\n1 Does not meet','1 to 3: Does not meet, Partially meets, Meets or exceeds'],['6\n5\n4\n3\n2\n1','1 to 6, numbers only'],['1 Yes\n0 No','Yes or no']];
+function blank(type){return {type:type||'norm',step:1,name:'',rmode:'saved',rkey:type==='score'?'placement':'reading',ptext:'',prub:null,tlines:'',tscale:SCALES[0][0],tcustom:'',tna:false,rubTitle:'',rubUrl:'',work:'',folder:'',known:'',readers:'',per:'2',split:'',fin:'',skip:{},email:sets().email||'',due:'',note:''};}
+function savedRubrics(){var o=[];Object.keys(RUBRICS).forEach(function(k){o.push({k:k,r:RUBRICS[k]});});var T=tasks(),seen={};Object.keys(T).forEach(function(id){var r=T[id].rub;if(!r.key){var s=CT.rubSig(r);if(!seen[s]){seen[s]=1;o.push({k:'t:'+id,r:r,past:1});}}});return o;}
+function draftRubric(d){
+  if(d.rmode==='saved'){var x=savedRubrics().filter(function(z){return z.k===d.rkey;})[0];return x?x.r:null;}
+  if(d.rmode==='paste'){if(!d.prub)return null;var r=CT.clone(d.prub);delete r.guessed;r.title=d.rubTitle||'Pasted rubric';r.url=CT.safeUrl(d.rubUrl);return r;}
+  var L=String(d.tlines||'').split(/\r?\n/).map(function(s){return s.trim();}).filter(Boolean),sc=CT.parseScale(d.tscale==='own'?d.tcustom:d.tscale);
+  if(!L.length||sc.levels.length<2)return null;return {title:d.rubTitle||'Typed rubric',levels:sc.levels,na:!!(d.tna||sc.na),url:CT.safeUrl(d.rubUrl),lines:L.slice(0,40).map(function(n){return{n:n.slice(0,160),d:null};})};
+}
+function isPlacement(r){return !!r&&r.key==='placement';}
+function draftReaders(d){var seen={};return String(d.readers||'').split(/\r?\n|,/).map(function(s){return s.trim().slice(0,60);}).filter(function(s){if(!s||seen[s.toLowerCase()])return false;seen[s.toLowerCase()]=1;return true;});}
+function stepHead(d,n,t){return '<p class="step">'+(n===1?'Setup':d.type==='norm'?'Norming setup':'Scoring setup')+', step '+n+' of 4</p><h1>'+t+'</h1>';}
+function field(id,label,hint,ctl){return '<div class="field"><label for="'+id+'">'+label+'</label>'+(hint?'<p class="hint" id="'+id+'h">'+hint+'</p>':'')+ctl+'</div>';}
+function inp(id,v,type,extra){return '<input id="'+id+'" type="'+(type||'text')+'" value="'+esc(v)+'" autocomplete="off" '+(extra||'')+'>';}
+function area(id,v,rows,extra){return '<textarea id="'+id+'" rows="'+(rows||5)+'" autocomplete="off" '+(extra||'')+'>'+esc(v)+'</textarea>';}
+function radio(name,val,cur,label,sub){return '<label class="pick"><input type="radio" name="'+name+'" value="'+esc(val)+'"'+(String(cur)===String(val)?' checked':'')+'><span><strong>'+label+'</strong>'+(sub?'<br>'+sub:'')+'</span></label>';}
+function nav(d,next,label){return '<p class="err" id="err" role="alert"></p><div class="btns"><button class="btn" data-act="'+next+'">'+label+'</button>'+(d.step>1?'<button class="btn ghost" data-act="back">Back</button>':'')+'</div>';}
+function setup(){
+  var d=draft();if(!d){d=blank('norm');put(K_DRAFT,d);}
+  var h='';
+  if(d.step===1){
+    h=stepHead(d,1,'What are you setting up?')+'<fieldset><legend>Kind of task</legend>'+radio('type','norm',d.type,'Norming','Everyone reads the same pieces. You compare scores and agree.')+radio('type','score',d.type,'Scoring','Readers share out the work and record real scores.')+'</fieldset>';
+    h+=field('name','Name of the task','Readers see this. For example: Spring 2027 portfolio norming.',inp('name',d.name,'text','aria-describedby="nameh" maxlength="120"'));
+    h+=nav(d,'next','Next: the rubric');
+  }else if(d.step===2){
+    var S=savedRubrics();
+    h=stepHead(d,2,'Which rubric?')+'<fieldset><legend>Where the rubric comes from</legend>'+radio('rmode','saved',d.rmode,'Use a saved rubric','MassBay rubrics, and any you used before.')+radio('rmode','paste',d.rmode,'Paste a rubric table','Copy the table in Word, Docs or Sheets.')+radio('rmode','type',d.rmode,'Type what gets scored','A short list and a scale.')+'</fieldset>';
+    if(d.rmode==='saved'){h+=field('rkey','Saved rubric','','<select id="rkey">'+S.map(function(x){return '<option value="'+esc(x.k)+'"'+(x.k===d.rkey?' selected':'')+'>'+esc(x.r.title)+(x.past?' (used before)':'')+'</option>';}).join('')+'</select>');}
+    else if(d.rmode==='paste'){
+      h+=field('ptext','Paste the table here','Select the whole table, copy it, then paste. The level names go across the top and what gets scored goes down the side.',area('ptext',d.ptext,5,'aria-describedby="ptexth"'));
+      h+='<div class="btns"><button class="btn ghost" data-act="readtable">Read the table</button></div>';
+    }else{
+      h+=field('tlines','What gets scored','One per line. For a single score, type Overall score.',area('tlines',d.tlines,4,'aria-describedby="tlinesh"'));
+      h+=field('tscale','Scale','','<select id="tscale">'+SCALES.map(function(s){return '<option value="'+esc(s[0])+'"'+(s[0]===d.tscale?' selected':'')+'>'+esc(s[1])+'</option>';}).join('')+'<option value="own"'+(d.tscale==='own'?' selected':'')+'>My own scale</option></select>');
+      if(d.tscale==='own')h+=field('tcustom','Your levels','One per line, a number and a name. For example: 3 Strong.',area('tcustom',d.tcustom,5,'aria-describedby="tcustomh"'));
+      h+='<label class="check"><input type="checkbox" id="tna"'+(d.tna?' checked':'')+'><span>Readers can also choose Not applicable</span></label>';
+    }
+    if(d.rmode!=='saved'){h+=field('rubTitle','Name of the rubric','',inp('rubTitle',d.rubTitle));h+=field('rubUrl','Link to the full rubric (optional)','Readers can open it while they score.',inp('rubUrl',d.rubUrl,'url','aria-describedby="rubUrlh" inputmode="url"'));}
+    h+='<div id="rubshow">'+rubShow(d)+'</div>'+nav(d,'next','Next: the student work');
+  }else if(d.step===3){
+    var w=CT.parseWork(d.work),r=draftRubric(d),sig=r?CT.rubSig(r):'',past=pastAnchors(sig);
+    h=stepHead(d,3,'Which student work?')+'<p class="note">The work itself stays in your Drive or Blackboard. Use ID codes here. Don\u2019t put in student names or writing.</p>';
+    h+=field('work','ID codes','One per line, or a range such as A-1 to A-20. You can add a link after a code.',area('work',d.work,7,'aria-describedby="workh"'));
+    h+='<div id="workshow">'+workShow(w)+'</div>';
+    h+=field('folder','Link to the folder with the work (optional)','Share the folder with your readers first. They open it from the task.',inp('folder',d.folder,'url','aria-describedby="folderh" inputmode="url"'));
+    h+='<details'+(d.known?' open':'')+'><summary>Add known scores, also called anchors (optional)</summary><p>Have pieces that already have agreed scores? Every reader will read them without being told, and you will see how close each reader came.</p>';
+    if(past.length)h+=field('pastsel','From one of your past tasks with this rubric','','<select id="pastsel">'+past.map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+' ('+plural(p.n,'piece')+')</option>';}).join('')+'</select>')+'<div class="btns"><button class="btn ghost" data-act="pullanchors">Add these pieces and scores</button></div>';
+    h+=field('known','Known scores','One piece per line: '+(r?esc('A-1: '+r.lines.map(function(_,i){return r.levels[Math.min(i%2,r.levels.length-1)].v;}).join(', ')):'A-1: 3, 4, 2')+(r&&r.lines.length>1?'. Give the scores in rubric order: '+esc(r.lines.map(function(l){return l.n;}).join(', ')):'')+'.',area('known',d.known,4,'aria-describedby="knownh"'))+'</details>';
+    h+=nav(d,'next','Next: the readers');
+  }else{
+    var r4=draftRubric(d),pl=isPlacement(r4);
+    h=stepHead(d,4,'Who is reading?')+field('readers','Readers','One name per line. Initials or numbers work too. Everyone who opens the link sees this list.',area('readers',d.readers,6,'aria-describedby="readersh"'));
+    h+=field('email','Email address where scores should come','Yours, most likely. Readers get a button that opens an email to this address.',inp('email',d.email,'email','aria-describedby="emailh" inputmode="email"'));
+    if(d.type==='score'){
+      h+=field('per','How many readers for each piece?','','<select id="per">'+[['1','One reader'],['2','Two readers'],['3','Three readers'],['0','Every reader reads every piece']].map(function(x){return '<option value="'+x[0]+'"'+(d.per===x[0]?' selected':'')+'>'+x[1]+'</option>';}).join('')+'</select>');
+      var sp=d.split||(pl?'name':'2'),fi=d.fin||(pl?'settle':'avg'),SP={name:pl?'Different level names, EN101X or EN101':'Different level names','2':'Two or more points apart','1':'Any difference',never:'Never'},FI={settle:'I set the final score',avg:'Report the average'};
+      h+='<details><summary>Rules for when readers differ</summary><p>Set to: third reader for &ldquo;'+esc(SP[sp])+'&rdquo;. '+(fi==='avg'?'For smaller gaps, the app reports the average.':'For anything still unsettled, you set the final score.')+'</p>';
+      h+=field('split','When does a piece need a third reader?','','<select id="split">'+['name','2','1','never'].map(function(x){return '<option value="'+x+'"'+(sp===x?' selected':'')+'>'+esc(SP[x])+'</option>';}).join('')+'</select>');
+      h+=field('fin','When readers are close but not the same','','<select id="fin">'+['settle','avg'].map(function(x){return '<option value="'+x+'"'+(fi===x?' selected':'')+'>'+FI[x]+'</option>';}).join('')+'</select>')+'</details>';
+    }
+    h+='<div id="share">'+shareShow(d)+'</div>';
+    h+=field('due','Finish by (optional)','',inp('due',d.due,'date'));
+    h+=field('note','Note to readers (optional)','',area('note',d.note,3));
+    h+='<div id="skips">'+skipShow(d)+'</div>';
+    h+=nav(d,'make','Make the reader link');
+  }
+  draw('Setup, step '+d.step,h);
+}
+function rubShow(d){
+  var r=draftRubric(d);if(!r)return '';
+  var h='<section class="card"><h2>Check the rubric</h2><p>'+plural(r.lines.length,'line')+' to score, '+r.levels.length+' levels'+(r.na?', plus Not applicable':'')+'.</p>';
+  if(d.rmode==='paste'&&d.prub&&d.prub.guessed)h+='<p class="warn">The table had no clear numbers, so I numbered the levels. Check them.</p>';
+  if(d.rmode==='paste'){
+    h+='<fieldset><legend>Levels, highest first</legend>'+r.levels.map(function(l,i){return '<div class="pair"><div><label for="lv'+i+'">Number '+(i+1)+'</label><input id="lv'+i+'" data-lv="'+i+'" value="'+esc(l.v)+'" inputmode="decimal"></div><div><label for="ln'+i+'">Name '+(i+1)+'</label><input id="ln'+i+'" data-ln="'+i+'" value="'+esc(l.n)+'"></div></div>';}).join('')+'<label class="check"><input type="checkbox" id="pna"'+(r.na?' checked':'')+'><span>Readers can also choose Not applicable</span></label></fieldset>';
+    h+='<fieldset><legend>What gets scored</legend>'+r.lines.map(function(l,i){return '<div class="linerow"><label for="rl'+i+'">Line '+(i+1)+'</label><input id="rl'+i+'" data-rl="'+i+'" value="'+esc(l.n)+'"><button class="btn ghost" data-act="dropline" data-i="'+i+'" aria-label="Remove line '+(i+1)+', '+esc(l.n)+'">Remove</button></div>';}).join('')+'</fieldset>';
+  }else h+='<ul>'+r.lines.map(function(l){return '<li>'+esc(l.n)+'</li>';}).join('')+'</ul><p>Levels: '+r.levels.map(function(l){return esc((l.v+' '+l.n).trim());}).join('; ')+'.</p>';
+  if(r.lines.some(function(l){return l.d;}))h+='<details><summary>Read the full descriptions</summary>'+rubFull(r)+'</details>';
+  return h+'</section>';
+}
+function rubFull(r){return r.lines.map(function(l){return '<h3>'+esc(l.n)+'</h3>'+(l.d?'<dl>'+r.levels.map(function(v,i){return l.d[i]?'<dt>'+esc((v.v+' '+v.n).trim())+'</dt><dd>'+para(l.d[i])+'</dd>':'';}).join('')+'</dl>':'<p>No descriptions.</p>');}).join('');}
+function workShow(w){
+  if(!w.work.length)return '';var ids=w.work.map(function(x){return x.id;}),h='<p><strong>'+plural(ids.length,'piece')+':</strong> '+esc(ids.length>14?ids.slice(0,8).join(', ')+' and on to '+ids[ids.length-1]:ids.join(', '))+'.'+(w.work.some(function(x){return x.url;})?' '+plural(w.work.filter(function(x){return x.url;}).length,'link')+' found.':'')+'</p>';
+  if(w.dup.length)h+='<p>Listed twice, kept once: '+esc(w.dup.slice(0,8).join(', '))+'.</p>';
+  if(w.warn.length)h+='<div class="warn"><p><strong>These look like student names or ID numbers:</strong> '+esc(w.warn.slice(0,5).join(', '))+(w.warn.length>5?' and '+(w.warn.length-5)+' more':'')+'. They can\u2019t go to readers or into this app.</p><button class="btn" data-act="codes">Replace them with codes and save me the key</button></div>';
+  return h;
+}
+function shareShow(d){
+  var n=draftReaders(d),w=CT.parseWork(d.work).work,kn=0;if(!n.length||!w.length)return '';
+  if(d.type==='norm'||d.per==='0')return '<p class="note">'+plural(n.length,'reader')+', each reading all '+w.length+' pieces.</p>';
+  var r=draftRubric(d);if(r)kn=Object.keys(CT.parseKnown(d.known,r).known).length;var live=w.length-kn,tot=live*(+d.per),a=Math.floor(tot/n.length),b=Math.ceil(tot/n.length);
+  if(n.length<+d.per)return '<p class="warn">You need at least '+d.per+' readers for this.</p>';
+  return '<p class="note">'+plural(n.length,'reader')+', about '+(a===b?a:a+' or '+b)+' pieces each'+(kn?', plus '+plural(kn,'piece')+' with known scores':'')+'.</p>';
+}
+function skipShow(d){
+  var names=draftReaders(d);if(!names.length||d.type!=='score')return '';
+  return '<details'+(Object.keys(d.skip||{}).some(function(k){return d.skip[k];})?' open':'')+'><summary>Keep readers away from their own students (optional)</summary><p>Type the codes a reader should not get, such as A-4, A-9. A letter alone, such as B, covers every code that starts with it.</p>'+names.map(function(n,i){return field('skip'+i,esc(n)+' should not read','',inp('skip'+i,(d.skip||{})[n]||'','text','data-skip="'+esc(n)+'"'));}).join('')+'</details>';
+}
+function pastAnchors(sig){var T=tasks(),o=[];Object.keys(T).forEach(function(id){var t=T[id];if(t.sample||CT.rubSig(t.rub)!==sig)return;var n=anchorsOf(t).length;if(n)o.push({id:id,name:t.name,n:n});});return o;}
+function anchorsOf(t){var a=CT.analyse(t),o=[];a.items.forEach(function(it){var ok=it.fin.every(function(f){return f.v!=null&&(f.how==='set'||(f.how==='match'&&it.rd.length>1));});if(ok&&(t.type==='norm'||it.fin.some(function(f){return f.how==='set';})||t.work[it.i].chk))o.push({id:it.id,url:t.work[it.i].url||'',v:it.fin.map(function(f){return f.v;})});});return o;}
+function pull(){ // read the form into the draft
+  var d=draft();if(!d)return null;var g=function(id){var e=$(id);return e?e.value:undefined;};
+  ['name','ptext','tlines','tscale','tcustom','rubTitle','rubUrl','work','folder','known','readers','per','split','fin','email','due','note','rkey'].forEach(function(k){var v=g(k);if(v!==undefined)d[k]=v;});
+  var q=document.querySelector('input[name=type]:checked');if(q){if(q.value!==d.type&&!d.touchedRub)d.rkey=q.value==='score'?'placement':'reading';d.type=q.value;}
+  q=document.querySelector('input[name=rmode]:checked');if(q)d.rmode=q.value;if($('tna'))d.tna=$('tna').checked;
+  if($('rkey'))d.touchedRub=1;
+  document.querySelectorAll('[data-skip]').forEach(function(e){d.skip=d.skip||{};d.skip[e.getAttribute('data-skip')]=e.value;});
+  if(d.prub){document.querySelectorAll('[data-lv]').forEach(function(e){d.prub.levels[+e.dataset.lv].v=e.value.trim();});document.querySelectorAll('[data-ln]').forEach(function(e){d.prub.levels[+e.dataset.ln].n=e.value.trim();});document.querySelectorAll('[data-rl]').forEach(function(e){if(d.prub.lines[+e.dataset.rl])d.prub.lines[+e.dataset.rl].n=e.value.trim();});if($('pna'))d.prub.na=$('pna').checked;}
+  put(K_DRAFT,d);return d;
+}
+function fail(msg,id){var e=$('err');e.textContent=msg;var f=id&&$(id);if(f){f.setAttribute('aria-invalid','true');f.focus();}else e.scrollIntoView&&e.scrollIntoView({block:'center'});return false;}
+function check(d){
+  if(d.step===1){if(!d.name.trim())return fail('Give the task a name.','name');return true;}
+  if(d.step===2){if(d.rmode==='paste'&&!d.prub){if(d.ptext.trim()&&readTable(d))d=draft();else return fail('Paste the rubric table first.','ptext');redraw(setup);return fail('Check the rubric, then press Next.','lv0');}
+    var r=draftRubric(d);if(!r)return fail(d.rmode==='type'?'List at least one thing to score, and at least two levels.':'Pick a rubric.',d.rmode==='type'?'tlines':'rkey');
+    var vs=r.levels.map(function(l){return l.v;});if(vs.some(function(v){return !v;})||new Set(vs).size<vs.length)return fail('Each level needs its own number.','lv0');if(r.lines.some(function(l){return !l.n;}))return fail('Each line needs a name, or remove it.');if(r.levels.length>12)return fail('Use 12 levels or fewer.');
+    if(d.rubUrl&&d.rmode!=='saved'&&!CT.safeUrl(d.rubUrl))return fail('That rubric link does not look right. It should start with https://.','rubUrl');return true;}
+  if(d.step===3){var w=CT.parseWork(d.work);if(!w.work.length)return fail('List at least one ID code.','work');if(w.warn.length)return fail('Replace the student names or ID numbers with codes first.','work');if(d.folder&&!CT.safeUrl(d.folder))return fail('That folder link does not look right. It should start with https://.','folder');
+    var k=CT.parseKnown(d.known,draftRubric(d));if(k.bad.length)return fail('I could not read this known score: '+k.bad[0]+'. It needs a code, a colon, and one score for each rubric line.','known');
+    var ids=w.work.map(function(x){return x.id.toLowerCase();}),miss=Object.keys(k.known).filter(function(x){return ids.indexOf(x.toLowerCase())<0;});if(miss.length)return fail('Known score for '+miss[0]+', but that code is not in your list.','known');return true;}
+  var n=draftReaders(d);if(!n.length)return fail('Add at least one reader.','readers');if(d.type==='score'&&+d.per>n.length)return fail('You need at least '+d.per+' readers, or fewer readers for each piece.','readers');
+  if(d.email&&!CT.safeMail(d.email))return fail('That email address does not look right.','email');return true;
+}
+function readTable(d,rows){
+  try{var r=CT.rowsToRubric(rows||CT.textToRows(d.ptext));d.prub=r;put(K_DRAFT,d);return true;}catch(e){return false;}
+}
+function make(){
+  var d=pull();if(!check(d))return;var r=CT.clone(draftRubric(d)),w=CT.parseWork(d.work).work,names=draftReaders(d),k=CT.parseKnown(d.known,r).known,known={};
+  Object.keys(k).forEach(function(id){var i=w.findIndex(function(x){return x.id.toLowerCase()===id.toLowerCase();});if(i>=0){known[i]=k[id];if(d.type==='score')w[i].chk=1;}});
+  var pl=isPlacement(r),t={v:1,id:CT.rid(8),type:d.type,name:d.name.trim(),due:d.due||'',note:d.note.trim(),email:CT.safeMail(d.email),made:Date.now(),rub:r,work:w,folder:CT.safeUrl(d.folder),readers:names.map(function(n){return{n:n};}),per:d.type==='norm'?0:+d.per,split:d.split||(pl?'name':'2'),fin:d.fin||(pl?'settle':'avg'),skip:{},known:known,agreed:{},got:{},rev:1};
+  names.forEach(function(n,i){if(d.type==='score'&&d.skip&&d.skip[n])t.skip[i]=d.skip[n];});
+  var a=CT.assign(t);t.asg=a.asg;if(a.short.length)return fail('Not enough readers can take '+a.short.slice(0,4).join(', ')+'. Loosen who should not read what.');
+  if(t.email)setOne('email',t.email);saveTask(t);put(K_DRAFT,null);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}
+  go('task/'+t.id+'/send');setTimeout(function(){say('The task is ready. Next, send it to your readers.');},300);
+}
+
+/* ================= COORDINATOR: ONE TASK ================= */
+var TABS=[['send','Send'],['scores','Scores in'],['results','Results'],['save','Save']];
+function taskHead(t,tab){
+  var a=CT.analyse(t),h='<p class="step">'+typeWord(t)+(t.sample?', sample data':'')+(t.done?', finished':'')+'</p><h1>'+esc(t.name)+'</h1>';
+  h+='<nav class="tabs" aria-label="This task">'+TABS.map(function(x){return '<a href="#task/'+t.id+'/'+x[0]+'"'+(x[0]===tab?' aria-current="page"':'')+'>'+x[1]+'</a>';}).join('')+'</nav>';
+  if(t.sample)h+='<p class="warn">This is a sample. The scores are made up, and no student work stands behind it.</p>';
+  return {h:h,a:a};
+}
+async function taskView(id,tab){
+  var t=task(id);if(!t){draw('Not found','<h1>That task isn\u2019t in this browser</h1><p>Tasks stay in the browser where you set them up. If you saved an archive file, open it here.</p>'+openFile());return;}
+  if(tab==='send')return sendTab(t);if(tab==='results')return resultsTab(t);if(tab==='save')return saveTab(t);return scoresTab(t);
+}
+function openFile(){return '<div class="btns"><label class="btn file" for="anyfile">Open a Confluence file<input type="file" id="anyfile" accept=".json,application/json,text/plain"></label><a class="btn ghost" href="#home">Home</a></div>';}
+async function inviteOf(t){
+  var link=base()+'#t='+await CT.pack(CT.toPublic(t)),long=link.length>CT.LINK_MAX,brief=null;
+  if(long&&!t.rub.key&&t.rub.lines.some(function(l){return l.d;})){brief=base()+'#t='+await CT.pack(CT.toPublic(t,{brief:1}));if(brief.length>CT.LINK_MAX)brief=null;}
+  return {link:link,long:long,brief:brief};
+}
+function inviteText(t,link,asFile){
+  var due=dueText(t.due),L=['You\u2019re reading for: '+t.name+(due?'. Please finish by '+due+'.':'.'),''];
+  if(asFile)L.push('1. Save the attached task file.','2. Open '+base()+' and press Open a Confluence file. Choose the task file.','3. Tap your name and score one piece at a time.');
+  else L.push('1. Open this link: '+link,'2. Tap your name.','3. Score one piece at a time.');
+  L.push('4. At the end, press Email my scores, then press Send in your email.','','You don\u2019t need an account. Stay in the same browser until you finish, because your scores are kept there.');
+  if(t.type==='norm')L.push('Please score on your own before we talk.');return L.join('\n');
+}
+async function sendTab(t){
+  var x=taskHead(t,'send'),v=await inviteOf(t),h=x.h,useFile=v.long&&!t.sendBrief,link=t.sendBrief&&v.brief?v.brief:v.link;if(t.sendBrief&&!v.brief)useFile=v.long;
+  if(t.resend)h+='<p class="warn"><strong>The task changed, so send the link again.</strong> '+esc(t.resend)+' Scores already in are safe.</p>';
+  h+='<h2>Send the task to your readers</h2>';
+  if(useFile){
+    h+='<p>With everything in it, this link is too long for some email programs, so send it as a file.</p><ol class="steps"><li><button class="btn" data-act="taskfile">Save the task file</button></li><li><button class="btn" data-act="copyinvitefile">Copy the message</button></li><li>Paste the message into one email to all your readers, and attach the file.</li></ol>';
+    if(v.brief)h+='<p>Or send a short link instead. Readers see the level names but not the full descriptions'+(t.rub.url?', and can open the full rubric from your link':'')+'.</p><div class="btns"><button class="btn ghost" data-act="brief">Use a short link</button></div>';
+  }else{
+    h+='<p>One message goes to everyone. The link opens the task, and each reader taps their own name.</p><div class="btns"><button class="btn" data-act="copyinvite">Copy the message with the link</button><a class="btn ghost" href="'+esc('mailto:?subject='+encodeURIComponent(t.name)+'&body='+encodeURIComponent(inviteText(t,link).replace(/\n/g,'\r\n')))+'">Start an email with it</a></div>';
+    h+='<details><summary>Read the message first</summary><pre class="msg" tabindex="0">'+esc(inviteText(t,link))+'</pre></details>';
+  }
+  if(!t.email)h+='<p class="warn">You left out an email address, so readers will need to copy their scores and send them to you themselves.</p>';
+  h+='<h2>See it as a reader</h2><div class="btns"><a class="btn ghost" href="#read/'+t.id+'">Open the reader\u2019s view</a></div>';
+  h+='<h2>Who reads what</h2>'+(t.type==='norm'||!t.per?'<p>Everyone reads all '+plural(t.work.length,'piece')+'.</p>':'<ul class="plain">'+t.readers.map(function(r,i){var p=CT.piecesFor(t,i);return '<li><details><summary>'+esc(r.n)+': '+plural(p.length,'piece')+'</summary><p>'+esc(p.map(function(j){return t.work[j].id;}).join(', ')||'None yet')+'</p></details></li>';}).join('')+'</ul>');
+  h+='<details><summary>Add a reader who joined late</summary>'+field('newreader','New reader\u2019s name','',inp('newreader',''))+'<div class="btns"><button class="btn ghost" data-act="addreader">Add this reader</button></div>'+(t.type==='score'&&t.per?'<p>A new reader starts with no pieces. They pick up third reads, and pieces you hand over from someone else in Scores in.</p>':'')+'</details><div id="copyfall"></div>';
+  draw(t.name+', Send',h);
+}
+function scoresTab(t){
+  var x=taskHead(t,'scores'),a=x.a,h=x.h;
+  h+='<h2>'+(a.readersIn===a.readersDue&&a.readersDue?'Every reader is done':a.readersIn+' of '+a.readersDue+' readers '+isAre(a)+' done')+'</h2>';
+  h+='<p>When a reader\u2019s email comes, open the link in it on this device. Their scores land here by themselves.</p>';
+  if(a.readersAny)h+='<div class="btns"><a class="btn" href="#task/'+t.id+'/results">See the results</a></div>';
+  h+='<ul class="plain rows">'+t.readers.map(function(r,i){var p=CT.piecesFor(t,i),g=t.got[i],dn=p.filter(function(j){return g&&g.s[j];}).length,left=p.length-dn;
+    return '<li class="row"><strong>'+esc(r.n)+'</strong><span>'+(!p.length?'No pieces to read yet':left===0?'Done, '+plural(dn,'piece'):g?dn+' of '+p.length+' pieces in':'Nothing in yet, '+plural(p.length,'piece')+' to read')+(g&&g.last?'. Last sent '+day(g.last):'')+'</span>'+(left?'<div class="btns"><button class="btn ghost" data-act="enter" data-r="'+i+'">Enter '+esc(r.n)+'\u2019s scores here</button>'+(t.type==='score'&&t.per&&t.readers.length>1?'<button class="btn ghost" data-act="handover" data-r="'+i+'">Give '+esc(r.n)+'\u2019s unread pieces to others</button>':'')+'</div>':'')+'</li>';}).join('')+'</ul>';
+  h+='<h2>If a link won\u2019t open</h2>'+field('pastemail','Paste the reader\u2019s email here','You can paste several emails at once.',area('pastemail','',4,'aria-describedby="pastemailh"'))+'<div class="btns"><button class="btn ghost" data-act="pastescores">Add the scores I pasted</button><label class="btn ghost file" for="anyfile">Open a scores file<input type="file" id="anyfile" multiple accept=".json,application/json,text/plain"></label></div>';
+  draw(t.name+', Scores in',h);
+}
+function who(t,r){return sets().names?t.readers[r].n:'Reader '+(r+1);}
+function lv(t,v){return v==='x'?'N/A':t.rub.levels[v].v;}
+function headline(t,a){
+  if(!a.readersAny)return 'No scores are in yet.';
+  var s=a.readersIn+' of '+a.readersDue+' readers '+isAre(a)+' done. ';if(a.pairs)s+='When two readers scored the same thing, they matched '+pct(a.exact)+' of the time and were within one level '+pct(a.within)+' of the time.';else s+='No piece has two readings yet, so there is nothing to compare.';return s;
+}
+function pieceCard(t,it,hl){
+  var norm=t.type==='norm',h='<section class="card"><'+hl+'>'+esc(it.id)+(t.work[it.i].url?' <a class="open" href="'+esc(t.work[it.i].url)+'" target="_blank" rel="noopener noreferrer">Open the work</a>':'')+'</'+hl+'>';
+  var same=[],ds=t.rub.lines.map(function(l,k){var f=it.fin[k],id='f'+it.i+'_'+k;
+    var x='<div class="lineres"><p><strong>'+esc(l.n)+'</strong><br>'+(it.rd.length?it.rd.map(function(x){return esc(who(t,x.r))+': <b class="num">'+esc(lv(t,x.a[k]))+'</b>';}).join(', '):'No readings yet')+(t.known&&t.known[it.i]?'. Known score: <b class="num">'+esc(lv(t,t.known[it.i][k]))+'</b>':'')+'</p>';
+    x+='<label for="'+id+'">'+(norm?'Agreed score':'Final score')+' for '+esc(l.n)+'<span class="sr">, '+esc(it.id)+'</span></label><select id="'+id+'" data-agree="'+it.i+'_'+k+'"><option value="">'+(f.how==='set'?'Clear what I set':norm&&f.how==='open'?'Not agreed yet':esc(CT.HOW[f.how])+(CT.finalText(t,f)?': '+esc(CT.finalText(t,f)):''))+'</option>'+t.rub.levels.map(function(z,i){return '<option value="'+i+'"'+(f.how==='set'&&f.v===i?' selected':'')+'>'+esc((z.v+' '+z.n).trim())+'</option>';}).join('')+(t.rub.na?'<option value="x"'+(f.how==='set'&&f.v==='x'?' selected':'')+'>Not applicable</option>':'')+'</select></div>';
+    if(t.rub.lines.length>1&&it.diff&&CT.spread(f.vals)===0&&f.how!=='set'&&f.vals.length>1){same.push(x);return '';}return x;});
+  h+=ds.join('');
+  if(same.length)h+='<details><summary>'+plural(same.length,'line')+' where readers match</summary>'+same.join('')+'</details>';
+  var notes=it.rd.filter(function(x){return x.o;});if(notes.length)h+='<details><summary>'+plural(notes.length,'note')+' from readers</summary><ul>'+notes.map(function(x){return '<li>'+esc(who(t,x.r))+': '+para(x.o)+'</li>';}).join('')+'</ul></details>';
+  return h+'</section>';
+}
+function resultsTab(t){
+  var x=taskHead(t,'results'),a=x.a,h=x.h,norm=t.type==='norm';
+  h+='<p class="lead">'+headline(t,a)+'</p><label class="check"><input type="checkbox" id="shownames"'+(sets().names?' checked':'')+'><span>Show reader names (leave off when you share your screen)</span></label>';
+  if(a.readersAny){
+    if(norm){
+      var open=a.items.filter(function(it){return it.fin.some(function(f){return f.v==null;});}).length;
+      h+='<h2>Discuss first</h2>';
+      if(!a.talk.length)h+='<p>'+(a.pairs?'Readers gave the same scores on everything they both read.':'Nothing to compare yet.')+'</p>';
+      else h+='<p>'+plural(a.talk.length,'piece')+' with different scores, widest gap first. After you talk, record the score you agreed on. '+(open?plural(open,'piece')+' still '+(open===1?'needs':'need')+' an agreed score.':'Every piece now has an agreed score.')+'</p>'+a.talk.map(function(it){return pieceCard(t,it,'h3');}).join('');
+      var rest=a.items.filter(function(it){return a.talk.indexOf(it)<0;});if(rest.length)h+='<details><summary>'+plural(rest.length,'other piece')+'</summary>'+rest.map(function(it){return pieceCard(t,it,'h3');}).join('')+'</details>';
+      var an=anchorsOf(t).length;if(an&&!t.sample)h+='<p class="note">'+plural(an,'piece')+' now '+(an===1?'has':'have')+' an agreed score. Next time you set up a task with this rubric, you can add '+(an===1?'it':'them')+' as known scores.</p>';
+    }else{
+      if(a.need.length)h+='<h2>'+plural(a.need.length,'piece')+' '+(a.need.length===1?'needs':'need')+' a third read</h2><p>'+esc(a.need.map(function(i){return i.id;}).join(', '))+'. The app picks readers who haven\u2019t seen these pieces and have the least to do. They won\u2019t see the first two scores.</p><div class="btns"><button class="btn" data-act="third">Assign the third reads</button></div>';
+      if(a.call.length)h+='<h2>'+plural(a.call.length,'piece')+' '+(a.call.length===1?'needs':'need')+' your call</h2><p>These readers didn\u2019t agree, and no more reads are due. You set the final score.</p>'+a.call.map(function(it){return pieceCard(t,it,'h3');}).join('');
+      if(!a.need.length&&!a.call.length)h+='<h2>'+(a.wait?plural(a.wait,'piece')+' still being read':'Every piece has a final score')+'</h2>';
+      else if(a.wait)h+='<p>'+plural(a.wait,'piece')+' '+(a.wait===1?'is':'are')+' still being read.</p>';
+      h+='<h2>Final scores so far</h2>'+CT.levelSpread(t,a).map(function(s){return '<div class="tw"><table><caption>'+esc(s.line)+'</caption><thead><tr><th scope="col">Level</th><th scope="col">Pieces</th><th scope="col">Share</th></tr></thead><tbody>'+s.rows.map(function(z){var p=s.n?z.c/s.n:0;return '<tr><th scope="row">'+esc(z.label)+'</th><td>'+z.c+'</td><td><span class="bar" style="width:'+Math.round(p*100)+'%" aria-hidden="true"></span>'+pct(p)+'</td></tr>';}).join('')+(t.rub.na?'<tr><th scope="row">Not applicable</th><td>'+s.na+'</td><td>'+pct(s.n?s.na/s.n:0)+'</td></tr>':'')+'</tbody></table></div>'+(s.other?'<p>'+plural(s.other,'more piece')+' landed between levels, so '+(s.other===1?'it is':'they are')+' in the spreadsheet and not in this table.</p>':'');}).join('');
+      h+='<details><summary>Every piece</summary>'+a.items.map(function(it){return pieceCard(t,it,'h3');}).join('')+'</details>';
+    }
+    h+='<details><summary>More about how readers agreed</summary><div class="tw"><table><caption>Pairs of readers who scored the same piece</caption><thead><tr><th scope="col">Rubric line</th><th scope="col">Same score</th><th scope="col">Within one level</th></tr></thead><tbody>'+a.lines.map(function(l,k){return '<tr><th scope="row">'+esc(t.rub.lines[k].n)+'</th><td>'+(l.n?l.ex+' of '+l.n+', '+pct(l.ex/l.n):'None yet')+'</td><td>'+(l.n?l.w1+' of '+l.n+', '+pct(l.w1/l.n):'None yet')+'</td></tr>';}).join('')+'</tbody></table></div>'+(a.ac!=null?'<p>Agreement beyond chance (Gwet\u2019s AC1, averaged over the rubric lines): <strong>'+(Math.round(a.ac*100)/100).toFixed(2)+'</strong>. 1 is perfect, and 0 is what chance would give.</p>':'')+'</details>';
+    var ak=CT.againstKnown(t);if(ak.length)h+='<details><summary>Readers against the known scores</summary><ul>'+ak.map(function(z){return '<li>'+esc(who(t,z.r))+': matched '+z.ex+' of '+z.n+(z.lean!=null?'. On average '+(Math.abs(z.lean)<0.05?'level with the known scores':Math.abs(z.lean).toFixed(1)+(z.lean>0?' above':' below')):'')+'.</li>';}).join('')+'</ul><p>A few pieces can\u2019t say much about a reader. Use this to start a conversation.</p></details>';
+  }
+  draw(t.name+', Results',h);
+}
+function summaryText(t){
+  var a=CT.analyse(t),L=[t.name+(t.sample?' (sample data, not real scores)':''),typeWord(t)+', '+plural(t.work.length,'piece')+', '+plural(t.readers.length,'reader')+'. Rubric: '+t.rub.title+'.','As of '+day(Date.now())+'.','',headline(t,a),''];
+  if(t.type==='norm'){L.push('Discussed, widest gap first:');a.talk.forEach(function(it){L.push('- '+it.id+': '+t.rub.lines.map(function(l,k){return l.n+' '+it.rd.map(function(x){return lv(t,x.a[k]);}).join(', ')+(it.fin[k].v!=null?' (agreed '+lv(t,it.fin[k].v)+')':'');}).join('; '));});if(!a.talk.length)L.push('- Nothing to discuss yet.');}
+  else{CT.levelSpread(t,a).forEach(function(s){L.push(s.line+':');s.rows.forEach(function(z){L.push('- '+z.label+': '+z.c+' ('+pct(s.n?z.c/s.n:0)+')');});if(t.rub.na)L.push('- Not applicable: '+s.na);if(s.other)L.push('- Between levels: '+s.other);});if(a.need.length)L.push('','Needs a third read: '+a.need.map(function(i){return i.id;}).join(', '));if(a.call.length)L.push('','Needs the coordinator\u2019s call: '+a.call.map(function(i){return i.id;}).join(', '));}
+  return L.join('\n');
+}
+function saveTab(t){
+  var x=taskHead(t,'save'),h=x.h;
+  h+='<h2>Take the results with you</h2><div class="btns col"><button class="btn" data-act="csv">Save the spreadsheet</button><button class="btn" data-act="copysummary">Copy a short summary</button></div><label class="check"><input type="checkbox" id="csvnames"'+(sets().csvnames?' checked':'')+'><span>Put reader names in the spreadsheet</span></label><p>The spreadsheet opens in Google Sheets or Excel.</p>';
+  h+='<h2>Keep this task safe</h2><p>Your tasks live in this browser, and a browser can clear them, Safari after about a week away. Save an archive file after each session and keep it in Drive. It brings back every task, on any device.</p><div class="btns"><button class="btn" data-act="archive">Save the archive file</button></div>'+(sets().arch?'<p>Last saved '+day(sets().arch)+'.</p>':'<p>Not saved yet.</p>');
+  h+='<h2>Use this setup again</h2><div class="btns"><button class="btn ghost" data-act="again">Start a new task from this one</button></div>';
+  h+='<h2>Close it</h2><div class="btns"><button class="btn ghost" data-act="done">'+(t.done?'Open this task again':'Mark this task finished')+'</button><button class="btn ghost" data-act="askdel">Delete this task</button></div><div id="del"></div><div id="copyfall"></div>';
+  draw(t.name+', Save',h);
+}
+
+/* ================= READER ================= */
+function rec(id){var r=readRec(id),t=task(id);if(t&&(!r||r.self||(r.task.rev||1)<t.rev)){var pub=CT.fromPublic(CT.toPublic(t),RUBRICS);if(!r)r={self:1,me:null,by:{}};r.task=pub;saveRead(id,r);}return r;}
+function mine(r){return r.by[r.me]||(r.by[r.me]={s:{},o:{},sent:0,dirty:0});}
+function full(r,i){var a=mine(r).s[i];return !!a&&a.length===r.task.rub.lines.length&&a.every(function(v){return v!=null;});}
+function readerView(id,arg){
+  var r=rec(id);if(!r){draw('Not found','<h1>That task isn\u2019t in this browser</h1><p>Open the link in your coordinator\u2019s email again. If you started somewhere else, go back to that device and browser. Your scores are there.</p>'+openFile());return;}
+  var t=r.task;if(arg==='who'||r.me==null||!t.readers[r.me])return readerPick(id,r);
+  if(arg==='send')return readerSend(id,r);var m=/^p(\d+)$/.exec(arg||'');if(m&&CT.piecesFor(t,r.me).indexOf(+m[1])>=0)return readerPiece(id,r,+m[1]);return readerList(id,r);
+}
+function readerPick(id,r){
+  var t=r.task;draw(t.name,'<p class="step">'+typeWord(t)+(t.sample?', sample data':'')+'</p><h1>'+esc(t.name)+'</h1><p class="lead">'+(t.type==='norm'?'Everyone reads the same pieces, on their own first. Then you compare.':'You\u2019ll score a share of the work.')+'</p><h2>Tap your name</h2><div class="stack">'+t.readers.map(function(x,i){return '<button class="btn big" data-act="iam" data-id="'+id+'" data-r="'+i+'">'+esc(x.n)+'</button>';}).join('')+'</div><p>Not here? Ask your coordinator to add you.</p>');
+}
+function readerList(id,r){
+  var t=r.task,p=CT.piecesFor(t,r.me),dn=p.filter(function(i){return full(r,i);}).length,next=p.filter(function(i){return !full(r,i);})[0],m=mine(r),h='<p class="step">'+typeWord(t)+(t.sample?', sample data':'')+'</p><h1>'+esc(t.name)+'</h1><p>You are reading as <strong>'+esc(t.readers[r.me].n)+'</strong>. <a href="#read/'+id+'/who">Change</a></p>';
+  if(t.due)h+='<p>Please finish by <strong>'+dueText(t.due)+'</strong>.</p>';if(t.note)h+='<p class="note">'+para(t.note)+'</p>';
+  if(!p.length){h+='<p class="lead">You have nothing to read yet. Your coordinator will send the link again if that changes.</p>';draw(t.name,h);return;}
+  h+='<p class="lead">'+dn+' of '+plural(p.length,'piece')+' scored.</p><div class="btns col">';
+  if(next!=null)h+='<a class="btn big" href="#read/'+id+'/p'+next+'">'+(dn?'Go on with ':'Start with ')+esc(t.work[next].id)+'</a>';
+  if(dn)h+='<a class="btn '+(next!=null?'ghost':'big')+'" href="#read/'+id+'/send">'+(next!=null?'Send what I have so far':m.sent&&!m.dirty?'Send my scores again':'Send my scores')+'</a>';
+  if(t.folder)h+='<a class="btn ghost" href="'+esc(t.folder)+'" target="_blank" rel="noopener noreferrer">Open the folder of student work</a>';
+  h+='</div><h2>Your pieces</h2><ul class="rows">'+p.map(function(i){return '<li><a class="row" href="#read/'+id+'/p'+i+'"><strong>'+esc(t.work[i].id)+'</strong><span>'+(full(r,i)?'Scored: '+m.s[i].map(function(v){return esc(v==='x'?'N/A':t.rub.levels[v].v);}).join(', '):'Not scored yet')+'</span></a></li>';}).join('')+'</ul><p class="small">Your scores save by themselves in this browser. Come back to the same browser to finish.</p>';
+  draw(t.name,h);
+}
+function readerPiece(id,r,i){
+  var t=r.task,p=CT.piecesFor(t,r.me),n=p.indexOf(i),a=mine(r).s[i]||[],short=!!sets().short,has=t.rub.lines.some(function(l){return l.d;}),long=t.rub.lines.some(function(l){return l.d&&l.d.join('').length/l.d.length>420;}),h='<p class="step">Piece '+(n+1)+' of '+p.length+'</p><h1>'+esc(t.work[i].id)+'</h1>';
+  if(t.work[i].url)h+='<div class="btns"><a class="btn ghost" href="'+esc(t.work[i].url)+'" target="_blank" rel="noopener noreferrer">Open '+esc(t.work[i].id)+'</a></div>';
+  else if(t.folder)h+='<div class="btns"><a class="btn ghost" href="'+esc(t.folder)+'" target="_blank" rel="noopener noreferrer">Open the folder and find '+esc(t.work[i].id)+'</a></div>';
+  else h+='<p>Find '+esc(t.work[i].id)+' in the work your coordinator shared.</p>';
+  if(t.rub.url)h+='<p><a href="'+esc(t.rub.url)+'" target="_blank" rel="noopener noreferrer">Open the full rubric</a></p>';
+  if(has&&!long)h+='<label class="check"><input type="checkbox" id="shortdesc"'+(short?' checked':'')+'><span>Hide the descriptions</span></label>';
+  h+='<form id="score" data-id="'+id+'" data-i="'+i+'" novalidate>'+t.rub.lines.map(function(l,k){
+    return '<fieldset id="q'+k+'"><legend>'+esc(l.n)+'</legend>'+(l.def?'<p>'+esc(l.def)+'</p>':'')+t.rub.levels.map(function(v,j){var nm=esc((v.v+' '+v.n).trim()),ds=l.d&&l.d[j],lid='l'+k+'_'+j;return '<label class="pick"><input type="radio" name="k'+k+'" value="'+j+'"'+(a[k]===j?' checked':'')+' aria-labelledby="'+lid+'"'+(ds&&!long&&!short?' aria-describedby="d'+lid+'"':'')+'><span><strong id="'+lid+'">'+nm+'</strong>'+(ds&&!long&&!short?'<br><span id="d'+lid+'">'+para(ds)+'</span>':'')+'</span></label>'+(ds&&long?'<details class="tuck"><summary>What '+nm+' looks like</summary><p>'+para(ds)+'</p></details>':'');}).join('')+(t.rub.na?'<label class="pick"><input type="radio" name="k'+k+'" value="x"'+(a[k]==='x'?' checked':'')+'><span><strong>N/A</strong>, not applicable to the assignment</span></label>':'')+'</fieldset>';}).join('');
+  h+=field('pnote','What made you land there? (optional)','Your coordinator sees this note. Leave out student names.',area('pnote',mine(r).o[i]||'',3,'aria-describedby="pnoteh" maxlength="600"'));
+  h+='<p class="err" id="err" role="alert"></p><div class="btns"><button class="btn" type="submit">'+(p.some(function(z){return z!==i&&!full(r,z);})?'Save and go to the next piece':'Save and finish')+'</button><a class="btn ghost" href="#read/'+id+'">Back to my list</a></div></form>';
+  draw(t.work[i].id+', '+t.name,h);
+}
+async function readerSend(id,r){
+  var t=r.task,m=mine(r),p=CT.piecesFor(t,r.me),dn=p.filter(function(i){return full(r,i);}).length,local=task(id),now=Date.now(),me=t.readers[r.me].n;
+  var pay=CT.encScores(t,r.me,m.s,m.o,now),link=base()+'#s='+await CT.pack(pay),long=link.length>CT.LINK_MAX;
+  if(long){var q=CT.encScores(t,r.me,m.s,{},now),l2=base()+'#s='+await CT.pack(q);if(l2.length<=CT.LINK_MAX){link=l2;}}
+  var body='My scores for '+t.name+': '+dn+' of '+plural(p.length,'piece')+', from '+me+'.\n\nOpen this link to add them:\n'+link+'\n';
+  var h='<p class="step">'+esc(t.name)+'</p><h1>Send your scores</h1><p class="lead">'+dn+' of '+plural(p.length,'piece')+' scored, as <strong>'+esc(me)+'</strong>.</p>';
+  if(local){h+='<p>This is the coordinator\u2019s own device, so the scores can go straight in.</p><div class="btns"><button class="btn big" data-act="direct" data-id="'+id+'">Add these scores to the results</button></div><h2>What a reader sees</h2>';}
+  h+='<div class="btns col">'+(t.email?'<a class="btn'+(local?' ghost':' big')+'" id="mailbtn" data-act="mailed" data-id="'+id+'" href="'+esc('mailto:'+t.email+'?subject='+encodeURIComponent('Scores from '+me+': '+t.name)+'&body='+encodeURIComponent(body.replace(/\n/g,'\r\n')))+'">Email my scores</a>':'')+'<button class="btn'+(t.email||local?' ghost':' big')+'" data-act="copyscores" data-id="'+id+'">Copy my scores to paste in an email</button><button class="btn ghost" data-act="scorefile" data-id="'+id+'">Save my scores as a file</button></div>';
+  if(long)h+='<p class="warn">Your notes are too long for an email link, so the email carries your scores without them. Save the file and attach it to include your notes.</p>';
+  h+='<div id="sentnote" role="status">'+(m.sent?sentNote(t,m):'<p class="warn"><strong>Not sent yet.</strong> The button opens an email with your scores in it. Press Send there.</p>')+'</div>';
+  if(t.type==='norm')h+='<p>Once you\u2019ve sent them, leave your scores as they are. After the talk, your coordinator records the score the group agrees on.</p>';
+  h+='<div class="btns"><a class="btn ghost" href="#read/'+id+'">Back to my list</a></div><div id="copyfall"></div>';
+  draw('Send your scores',h);sendCache={id:id,body:body,pay:pay};
+}
+function sentNote(t,m){return '<p class="warn"><strong>Check that you pressed Send in your email.</strong> This page can\u2019t tell. Until you do, nothing has reached your coordinator.</p>'+(m.dirty?'<p>You changed scores after you last sent them, so send them again.</p>':'');}
+var sendCache=null;
+
+/* ================= LINKS AND FILES COMING IN ================= */
+async function inTask(p){
+  var t=CT.fromPublic(p,RUBRICS),r=readRec(t.id);if(!r)r={me:null,by:{}};
+  if(!r.task||r.self||(t.rev>=(r.task.rev||1)))r.task=t;delete r.self;saveRead(t.id,r);location.replace('#read/'+t.id);
+}
+function takeScores(p){ // returns {ok, res, task} or {ok:false, why}
+  if(!p||!/^[a-z0-9]{6,12}$/.test(p.i||''))return {ok:false,why:'bad'};var t=task(p.i);if(!t)return {ok:false,why:'away',p:p};
+  try{var x=CT.addScores(t,p);saveTask(t);return {ok:true,res:x,task:t};}catch(e){return {ok:false,why:'reader',task:t,p:p};}
+}
+function receipt(list){
+  var ok=list.filter(function(x){return x.ok;}),bad=list.filter(function(x){return !x.ok;}),h='';
+  if(ok.length){var t=ok[0].task,a=CT.analyse(task(t.id)),r=ok[0].res;h+='<p class="step">'+esc(t.name)+'</p><h1>'+(ok.length===1?esc(r.reader)+'\u2019s scores are in':ok.length+' sets of scores are in')+'</h1>';
+    h+='<ul>'+ok.map(function(x){var z=x.res;return '<li>'+esc(z.reader)+': '+z.done+' of '+plural(z.due,'piece')+(z.changed?', '+plural(z.changed,'score sheet')+' updated':'')+(z.older&&!z.fresh&&!z.changed?', nothing newer than what you have':'')+(z.bad?', '+z.bad+' could not be read':'')+'.</li>';}).join('')+'</ul><p class="lead">'+a.readersIn+' of '+a.readersDue+' readers '+isAre(a)+' done.</p><div class="btns"><a class="btn" href="#task/'+t.id+'/results">See the results</a><a class="btn ghost" href="#task/'+t.id+'/scores">See who is left</a></div>';}
+  bad.forEach(function(b){
+    if(b.why==='away'){var nm=esc(String(b.p.n||'a task').slice(0,140)),q=esc(String(b.p.q||'a reader').slice(0,60));h+=(h?'<h2>':'<h1>')+'These scores belong to a task in another browser'+(h?'</h2>':'</h1>')+'<p>'+q+' sent scores for <strong>'+nm+'</strong>, but that task was set up in another browser or on another device.</p><ul><li>Open the email on the device where you set it up, in the same browser.</li><li>Or open your archive file here, then open the email link again.</li></ul>'+openFile()+'<p>If you are a reader, you don\u2019t need to open this link. Your coordinator does.</p>';}
+    else if(b.why==='reader')h+=(h?'<h2>':'<h1>')+'That reader isn\u2019t on this task'+(h?'</h2>':'</h1>')+'<p>The link names '+esc(String(b.p.q||'someone').slice(0,60))+', who isn\u2019t in that place on the reader list for '+esc(b.task.name)+'. Nothing was added.</p>';
+    else h+=(h?'<h2>':'<h1>')+'That link is damaged'+(h?'</h2>':'</h1>')+cutHelp();});
+  draw('Scores',h);
+}
+function cutHelp(){return '<p>Part of it is missing, which happens when an email program cuts a long link. Nothing was added.</p><ul><li>Go back to the email, copy the whole message, and paste it in Scores in.</li><li>Or ask the sender for the file instead.</li></ul>'+openFile();}
+async function incoming(kind,body){
+  var p;try{p=await CT.unpack(body);}catch(e){draw('Link problem',e.message==='old'?'<h1>This browser is too old for the link</h1><p>Update it, or open the link in a current version of Safari, Chrome, Edge or Firefox.</p>':'<h1>That link is damaged</h1>'+cutHelp());return;}
+  if(kind==='t'){try{await inTask(p);}catch(e){draw('Link problem','<h1>That link is damaged</h1>'+cutHelp());}return;}
+  var r=takeScores(p);if(r.ok){lastReceipt=[r];location.replace('#in');}else receipt([r]);
+}
+var lastReceipt=null;
+function archiveFile(){var o={confluence:'archive',v:1,saved:Date.now(),tasks:tasks()};download('confluence-archive-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(o));setOne('arch',Date.now());}
+function goodTask(t){return t&&/^[a-z0-9]{6,12}$/.test(t.id||'')&&(t.type==='norm'||t.type==='score')&&t.rub&&Array.isArray(t.rub.lines)&&t.rub.lines.length&&Array.isArray(t.rub.levels)&&Array.isArray(t.work)&&Array.isArray(t.readers)&&Array.isArray(t.asg)&&t.got&&typeof t.got==='object';}
+async function files(list){
+  var got=[];for(var i=0;i<list.length;i++){var o=null;try{var tx=await list[i].text();if(tx.length>2e7)throw 0;o=JSON.parse(tx);}catch(e){}
+    if(o&&o.confluence==='task'&&o.task){try{await inTask(o.task);return;}catch(e){}}
+    if(o&&o.confluence==='scores'&&o.scores){got.push(takeScores(o.scores));continue;}
+    if(o&&o.confluence==='archive'&&o.tasks){var T=tasks(),n=0,kept=0;Object.keys(o.tasks).forEach(function(id){var t=o.tasks[id];if(!goodTask(t)||t.id!==id)return;t.folder=CT.safeUrl(t.folder);t.email=CT.safeMail(t.email);t.rub.url=CT.safeUrl(t.rub.url);t.work.forEach(function(w){if(w.url)w.url=CT.safeUrl(w.url);});if(T[id]&&(T[id].at||0)>=(t.at||0)){kept++;return;}T[id]=t;n++;});put(K_TASKS,T);go('home');setTimeout(function(){say(plural(n,'task')+' brought in from the archive.'+(kept?' '+plural(kept,'task')+' here already had the same or newer work, so I left '+(kept===1?'it':'them')+' alone.':''));},300);return;}
+    say('That isn\u2019t a Confluence file.');return;}
+  if(got.length){lastReceipt=got;if(location.hash==='#in')receipt(got);else go('in');}
+}
+
+/* ================= SAMPLE ================= */
+function sample(){
+  var r=CT.clone(RUBRICS.islo5),t={v:1,id:'samp'+CT.rid(4),sample:1,type:'norm',name:'Sample: ISLO #5 norming',due:'',note:'',email:'',made:Date.now(),rub:r,work:CT.parseWork('S-1 to S-4').work,folder:'',readers:['Reader One','Reader Two','Reader Three','Reader Four'].map(function(n){return{n:n};}),per:0,split:'2',fin:'settle',skip:{},known:{},agreed:{},got:{},rev:1};
+  t.asg=CT.assign(t).asg;var D=[[[1,1,3],[2,2,2],[0,1,1],[3,3,4]],[[1,2,2],[2,2,3],[1,1,3],[3,3,3]],[[0,1,2],[2,2,2],[1,1,'x'],[3,3,4]]];
+  D.forEach(function(x,i){var s={};x.forEach(function(a,j){s[j]=a;});CT.addScores(t,CT.encScores(t,i,s,{},Date.now()-864e5));});saveTask(t);go('task/'+t.id+'/results');
+}
+
+/* ================= EVENTS ================= */
+var ACT={
+  new:function(b){var d=draft();var n=blank(b.dataset.type);put(K_DRAFT,n);go('setup');if(d&&d.name)setTimeout(function(){say('Started fresh.');},300);},
+  resume:function(){go('setup');},
+  next:function(){var d=pull();if(!check(d))return;d=draft();d.step++;put(K_DRAFT,d);hush();setup();},
+  back:function(){var d=pull();d.step--;put(K_DRAFT,d);hush();setup();},
+  make:make,
+  readtable:function(){var d=pull();if(readTable(d)){redraw(setup,'lv0');say('Read '+plural(d.prub.lines.length,'line')+' and '+d.prub.levels.length+' levels. Check them.');}else fail('I could not find a table in that. Copy the whole table, with its top row, and paste again. Or choose Type what gets scored.','ptext');},
+  dropline:function(b){var d=pull();if(d.prub.lines.length<2)return say('Keep at least one line.');d.prub.lines.splice(+b.dataset.i,1);put(K_DRAFT,d);redraw(setup,'rl0');say('Line removed.');},
+  codes:function(){var d=pull(),w=CT.parseWork(d.work),n=0,key=[['Code','What it stands for']];var used={};w.work.forEach(function(x){used[x.id.toLowerCase()]=1;});var out=w.work.map(function(x){if(!CT.looksPersonal(x.id))return x.id+(x.url?' '+x.url:'');var c;do{n++;c='P-'+n;}while(used[c.toLowerCase()]);key.push([c,x.id]);return c+(x.url?' '+x.url:'');});
+    download('code-key-keep-private.csv','\ufeff'+key.map(function(r){return r.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(',');}).join('\r\n'),'text/csv');d.work=out.join('\n');put(K_DRAFT,d);redraw(setup,'work');say('Done. The key is in your downloads. Rename the files in your folder to match, and keep the key private.');},
+  pullanchors:function(){var d=pull(),t=task($('pastsel').value);if(!t)return;var A=anchorsOf(t),have=CT.parseWork(d.work).work.map(function(x){return x.id.toLowerCase();}),kn=CT.parseKnown(d.known,t.rub).known;A.forEach(function(x){if(have.indexOf(x.id.toLowerCase())<0)d.work=(d.work.trim()?d.work.trim()+'\n':'')+x.id+(x.url?' '+x.url:'');if(!kn[x.id])d.known=(d.known.trim()?d.known.trim()+'\n':'')+x.id+': '+x.v.map(function(v){return v==='x'?'N/A':t.rub.levels[v].v;}).join(', ');});put(K_DRAFT,d);redraw(setup,'known');say(plural(A.length,'piece')+' added with known scores. Make sure readers can open them.');},
+  sample:sample,
+  archive:function(){archiveFile();if(/\/save$/.test(location.hash))redraw(function(){saveTab(cur());});say('Archive saved to your downloads. Put it in your Drive folder.');},
+  copyinvite:async function(){var t=cur(),v=await inviteOf(t);await copy(inviteText(t,t.sendBrief&&v.brief?v.brief:v.link),'Copied. Paste it into one email to all your readers.');clearResend(t);},
+  copyinvitefile:async function(){var t=cur();await copy(inviteText(t,'',true),'Copied. Paste it into an email and attach the task file.');clearResend(t);},
+  taskfile:function(){var t=cur();download(slug(t.name)+'-task.json',JSON.stringify({confluence:'task',v:1,task:CT.toPublic(t)}));say('Task file saved to your downloads.');},
+  brief:function(){var t=cur();t.sendBrief=1;saveTask(t);sendTab(t).then(function(){say('Using a short link.');});},
+  addreader:function(){var t=cur(),n=$('newreader').value.trim().slice(0,60);if(!n)return say('Type a name first.');if(t.readers.some(function(r){return r.n.toLowerCase()===n.toLowerCase();}))return say(n+' is already on the list.');t.readers.push({n:n});if(t.type==='norm'||!t.per)t.asg.forEach(function(a){a.push(t.readers.length-1);});else t.asg.forEach(function(a,i){if(t.work[i].chk)a.push(t.readers.length-1);});t.rev++;t.resend=n+' was added.';saveTask(t);sendTab(t).then(function(){say(n+' added.');});},
+  enter:function(b){var t=cur(),r=rec(t.id);r.me=+b.dataset.r;var g=t.got[r.me],m=mine(r);if(g)Object.keys(g.s).forEach(function(i){if(!m.s[i])m.s[i]=g.s[i].slice();});saveRead(t.id,r);go('read/'+t.id);},
+  handover:function(b){var t=cur(),i=+b.dataset.r,x=CT.handOver(t,i);if(x.moved){t.resend=t.readers[i].n+'\u2019s '+plural(x.moved,'unread piece')+' went to other readers.';saveTask(t);go('task/'+t.id+'/send');}setTimeout(function(){say((x.moved?plural(x.moved,'piece')+' handed over. Send the link again.':'')+(x.stuck.length?' No one else can take '+x.stuck.slice(0,5).join(', ')+'.':''));},300);},
+  third:function(){var t=cur(),x=CT.assignThird(t);if(x.done.length){var n={};x.done.forEach(function(z){n[t.readers[z.r].n]=1;});t.resend='New pieces for '+Object.keys(n).join(', ')+'.';saveTask(t);go('task/'+t.id+'/send');}setTimeout(function(){say((x.done.length?plural(x.done.length,'third read')+' assigned. Send the link again.':'')+(x.stuck.length?' Every reader has already read '+x.stuck.slice(0,5).join(', ')+'. Set the final score yourself, or add a reader.':''));},300);if(!x.done.length){t.split='never';saveTask(t);redraw(function(){resultsTab(t);});}},
+  pastescores:async function(){var L=CT.findLinks($('pastemail').value).filter(function(x){return x.kind==='s';}),o=[];if(!L.length)return say('I could not find any scores in that. Copy the whole email, link included.');for(var i=0;i<L.length;i++){try{o.push(takeScores(await CT.unpack(L[i].body)));}catch(e){o.push({ok:false,why:'bad'});}}lastReceipt=o;go('in');},
+  csv:function(){var t=cur();download(slug(t.name)+'-scores.csv',CT.toCsv(t,CT.analyse(t),!!sets().csvnames),'text/csv');say('Spreadsheet saved to your downloads.');},
+  copysummary:function(){copy(summaryText(cur()),'Summary copied.');},
+  again:function(){var t=cur(),d=blank(t.type);d.rmode='saved';d.rkey=t.rub.key||'t:'+t.id;d.touchedRub=1;d.readers=t.readers.map(function(r){return r.n;}).join('\n');d.folder='';d.per=String(t.per||(t.type==='score'?0:2));d.split=t.split;d.fin=t.fin;d.email=t.email||d.email;put(K_DRAFT,d);go('setup');setTimeout(function(){say('The rubric and readers are filled in. Give the new task a name and its own list of work.');},300);},
+  done:function(){var t=cur();t.done=!t.done;saveTask(t);redraw(function(){saveTab(t);});say(t.done?'Marked finished. It stays in Your tasks.':'Open again.');},
+  askdel:function(){$('del').innerHTML='<div class="warn"><p><strong>Delete this task and every score in it?</strong> Only an archive file could bring it back.</p><div class="btns"><button class="btn" id="keep" data-act="nodel">Keep it</button><button class="btn ghost" data-act="del">Yes, delete it</button></div></div>';$('keep').focus();},
+  nodel:function(){$('del').innerHTML='';},
+  del:function(){var t=cur(),a=tasks();delete a[t.id];put(K_TASKS,a);var r=reading();if(r[t.id]&&r[t.id].self){delete r[t.id];put(K_READ,r);}go('home');setTimeout(function(){say('Task deleted.');},300);},
+  iam:function(b){var r=rec(b.dataset.id);r.me=+b.dataset.r;mine(r);saveRead(b.dataset.id,r);go('read/'+b.dataset.id);},
+  direct:function(b){var r=rec(b.dataset.id),m=mine(r);var x=takeScores(CT.encScores(r.task,r.me,m.s,m.o,Date.now()));m.sent=Date.now();m.dirty=0;saveRead(b.dataset.id,r);lastReceipt=[x];go('in');},
+  mailed:function(b){mark(b.dataset.id);},
+  copyscores:async function(b){if(await copy(sendCache.body,'Copied. Paste it into an email to your coordinator, then press Send.'))mark(b.dataset.id);},
+  scorefile:function(b){download(slug(sendCache.pay.q+' '+sendCache.pay.n)+'-scores.json',JSON.stringify({confluence:'scores',v:1,scores:sendCache.pay}));say('File saved. Attach it to an email to your coordinator.');mark(b.dataset.id);}
+};
+function mark(id){var r=rec(id),m=mine(r);m.sent=Date.now();m.dirty=0;saveRead(id,r);$('sentnote').innerHTML=sentNote(r.task,m);}
+function clearResend(t){if(t.resend){delete t.resend;saveTask(t);}}
+function cur(){return task((location.hash.split('/')[1])||'');}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b)return;var f=ACT[b.dataset.act];if(!f)return;if(b.tagName==='BUTTON')e.preventDefault();f(b);});
+document.addEventListener('submit',function(e){
+  if(e.target.id!=='score')return;e.preventDefault();var f=e.target,id=f.dataset.id,i=+f.dataset.i,r=rec(id);keepPiece(f);r=rec(id);var a=mine(r).s[i]||[],k=r.task.rub.lines.findIndex(function(_,k){return a[k]==null;});
+  if(k>=0){$('err').textContent='Choose a score for '+r.task.rub.lines[k].n+'.';var q=$('q'+k);q.querySelector('input').focus();q.scrollIntoView({block:'start'});return;}
+  var p=CT.piecesFor(r.task,r.me),n=p.indexOf(i),next=p.slice(n+1).concat(p.slice(0,n)).filter(function(z){return !full(r,z);})[0];hush();
+  if(next!=null){go('read/'+id+'/p'+next);setTimeout(function(){say(r.task.work[i].id+' saved.');},300);}else go('read/'+id+'/send');
+});
+function keepPiece(f){var id=f.dataset.id,i=+f.dataset.i,r=rec(id),m=mine(r),a=(m.s[i]||[]).slice();r.task.rub.lines.forEach(function(_,k){var c=f.querySelector('input[name=k'+k+']:checked');a[k]=c?(c.value==='x'?'x':+c.value):null;});
+  if(a.some(function(v){return v!=null;})){if(JSON.stringify(a)!==JSON.stringify(m.s[i]||[]))m.dirty=1;m.s[i]=a;}var n=$('pnote').value.trim();if(n!==(m.o[i]||'')){m.dirty=1;if(n)m.o[i]=n;else delete m.o[i];}saveRead(id,r);}
+document.addEventListener('change',function(e){
+  var x=e.target;if(x.id==='anyfile'){if(x.files.length)files(x.files);return;}
+  var f=x.closest('#score');if(f){keepPiece(f);return;}
+  if(x.id==='shortdesc'){setOne('short',x.checked);redraw(function(){route();},'shortdesc');return;}
+  if(x.id==='shownames'){setOne('names',x.checked);redraw(function(){resultsTab(cur());},'shownames');return;}
+  if(x.id==='csvnames'){setOne('csvnames',x.checked);return;}
+  if(x.dataset.agree){var t=cur(),p=x.dataset.agree.split('_'),i=p[0],k=+p[1];t.agreed[i]=t.agreed[i]||t.rub.lines.map(function(){return null;});t.agreed[i][k]=x.value===''?null:x.value==='x'?'x':+x.value;saveTask(t);var bid=x.id;redraw(function(){resultsTab(t);},bid);var y=$(bid);if(y){var dt=y.closest('details');while(dt){dt.open=true;dt=dt.parentElement.closest('details');}y.focus();}say(t.work[i].id+', '+t.rub.lines[k].n+': '+(x.value===''?'cleared.':'set to '+(x.value==='x'?'Not applicable':(t.rub.levels[+x.value].v+' '+t.rub.levels[+x.value].n).trim())+'.'));return;}
+  if(location.hash.indexOf('#setup')===0){var d=pull();if(x.name==='rmode'||x.id==='tscale'){redraw(setup,x.id);var q=x.name&&document.querySelector('input[name="'+x.name+'"]:checked');if(q)q.focus();}else if(x.id==='per')$('share').innerHTML=shareShow(d);else if(x.id==='rkey'||x.id==='tna')$('rubshow').innerHTML=rubShow(d);}
+});
+document.addEventListener('input',function(e){var x=e.target;x.removeAttribute&&x.removeAttribute('aria-invalid');if($('err')&&$('err').textContent)$('err').textContent='';if(location.hash.indexOf('#setup')===0&&(x.tagName==='TEXTAREA'||x.tagName==='INPUT')){pull();if(x.id==='work')$('workshow').innerHTML=workShow(CT.parseWork(x.value));if(x.id==='tlines'||x.id==='tcustom')$('rubshow').innerHTML=rubShow(draft());if(x.id==='readers'){$('share').innerHTML=shareShow(draft());$('skips').innerHTML=skipShow(draft());}}if(x.id==='pnote')keepPiece(x.closest('form'));});
+document.addEventListener('paste',function(e){ // a table copied from Word, Docs or Sheets carries its cells in the HTML
+  if(e.target.id!=='ptext')return;var html='';try{html=e.clipboardData.getData('text/html');}catch(x){}if(!/<table/i.test(html))return;
+  var doc=new DOMParser().parseFromString(html,'text/html'),tb=doc.querySelector('table'),rows=[];if(!tb)return;
+  tb.querySelectorAll('tr').forEach(function(tr){var r=[];Array.prototype.forEach.call(tr.children,function(td){if(!/^T[DH]$/.test(td.tagName))return;td.querySelectorAll('br,p,li,div').forEach(function(n){n.insertAdjacentText(n.tagName==='BR'?'beforebegin':'afterend','\n');});r.push(td.textContent);var s=Math.min(+td.getAttribute('colspan')||1,12);while(s-->1)r.push('');});rows.push(r);});
+  e.preventDefault();var d=pull();d.ptext=rows.map(function(r){return r.map(function(c){return c.replace(/\s+/g,' ').trim();}).join('\t');}).join('\n');if(!d.rubTitle)d.rubTitle='';
+  if(readTable(d,rows)){redraw(setup,'lv0');say('Read '+plural(d.prub.lines.length,'line')+' and '+d.prub.levels.length+' levels. Check them.');}else{put(K_DRAFT,d);redraw(setup,'ptext');fail('I found a table but could not read it as a rubric. It needs level names across the top and what gets scored down the side.','ptext');}
+});
+window.addEventListener('storage',function(e){if(e.key===K_TASKS&&/^#task\/[^/]+\/(scores|results)/.test(location.hash)){redraw(route);say('New scores arrived.');}});
+function route(){
+  var h=location.hash.replace(/^#/,''),m=/^([ts])=(.*)$/.exec(h);if(m){try{m[2]=decodeURIComponent(m[2]);}catch(e){}return incoming(m[1],m[2].replace(/\s/g,''));}
+  var p=h.split('/');if(p[0]==='setup')return setup();if(p[0]==='task')return taskView(p[1]||'',p[2]||'scores');if(p[0]==='read')return readerView(p[1]||'',p[2]||'');if(p[0]==='in'&&lastReceipt)return receipt(lastReceipt);return home();
+}
+window.addEventListener('hashchange',function(){hush();route();});
+function modeLabel(){$('mode').textContent=document.documentElement.getAttribute('data-comfort')==='night'?'Light screen':'Dark screen';}
+$('mode').addEventListener('click',function(){var n=document.documentElement.getAttribute('data-comfort')==='night'?'day':'night';document.documentElement.setAttribute('data-comfort',n);try{localStorage.setItem('conftasks_mode',n);}catch(e){}modeLabel();});modeLabel();
+route();
+})();
+</script>
+</body>
+</html>
