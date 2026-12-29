@@ -485,7 +485,7 @@ function draftRubric(d){
 }
 function isPlacement(r){return !!r&&r.key==='placement';}
 function draftReaders(d){var seen={};return String(d.readers||'').split(/\r?\n|,/).map(function(s){return s.trim().slice(0,60);}).filter(function(s){if(!s||seen[s.toLowerCase()])return false;seen[s.toLowerCase()]=1;return true;});}
-function stepHead(d,n,t){return '<p class="step">'+(d.type==='norm'?'Norming':'Scoring')+' setup, step '+n+' of 4</p><h1>'+t+'</h1>';}
+function stepHead(d,n,t){return '<p class="step">'+(n===1?'Setup':d.type==='norm'?'Norming setup':'Scoring setup')+', step '+n+' of 4</p><h1>'+t+'</h1>';}
 function field(id,label,hint,ctl){return '<div class="field"><label for="'+id+'">'+label+'</label>'+(hint?'<p class="hint" id="'+id+'h">'+hint+'</p>':'')+ctl+'</div>';}
 function inp(id,v,type,extra){return '<input id="'+id+'" type="'+(type||'text')+'" value="'+esc(v)+'" autocomplete="off" '+(extra||'')+'>';}
 function area(id,v,rows,extra){return '<textarea id="'+id+'" rows="'+(rows||5)+'" autocomplete="off" '+(extra||'')+'>'+esc(v)+'</textarea>';}
@@ -515,7 +515,7 @@ function setup(){
     h+='<div id="rubshow">'+rubShow(d)+'</div>'+nav(d,'next','Next: the student work');
   }else if(d.step===3){
     var w=CT.parseWork(d.work),r=draftRubric(d),sig=r?CT.rubSig(r):'',past=pastAnchors(sig);
-    h=stepHead(d,3,'Which student work?')+'<p class="note">The work itself stays in your Drive or Blackboard. This app only keeps ID codes, so no student names or writing go in here.</p>';
+    h=stepHead(d,3,'Which student work?')+'<p class="note">The work itself stays in your Drive or Blackboard. Use ID codes here. Don\u2019t put in student names or writing.</p>';
     h+=field('work','ID codes','One per line, or a range such as A-1 to A-20. You can add a link after a code.',area('work',d.work,7,'aria-describedby="workh"'));
     h+='<div id="workshow">'+workShow(w)+'</div>';
     h+=field('folder','Link to the folder with the work (optional)','Share the folder with your readers first. They open it from the task.',inp('folder',d.folder,'url','aria-describedby="folderh" inputmode="url"'));
@@ -526,14 +526,15 @@ function setup(){
   }else{
     var r4=draftRubric(d),pl=isPlacement(r4),names=draftReaders(d);
     h=stepHead(d,4,'Who is reading?')+field('readers','Readers','One name per line. Initials or numbers work too. Everyone who opens the link sees this list.',area('readers',d.readers,6,'aria-describedby="readersh"'));
+    h+=field('email','Email address where scores should come','Yours, most likely. Readers get a button that opens an email to this address.',inp('email',d.email,'email','aria-describedby="emailh" inputmode="email"'));
     if(d.type==='score'){
       h+=field('per','How many readers for each piece?','','<select id="per">'+[['1','One reader'],['2','Two readers'],['3','Three readers'],['0','Every reader reads every piece']].map(function(x){return '<option value="'+x[0]+'"'+(d.per===x[0]?' selected':'')+'>'+x[1]+'</option>';}).join('')+'</select>');
-      var sp=d.split||(pl?'name':'2'),fi=d.fin||(pl?'settle':'avg');
-      h+=field('split','When does a piece need a third reader?','','<select id="split">'+[['name','When the scores lead to different levels by name'+(pl?', such as EN101X and EN101':'')],['2','When scores are two or more points apart'],['1','When scores differ at all'],['never','Never']].map(function(x){return '<option value="'+x[0]+'"'+(sp===x[0]?' selected':'')+'>'+x[1]+'</option>';}).join('')+'</select>');
-      h+=field('fin','When readers are close but not the same','','<select id="fin"><option value="settle"'+(fi==='settle'?' selected':'')+'>I set the final score</option><option value="avg"'+(fi==='avg'?' selected':'')+'>Report the average</option></select>');
+      var sp=d.split||(pl?'name':'2'),fi=d.fin||(pl?'settle':'avg'),SP={name:pl?'Different level names, EN101X or EN101':'Different level names','2':'Two or more points apart','1':'Any difference',never:'Never'},FI={settle:'I set the final score',avg:'Report the average'};
+      h+='<details><summary>Rules for when readers differ</summary><p>Set to: third reader for &ldquo;'+esc(SP[sp])+'&rdquo;. '+(fi==='avg'?'For smaller gaps, the app reports the average.':'For anything still unsettled, you set the final score.')+'</p>';
+      h+=field('split','When does a piece need a third reader?','','<select id="split">'+['name','2','1','never'].map(function(x){return '<option value="'+x+'"'+(sp===x?' selected':'')+'>'+esc(SP[x])+'</option>';}).join('')+'</select>');
+      h+=field('fin','When readers are close but not the same','','<select id="fin">'+['settle','avg'].map(function(x){return '<option value="'+x+'"'+(fi===x?' selected':'')+'>'+FI[x]+'</option>';}).join('')+'</select>')+'</details>';
     }
     h+='<div id="share">'+shareShow(d)+'</div>';
-    h+=field('email','Email address where scores should come','Yours, most likely. Readers get a button that opens an email to this address.',inp('email',d.email,'email','aria-describedby="emailh" inputmode="email"'));
     h+=field('due','Finish by (optional)','',inp('due',d.due,'date'));
     h+=field('note','Note to readers (optional)','',area('note',d.note,3));
     if(names.length&&d.type==='score')h+='<details'+(Object.keys(d.skip||{}).some(function(k){return d.skip[k];})?' open':'')+'><summary>Keep readers away from their own students (optional)</summary><p>Type the codes a reader should not get, such as A-4, A-9. A letter alone, such as B, covers every code that starts with it.</p>'+names.map(function(n,i){return field('skip'+i,esc(n)+' should not read','',inp('skip'+i,(d.skip||{})[n]||'','text','data-skip="'+esc(n)+'"'));}).join('')+'</details>';
