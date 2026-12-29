@@ -121,7 +121,8 @@ thead th{background:var(--tint)}
 .drop{border:3px dashed var(--pine);border-radius:16px;padding:1rem;margin:1rem 0;background:var(--card)}
 .drop.hot{background:var(--tint);border-style:solid}
 .drop p{margin:.7rem 0 0}.drop p:first-child{margin:0 0 .8rem}
-.mouse{display:none}
+.mouse,.touch{display:none}
+@media (pointer:coarse){.touch{display:block}}
 @media (hover:hover) and (pointer:fine){.mouse{display:inline}}
 .inner{margin:.2rem 0 .2rem 1rem}
 #goth:focus,#scorehead:focus{outline:none}
@@ -820,6 +821,7 @@ var sayT,sayAt=0;document.addEventListener('pointerdown',function(){if($('status
 function hush(){clearTimeout(sayT);$('status').textContent='';$('status').className='status';}
 function go(h){if(location.hash==='#'+h)route();else location.hash=h;}
 function typeWord(t){return t.type==='norm'?'Norming':'Scoring';}
+function kindLine(t,more){var w=typeWord(t),x=(String(t.name).indexOf(w)===0?'':w)+(more||'');return x?'<p class="step">'+x.replace(/^, (.)/,function(a,c){return c.toUpperCase();})+'</p>':'';}
 function slug(s){return String(s||'task').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)||'task';}
 function download(name,text,mime){var b=text instanceof Blob?text:new Blob([text],{type:mime||'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);}
 async function copy(text,ok){
@@ -1002,7 +1004,7 @@ function make(){
 /* ================= COORDINATOR: ONE TASK ================= */
 var TABS=[['send','Send'],['scores','Scores in'],['results','Results'],['save','Save']];
 function taskHead(t,tab){
-  var a=CT.analyse(t),h='<p class="step">'+typeWord(t)+(t.sample?', sample data':'')+(t.done?', finished':'')+'</p><h1>'+esc(t.name)+'</h1>';
+  var a=CT.analyse(t),h=kindLine(t,(t.sample?', sample data':'')+(t.done?', finished':''))+'<h1>'+esc(t.name)+'</h1>';
   h+='<nav class="tabs" aria-label="This task">'+TABS.map(function(x){return '<a href="#task/'+t.id+'/'+x[0]+'"'+(x[0]===tab?' aria-current="page"':'')+'>'+x[1]+'</a>';}).join('')+'</nav>';
   if(t.sample)h+='<p class="warn">This is a sample. The scores are made up, and no student work stands behind it.</p>';
   return {h:h,a:a};
@@ -1135,10 +1137,10 @@ function readerView(id,arg){
   if(arg==='send')return readerSend(id,r);var m=/^p(\d+)$/.exec(arg||'');if(m&&CT.piecesFor(t,r.me).indexOf(+m[1])>=0)return readerPiece(id,r,+m[1]);return readerList(id,r);
 }
 function readerPick(id,r){
-  var t=r.task;draw(t.name,'<p class="step">'+typeWord(t)+(t.sample?', sample data':'')+'</p><h1>'+esc(t.name)+'</h1><p class="lead">'+(t.type==='norm'?'Everyone reads the same pieces, on their own first. Then you compare.':'You\u2019ll score a share of the work.')+'</p><h2>Tap your name</h2><div class="stack">'+t.readers.map(function(x,i){return '<button class="btn big" data-act="iam" data-id="'+id+'" data-r="'+i+'">'+esc(x.n)+'</button>';}).join('')+'</div><p>Not here? Ask your coordinator to add you.</p>');
+  var t=r.task;draw(t.name,kindLine(t,t.sample?', sample data':'')+'<h1>'+esc(t.name)+'</h1><p class="lead">'+(t.type==='norm'?'Everyone reads the same pieces, on their own first. Then you compare.':'You\u2019ll score a share of the work.')+'</p><h2>Tap your name</h2><div class="stack">'+t.readers.map(function(x,i){return '<button class="btn big" data-act="iam" data-id="'+id+'" data-r="'+i+'">'+esc(x.n)+'</button>';}).join('')+'</div><p>Not here? Ask your coordinator to add you.</p>');
 }
 function readerList(id,r){
-  var t=r.task,p=CT.piecesFor(t,r.me),dn=p.filter(function(i){return full(r,i);}).length,next=p.filter(function(i){return !full(r,i);})[0],m=mine(r),h='<p class="step">'+typeWord(t)+(t.sample?', sample data':'')+'</p><h1>'+esc(t.name)+'</h1><p>You are reading as <strong>'+esc(t.readers[r.me].n)+'</strong>. <a href="#read/'+id+'/who">Change</a></p>';
+  var t=r.task,p=CT.piecesFor(t,r.me),dn=p.filter(function(i){return full(r,i);}).length,next=p.filter(function(i){return !full(r,i);})[0],m=mine(r),h=kindLine(t,t.sample?', sample data':'')+'<h1>'+esc(t.name)+'</h1><p>You are reading as <strong>'+esc(t.readers[r.me].n)+'</strong>. <a href="#read/'+id+'/who">Change</a></p>';
   if(t.due)h+='<p>Please finish by <strong>'+dueText(t.due)+'</strong>.</p>';if(t.note)h+='<p class="note">'+para(t.note)+'</p>';
   if(!p.length){h+='<p class="lead">You have nothing to read yet. Your coordinator will send the link again if that changes.</p>';draw(t.name,h);return;}
   var ask=needs(id,r);if(ask&&next!=null)h+=packAsk(t);
@@ -1158,8 +1160,8 @@ function readerPiece(id,r,i){
   else if(t.folder)h+='<div class="btns"><a class="btn ghost" href="'+esc(t.folder)+'" target="_blank" rel="noopener noreferrer">Open the folder and find '+esc(t.work[i].id)+'</a></div>';
   else h+='<p>Find '+esc(t.work[i].id)+' in the work your coordinator shared.</p>';
   if(t.rub.url)h+='<p><a href="'+esc(t.rub.url)+'" target="_blank" rel="noopener noreferrer">Open the full rubric</a></p>';
-  if(has&&!long)h+='<label class="check"><input type="checkbox" id="shortdesc"'+(short?' checked':'')+'><span>Hide the descriptions</span></label>';
   if(fs)h+='<h2 id="scorehead" tabindex="-1">Score '+esc(t.work[i].id)+'</h2>';
+  if(has&&!long)h+='<label class="check"><input type="checkbox" id="shortdesc"'+(short?' checked':'')+'><span>Hide the descriptions</span></label>';
   h+='<form id="score" data-id="'+id+'" data-i="'+i+'" novalidate>'+t.rub.lines.map(function(l,k){
     return '<fieldset id="q'+k+'"><legend>'+esc(l.n)+'</legend>'+(l.def?'<p>'+esc(l.def)+'</p>':'')+t.rub.levels.map(function(v,j){var nm=esc((v.v+' '+v.n).trim()),ds=l.d&&l.d[j],lid='l'+k+'_'+j;return '<label class="pick"><input type="radio" name="k'+k+'" value="'+j+'"'+(a[k]===j?' checked':'')+' aria-labelledby="'+lid+'"'+(ds&&!long&&!short?' aria-describedby="d'+lid+'"':'')+'><span><strong id="'+lid+'">'+nm+'</strong>'+(ds&&!long&&!short?'<br><span id="d'+lid+'">'+para(ds)+'</span>':'')+'</span></label>'+(ds&&long?'<details class="tuck"><summary>What '+nm+' looks like</summary><p>'+para(ds)+'</p></details>':'');}).join('')+(t.rub.na?'<label class="pick"><input type="radio" name="k'+k+'" value="x"'+(a[k]==='x'?' checked':'')+'><span><strong>N/A</strong>, not applicable to the assignment</span></label>':'')+'</fieldset>';}).join('');
   h+=field('pnote','What made you land there? (optional)','Your coordinator sees this note. Leave out student names.',area('pnote',mine(r).o[i]||'',3,'aria-describedby="pnoteh" maxlength="600"'));
@@ -1353,8 +1355,8 @@ async function showWriting(el,x,name,id){
 }
 function lookView(id,i){var t=task(id);if(!t||!t.work[i])return home();var x=fsOf(id,i);draw(t.work[i].id,'<p class="step">'+esc(t.name)+'</p><h1>'+esc(t.work[i].id)+'</h1><article class="paper" id="writing">'+(x?'':fileBtn('packfile','Open the student work file','','big'))+'</article><div class="btns"><a class="btn" href="#task/'+id+'/results">Back to the results</a></div>');if(x)showWriting($('writing'),x,t.work[i].id,id);}
 function packAsk(t){
-  return '<div id="drop" class="drop"><p><strong>First, open the student work.</strong> '+(t.packurl?'Download the file, then open it here. You do this once.':'It came with the email as an attachment. Save it, then open it here. You do this once.')+'</p>'+(t.packurl?'<div class="btns"><a class="btn ghost" target="_blank" rel="noopener noreferrer" href="'+esc(t.packurl)+'">Get the student work file</a></div>':'')+fileBtn('packfile','Open the student work file',esc(packName(t)),'big')+'<p id="packsay" role="status"></p>'+
-    '<details><summary>I need help finding it</summary><ul><li>On an iPhone or iPad: press and hold the attachment in the email, choose Save to Files, then come back here. Press the button, then Choose Files.</li><li>On a computer: download the attachment, then look in Downloads.</li><li>If the Mac opened the ZIP into a folder, drag the folder onto this box'+(CANDIR?', or use the next button':'')+'.</li></ul><div class="btns">'+(CANDIR?fileBtn('packdir','Choose the folder','','ghost','webkitdirectory multiple'):'')+(t.email?'<a class="btn ghost" href="'+esc(mailto([t.email],'I need the student work file: '+t.name,'I can\u2019t find the student work file for '+t.name+'. Could you send it again?'))+'">Ask the coordinator for it</a>':'')+'</div></details></div>';
+  return '<div id="drop" class="drop"><p><strong>First, open the student work.</strong> '+(t.packurl?'Download the file, then open it here. You do this once.':'It came with the email as an attachment. Save it, then open it here. You do this once.')+'</p>'+(t.packurl?'':'<p class="touch">On an iPhone or iPad, press and hold the attachment in the email and choose Save to Files. Then press this button and choose Files.</p>')+(t.packurl?'<div class="btns"><a class="btn ghost" target="_blank" rel="noopener noreferrer" href="'+esc(t.packurl)+'">Get the student work file</a></div>':'')+fileBtn('packfile','Open the student work file',esc(packName(t)),'big')+'<p id="packsay" role="status"></p>'+
+    '<details><summary>I need help finding it</summary><ul><li>On an iPhone or iPad: press and hold the attachment in the email and choose Save to Files. Come back here, press the button, and choose Files.</li><li>On a computer: download the attachment, then look in Downloads.</li><li>If the Mac opened the ZIP into a folder, drag the folder onto this box'+(CANDIR?', or use the next button':'')+'.</li></ul><div class="btns">'+(CANDIR?fileBtn('packdir','Choose the folder','','ghost','webkitdirectory multiple'):'')+(t.email?'<a class="btn ghost" href="'+esc(mailto([t.email],'I need the student work file: '+t.name,'I can\u2019t find the student work file for '+t.name+'. Could you send it again?'))+'">Ask the coordinator for it</a>':'')+'</div></details></div>';
 }
 function openView(){draw('Open the student work','<h1>Open the student work file</h1><p class="lead">Choose the ZIP file from your coordinator\u2019s email. It has the task and the student work in it.</p>'+fileBtn('packfile','Open the student work file','Its name ends in student-work.zip','big')+'<p id="packsay" role="status"></p><p>On an iPhone or iPad, press and hold the attachment in the email and choose Save to Files first.</p>');}
 
