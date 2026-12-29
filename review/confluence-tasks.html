@@ -96,7 +96,7 @@ dt{font-weight:800;margin-top:.8rem}dd{margin:.1rem 0 .6rem}
 .row{display:block;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:.8rem 1rem;margin:.7rem 0;text-decoration:none;color:var(--ink);min-height:56px}
 .row strong{display:block;font-size:1.3rem;color:var(--pine)}
 a.row strong{text-decoration:underline;text-underline-offset:4px}
-.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:.6rem;margin:1rem 0 1.4rem}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin:1rem 0 1.4rem}
 .tabs a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:56px;padding:.4rem .5rem;border:3px solid var(--pine);border-radius:10px;font-weight:700;background:var(--card);text-decoration:none}
 .tabs a[aria-current]{background:var(--btn);color:var(--btnink);text-decoration:underline;text-decoration-thickness:3px}
 .steps li{margin:1rem 0}
@@ -109,7 +109,8 @@ thead th{background:var(--tint)}
 .msg{white-space:pre-wrap;overflow-wrap:anywhere;border:2px solid var(--line);border-radius:10px;background:var(--card);padding:1rem;font:inherit}
 .status{max-width:46rem;margin:0 auto;padding:0 1.1rem;font-weight:700}
 .status.on:not(:empty){position:sticky;bottom:0;background:var(--gold);border:3px solid var(--goldline);border-radius:12px;padding:.8rem 1.1rem;margin-bottom:.6rem;max-height:40vh;overflow:auto}
-@media (max-width:34rem){.btns .btn{width:100%}h1{font-size:1.7rem}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-width:34rem){.tabs{grid-template-columns:1fr 1fr}.btns .btn{width:100%}h1{font-size:1.7rem}}
 @media print{header,footer,.btns,.tabs,.status,.check{display:none}}
 </style>
 </head>
@@ -663,9 +664,12 @@ function headline(t,a){
 }
 function pieceCard(t,it,hl){
   var norm=t.type==='norm',h='<section class="card"><'+hl+'>'+esc(it.id)+(t.work[it.i].url?' <a class="open" href="'+esc(t.work[it.i].url)+'" target="_blank" rel="noopener noreferrer">Open the work</a>':'')+'</'+hl+'>';
-  t.rub.lines.forEach(function(l,k){var f=it.fin[k],id='f'+it.i+'_'+k;
-    h+='<div class="lineres"><p><strong>'+esc(l.n)+'</strong><br>'+(it.rd.length?it.rd.map(function(x){return esc(who(t,x.r))+': <b class="num">'+esc(lv(t,x.a[k]))+'</b>';}).join(', '):'No readings yet')+(t.known&&t.known[it.i]?'. Known score: <b class="num">'+esc(lv(t,t.known[it.i][k]))+'</b>':'')+'</p>';
-    h+='<label for="'+id+'">'+(norm?'Agreed score':'Final score')+'</label><select id="'+id+'" data-agree="'+it.i+'_'+k+'"><option value="">'+(f.how==='set'?'Clear what I set':esc(CT.HOW[f.how])+(CT.finalText(t,f)?': '+esc(CT.finalText(t,f)):''))+'</option>'+t.rub.levels.map(function(z,i){return '<option value="'+i+'"'+(f.how==='set'&&f.v===i?' selected':'')+'>'+esc((z.v+' '+z.n).trim())+'</option>';}).join('')+(t.rub.na?'<option value="x"'+(f.how==='set'&&f.v==='x'?' selected':'')+'>Not applicable</option>':'')+'</select></div>';});
+  var same=[],ds=t.rub.lines.map(function(l,k){var f=it.fin[k],id='f'+it.i+'_'+k;
+    var x='<div class="lineres"><p><strong>'+esc(l.n)+'</strong><br>'+(it.rd.length?it.rd.map(function(x){return esc(who(t,x.r))+': <b class="num">'+esc(lv(t,x.a[k]))+'</b>';}).join(', '):'No readings yet')+(t.known&&t.known[it.i]?'. Known score: <b class="num">'+esc(lv(t,t.known[it.i][k]))+'</b>':'')+'</p>';
+    x+='<label for="'+id+'">'+(norm?'Agreed score':'Final score')+' for '+esc(l.n)+'<span class="sr">, '+esc(it.id)+'</span></label><select id="'+id+'" data-agree="'+it.i+'_'+k+'"><option value="">'+(f.how==='set'?'Clear what I set':norm&&f.how==='open'?'Not agreed yet':esc(CT.HOW[f.how])+(CT.finalText(t,f)?': '+esc(CT.finalText(t,f)):''))+'</option>'+t.rub.levels.map(function(z,i){return '<option value="'+i+'"'+(f.how==='set'&&f.v===i?' selected':'')+'>'+esc((z.v+' '+z.n).trim())+'</option>';}).join('')+(t.rub.na?'<option value="x"'+(f.how==='set'&&f.v==='x'?' selected':'')+'>Not applicable</option>':'')+'</select></div>';
+    if(t.rub.lines.length>1&&it.diff&&CT.spread(f.vals)===0&&f.how!=='set'&&f.vals.length>1){same.push(x);return '';}return x;});
+  h+=ds.join('');
+  if(same.length)h+='<details><summary>'+plural(same.length,'line')+' where readers match</summary>'+same.join('')+'</details>';
   var notes=it.rd.filter(function(x){return x.o;});if(notes.length)h+='<details><summary>'+plural(notes.length,'note')+' from readers</summary><ul>'+notes.map(function(x){return '<li>'+esc(who(t,x.r))+': '+para(x.o)+'</li>';}).join('')+'</ul></details>';
   return h+'</section>';
 }
