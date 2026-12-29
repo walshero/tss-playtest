@@ -79,6 +79,7 @@ legend{font-size:1.3rem;padding:0 .4rem}
 .pick:has(input:checked){border-width:4px;border-color:var(--pine);background:var(--tint);padding:calc(.75rem - 2px) calc(.9rem - 2px)}
 .pick:focus-within{outline:4px solid var(--focus);outline-offset:2px}.pick input:focus-visible{outline:none}
 .pick span{min-width:0}
+.tuck{margin:-.2rem 0 1rem}.tuck p{margin:.2rem 0}
 .pair{display:grid;grid-template-columns:minmax(6rem,1fr) 3fr;gap:.8rem;margin:.6rem 0}
 .linerow{margin:1rem 0}.linerow .btn{margin-top:.5rem}
 .note,.warn{border-left:8px solid var(--pine);background:var(--tint);padding:.8rem 1rem;border-radius:8px;margin:1rem 0}
@@ -443,7 +444,7 @@ function plural(n,a,b){return n+' '+(n===1?a:(b||a+'s'));}
 function pct(x){return x==null?'':Math.round(x*100)+'%';}
 function day(t){try{return new Date(t).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});}catch(e){return '';}}
 function dueText(d){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||'');return m?new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}):'';}
-var sayT;function say(m){var e=$('status');clearTimeout(sayT);e.textContent='';e.className='status on';sayT=setTimeout(function(){e.textContent=m;},40);}
+var sayT,sayAt=0;document.addEventListener('pointerdown',function(){if($('status').textContent&&Date.now()-sayAt>900)setTimeout(hush,0);},true);function say(m){sayAt=Date.now();var e=$('status');clearTimeout(sayT);e.textContent='';e.className='status on';sayT=setTimeout(function(){e.textContent=m;},40);}
 function hush(){clearTimeout(sayT);$('status').textContent='';$('status').className='status';}
 function go(h){if(location.hash==='#'+h)route();else location.hash=h;}
 function typeWord(t){return t.type==='norm'?'Norming':'Scoring';}
@@ -741,14 +742,14 @@ function readerList(id,r){
   draw(t.name,h);
 }
 function readerPiece(id,r,i){
-  var t=r.task,p=CT.piecesFor(t,r.me),n=p.indexOf(i),a=mine(r).s[i]||[],short=!!sets().short,has=t.rub.lines.some(function(l){return l.d;}),h='<p class="step">Piece '+(n+1)+' of '+p.length+'</p><h1>'+esc(t.work[i].id)+'</h1>';
+  var t=r.task,p=CT.piecesFor(t,r.me),n=p.indexOf(i),a=mine(r).s[i]||[],short=!!sets().short,has=t.rub.lines.some(function(l){return l.d;}),long=t.rub.lines.some(function(l){return l.d&&l.d.join('').length/l.d.length>420;}),h='<p class="step">Piece '+(n+1)+' of '+p.length+'</p><h1>'+esc(t.work[i].id)+'</h1>';
   if(t.work[i].url)h+='<div class="btns"><a class="btn ghost" href="'+esc(t.work[i].url)+'" target="_blank" rel="noopener noreferrer">Open '+esc(t.work[i].id)+'</a></div>';
   else if(t.folder)h+='<div class="btns"><a class="btn ghost" href="'+esc(t.folder)+'" target="_blank" rel="noopener noreferrer">Open the folder and find '+esc(t.work[i].id)+'</a></div>';
   else h+='<p>Find '+esc(t.work[i].id)+' in the work your coordinator shared.</p>';
   if(t.rub.url)h+='<p><a href="'+esc(t.rub.url)+'" target="_blank" rel="noopener noreferrer">Open the full rubric</a></p>';
-  if(has)h+='<label class="check"><input type="checkbox" id="shortdesc"'+(short?' checked':'')+'><span>Hide the descriptions</span></label>';
+  if(has&&!long)h+='<label class="check"><input type="checkbox" id="shortdesc"'+(short?' checked':'')+'><span>Hide the descriptions</span></label>';
   h+='<form id="score" data-id="'+id+'" data-i="'+i+'" novalidate>'+t.rub.lines.map(function(l,k){
-    return '<fieldset id="q'+k+'"><legend>'+esc(l.n)+'</legend>'+(l.def?'<p>'+esc(l.def)+'</p>':'')+t.rub.levels.map(function(v,j){return '<label class="pick"><input type="radio" name="k'+k+'" value="'+j+'"'+(a[k]===j?' checked':'')+'><span><strong>'+esc((v.v+' '+v.n).trim())+'</strong>'+(!short&&l.d&&l.d[j]?'<br>'+para(l.d[j]):'')+'</span></label>';}).join('')+(t.rub.na?'<label class="pick"><input type="radio" name="k'+k+'" value="x"'+(a[k]==='x'?' checked':'')+'><span><strong>N/A</strong>, not applicable to the assignment</span></label>':'')+'</fieldset>';}).join('');
+    return '<fieldset id="q'+k+'"><legend>'+esc(l.n)+'</legend>'+(l.def?'<p>'+esc(l.def)+'</p>':'')+t.rub.levels.map(function(v,j){var nm=esc((v.v+' '+v.n).trim()),ds=l.d&&l.d[j],lid='l'+k+'_'+j;return '<label class="pick"><input type="radio" name="k'+k+'" value="'+j+'"'+(a[k]===j?' checked':'')+' aria-labelledby="'+lid+'"'+(ds&&!long&&!short?' aria-describedby="d'+lid+'"':'')+'><span><strong id="'+lid+'">'+nm+'</strong>'+(ds&&!long&&!short?'<br><span id="d'+lid+'">'+para(ds)+'</span>':'')+'</span></label>'+(ds&&long?'<details class="tuck"><summary>What '+nm+' looks like</summary><p>'+para(ds)+'</p></details>':'');}).join('')+(t.rub.na?'<label class="pick"><input type="radio" name="k'+k+'" value="x"'+(a[k]==='x'?' checked':'')+'><span><strong>N/A</strong>, not applicable to the assignment</span></label>':'')+'</fieldset>';}).join('');
   h+=field('pnote','What made you land there? (optional)','Your coordinator sees this note. Leave out student names.',area('pnote',mine(r).o[i]||'',3,'aria-describedby="pnoteh" maxlength="600"'));
   h+='<p class="err" id="err" role="alert"></p><div class="btns"><button class="btn" type="submit">'+(p.some(function(z){return z!==i&&!full(r,z);})?'Save and go to the next piece':'Save and finish')+'</button><a class="btn ghost" href="#read/'+id+'">Back to my list</a></div></form>';
   draw(t.work[i].id+', '+t.name,h);
