@@ -1228,7 +1228,7 @@ async function files(list){
 
 /* ================= SAMPLE ================= */
 /* ================= STUDENT WORK: ADDING IT ================= */
-var busy=false,packed=null;
+var busy=false,packed=null,toolsOpen='';
 function usedCodes(d){var u={};d.items.forEach(function(x){u[x.id.toLowerCase()]=1;});CT.parseWork(d.work).work.forEach(function(x){u[x.id.toLowerCase()]=1;});return u;}
 function sortItems(d){d.items.sort(function(a,b){return a.id.localeCompare(b.id,'en',{numeric:true});});}
 function asEntry(f){return {path:f.webkitRelativePath||f.name,size:f.size,get:async function(){return new Uint8Array(await f.arrayBuffer());}};}
@@ -1260,10 +1260,11 @@ async function addWork(list){
   }catch(e){working(e.message==='pack'?'That is a student work file this app already made for a task. To read from it, open it from Home.':'Something went wrong with those files, and none were added. Try them again, fewer at a time.');busy=false;return;}
   busy=false;if(location.hash==='#setup'&&d.step===3){redraw(setup);var e=$('goth');if(e){e.focus({preventScroll:true});if(first)e.scrollIntoView({block:'start'});}}
 }
-function kindWord(f){return f.kind==='pdf'?'a PDF':f.kind==='img'?'a photo':'text with a picture in it';}
+function kindWord(f){return f.kind==='pdf'?'a PDF':'a photo';}
 function stateText(it){
   var s=itemState(it),al=[];it.files.forEach(function(f){(f.alone||[]).forEach(function(a){if(al.indexOf(a)<0)al.push(a);});});
-  var x=s==='cant'?(it.seen||it.okd?'You checked it':'The app can\u2019t look inside: '+it.files.filter(function(f){return f.kind!=='text'||f.pics;}).map(kindWord).filter(function(v,i,a){return a.indexOf(v)===i;}).join(', ')):s==='covered'?'Name covered':it.seen?'You checked it':'No name found';
+  var W=it.files.filter(function(f){return f.kind!=='text';}).map(kindWord).filter(function(v,i,a){return a.indexOf(v)===i;}),nm=it.files.some(function(f){return f.n;}),T=it.files.some(function(f){return f.kind==='text';});
+  var x=(it.seen||it.okd)&&s!=='covered'?'You checked it':[T?(nm?'Name covered':'No name found'):'',W.length?'The app can\u2019t look inside '+W.join(' or '):s==='cant'?'It has a picture the app can\u2019t check':''].filter(Boolean).join('. ');
   return x+(al.length&&!it.seen?'. \u201c'+al.join('\u201d, \u201c')+'\u201d also appears by itself':'');
 }
 function gotShow(d){
@@ -1275,11 +1276,11 @@ function gotShow(d){
     if(L.folders.length)h+='<p>Files in the same folder went together as one piece. <button class="link" data-act="splitfolders">Make every file its own piece</button></p>';}
   if(!I.length)return h;
   var st={cant:[],none:[],covered:[]},un;I.forEach(function(it,i){st[itemState(it)].push(i);});un=st.cant.filter(function(i){return !I[i].seen;});
-  h+='<p class="note"><strong>Readers see codes, never file names.</strong> '+[st.covered.length?'Name covered in '+st.covered.length+'.':'',st.none.length?'No name found in '+st.none.length+'.':'',st.cant.length?'Can\u2019t look inside '+st.cant.length+'.':''].filter(Boolean).join(' ')+'</p>';
-  if(un.length)h+='<label class="check"><input type="checkbox" id="okcant"'+(un.every(function(i){return I[i].okd;})?' checked':'')+'><span>I looked at '+esc(un.slice(0,8).map(function(i){return I[i].id;}).join(', '))+(un.length>8?' and '+(un.length-8)+' more':'')+', and no names show</span></label>';
+  h+='<p class="note"><strong>Readers see codes, never file names.</strong> '+[st.covered.length?'Name covered in '+st.covered.length+'.':'',st.none.length?'No name found in '+st.none.length+'.':'',st.cant.length?st.cant.length+(st.cant.length===1?' has':' have')+' a PDF, photo or picture the app can\u2019t check.':''].filter(Boolean).join(' ')+'</p>';
   var row=function(i){var it=I[i],f=it.files;return '<li><a class="row" href="#setup/p/'+i+'"><strong>'+esc(it.id)+'</strong><span>'+esc(it.label)+(f.length>1?' ('+f.length+' files)':'')+'<br>'+esc(stateText(it))+'</span></a></li>';};
   var odd=un.concat(st.none.filter(function(i){return !I[i].seen;}),st.covered.filter(function(i){return !I[i].seen&&I[i].files.some(function(f){return (f.alone||[]).length;});})),rest=I.map(function(_,i){return i;}).filter(function(i){return odd.indexOf(i)<0;});
   if(odd.length)h+='<h3>Take a look at '+(odd.length===1?'this one':'these')+'</h3><ul class="rows">'+odd.slice(0,12).map(row).join('')+'</ul>'+(odd.length>12?'<details><summary>'+(odd.length-12)+' more to look at</summary><ul class="rows">'+odd.slice(12).map(row).join('')+'</ul></details>':'');
+  if(un.length)h+='<label class="check"><input type="checkbox" id="okcant"'+(un.every(function(i){return I[i].okd;})?' checked':'')+'><span>I looked at '+esc(un.slice(0,8).map(function(i){return I[i].id;}).join(', '))+(un.length>8?' and '+(un.length-8)+' more':'')+', and no names show</span></label>';
   if(rest.length)h+='<details'+(rest.length<6&&!odd.length?' open':'')+'><summary>'+(odd.length?'The other '+plural(rest.length,'piece'):'See all '+plural(rest.length,'piece'))+'</summary><ul class="rows">'+rest.map(row).join('')+'</ul></details>';
   return h;
 }
@@ -1288,15 +1289,16 @@ async function pieceView(i){
   for(var j=0;j<it.files.length;j++)R.push(await Store.get(d.wk+'/'+it.files[j].k));
   var txt=R.filter(function(c){return c&&c.kind==='text';}),cov=[],alone=[];txt.forEach(function(c){c.names.concat(c.extra).forEach(function(n){if(cov.indexOf(n)<0)cov.push(n);});c.alone.forEach(function(n){if(alone.indexOf(n)<0)alone.push(n);});});
   if(alone.length)h+='<p class="warn">\u201c'+esc(alone.join('\u201d, \u201c'))+'\u201d is also an ordinary word or a writer\u2019s name, so I left it where it stands by itself. <button class="link" data-act="covermore" data-i="'+i+'" data-v="'+esc(alone.join('|'))+'">Cover it too</button></p>';
-  if(txt.length){h+='<div class="btns">'+cov.map(function(n){return '<button class="btn ghost" data-act="uncover" data-i="'+i+'" data-v="'+esc(n)+'">Stop covering '+esc(n)+'</button>';}).join('')+(txt.some(function(c){return c.hide;})?'<button class="btn ghost" data-act="showtop" data-i="'+i+'">Show the opening lines</button>':'')+'</div>'+field('hidew','Cover a name or word','',inp('hidew',''))+'<div class="btns"><button class="btn ghost" data-act="coverword" data-i="'+i+'">Cover it</button></div>';}
   h+='<div class="paper" id="writing"></div>';
-  R.forEach(function(c,j){if(c&&c.kind==='img')h+='<div class="btns"><button class="btn ghost" data-act="black" data-i="'+i+'" data-j="'+j+'" data-by="1">Black out '+(c.black?'more of ':'')+'the top'+(R.length>1?' of part '+(j+1):'')+'</button>'+(c.black?'<button class="btn ghost" data-act="black" data-i="'+i+'" data-j="'+j+'" data-by="0">Take the black off</button>':'')+'</div>';});
   if(it.files.some(function(f){return f.kind==='pdf';}))h+='<p>If a name shows in the PDF, take it out in the original, then remove this piece and add the new file.</p>';
   h+='<div class="btns"><button class="btn big" data-act="seen" data-i="'+i+'">Looks right</button><a class="btn ghost" href="#setup">Back to the list</a></div>';
+  var tools='';if(txt.length)tools+=field('hidew','Cover a name or word','',inp('hidew',''))+'<div class="btns"><button class="btn ghost" data-act="coverword" data-i="'+i+'">Cover it</button>'+cov.map(function(n){return '<button class="btn ghost" data-act="uncover" data-i="'+i+'" data-v="'+esc(n)+'">Stop covering '+esc(n)+'</button>';}).join('')+(txt.some(function(c){return c.hide;})?'<button class="btn ghost" data-act="showtop" data-i="'+i+'">Show the opening lines</button>':'')+'</div>';
+  R.forEach(function(c,j){if(c&&c.kind==='img')tools+='<div class="btns"><button class="btn ghost" data-act="black" data-i="'+i+'" data-j="'+j+'" data-by="1">Black out '+(c.black?'more of ':'')+'the top'+(R.length>1?' of part '+(j+1):'')+'</button>'+(c.black?'<button class="btn ghost" data-act="black" data-i="'+i+'" data-j="'+j+'" data-by="0">Take the black off</button>':'')+'</div>';});
+  if(tools)h+='<details id="tools"'+(toolsOpen===it.id?' open':'')+'><summary>Cover or uncover something</summary>'+tools+'</details>';toolsOpen='';
   h+='<details><summary>Join, split or remove</summary>'+(d.items.length>1?field('joinsel','Put this together with','','<select id="joinsel">'+d.items.map(function(x,k){return k===i?'':'<option value="'+k+'">'+esc(x.id+', '+x.label)+'</option>';}).join('')+'</select>')+'<div class="btns"><button class="btn ghost" data-act="joinwith" data-i="'+i+'">Join them as one piece</button></div>':'')+'<div class="btns">'+(it.files.length>1?'<button class="btn ghost" data-act="splitone" data-i="'+i+'">Make each file its own piece</button>':'')+'<button class="btn ghost" data-act="dropitem" data-i="'+i+'">Remove '+esc(it.id)+'</button></div></details>';
   if(location.hash!=='#setup/p/'+i)return;draw(it.id+', check',h);showWriting($('writing'),{wk:d.wk,fs:it.files},it.id);
 }
-async function editText(i,f){var d=draft(),it=d.items[i];for(var j=0;j<it.files.length;j++){var c=await Store.get(d.wk+'/'+it.files[j].k);if(!c||c.kind!=='text')continue;f(c);WK.recover(c);await Store.put(d.wk+'/'+it.files[j].k,c);it.files[j]=Object.assign({},it.files[j],metaOf(c,it.files[j].k,it.files[j].name));}put(K_DRAFT,d);var y=window.scrollY;await pieceView(i);window.scrollTo(0,y);}
+async function editText(i,f){var d=draft(),it=d.items[i];for(var j=0;j<it.files.length;j++){var c=await Store.get(d.wk+'/'+it.files[j].k);if(!c||c.kind!=='text')continue;f(c);WK.recover(c);await Store.put(d.wk+'/'+it.files[j].k,c);it.files[j]=Object.assign({},it.files[j],metaOf(c,it.files[j].k,it.files[j].name));}put(K_DRAFT,d);var y=window.scrollY;toolsOpen=it.id;await pieceView(i);window.scrollTo(0,y);}
 function joinItems(d,L){L.sort(function(a,b){return a.o-b.o;});var ids=L.map(function(x){return x.id;}).sort(function(a,b){return a.localeCompare(b,'en',{numeric:true});}),one=L[0];one.id=ids[0];one.from='joined';one.seen=0;one.okd=0;L.slice(1).forEach(function(x){one.files=one.files.concat(x.files);d.items.splice(d.items.indexOf(x),1);});return one;}
 function splitItem(d,it){var used=usedCodes(d),f=it.files;it.files=[f[0]];it.label=f[0].name;it.seen=0;it.from='file';f.slice(1).forEach(function(x){d.items.push({id:WK.nextCode(used,'A-'),label:x.name,from:'file',o:d.seq++,files:[x]});});}
 var MORE={
@@ -1307,7 +1309,7 @@ var MORE={
   covermore:function(b){var v=b.dataset.v.split('|');return editText(+b.dataset.i,function(c){c.extra=c.extra.concat(v);}).then(function(){say('Covered.');});},
   uncover:function(b){var v=b.dataset.v;return editText(+b.dataset.i,function(c){c.names=c.names.filter(function(n){return n!==v;});c.extra=c.extra.filter(function(n){return n!==v;});}).then(function(){say(v+' shows again.');});},
   showtop:function(b){return editText(+b.dataset.i,function(c){c.hide=0;}).then(function(){say('The opening lines show again.');});},
-  black:async function(b){var d=draft(),i=+b.dataset.i,f=d.items[i].files[+b.dataset.j],c=await Store.get(d.wk+'/'+f.k);var n=b.dataset.by==='1'?Math.min(0.9,(c.black||0)+0.1):0;try{c.bytes=n?await WK.io.draw(c.base,'image/jpeg',2000,n):c.base;}catch(e){return say('This browser could not change the photo.');}c.black=n;await Store.put(d.wk+'/'+f.k,c);f.black=n;put(K_DRAFT,d);var y=window.scrollY;await pieceView(i);window.scrollTo(0,y);say(n?'The top is covered.':'The black is off.');},
+  black:async function(b){var d=draft(),i=+b.dataset.i,f=d.items[i].files[+b.dataset.j],c=await Store.get(d.wk+'/'+f.k);var n=b.dataset.by==='1'?Math.min(0.9,(c.black||0)+0.1):0;try{c.bytes=n?await WK.io.draw(c.base,'image/jpeg',2000,n):c.base;}catch(e){return say('This browser could not change the photo.');}c.black=n;await Store.put(d.wk+'/'+f.k,c);f.black=n;put(K_DRAFT,d);var y=window.scrollY;toolsOpen=d.items[i].id;await pieceView(i);window.scrollTo(0,y);say(n?'The top is covered.':'The black is off.');},
   seen:function(b){var d=draft(),i=+b.dataset.i;d.items[i].seen=1;put(K_DRAFT,d);var n=d.items.findIndex(function(it){return !it.seen&&itemState(it)!=='covered';});if(n>=0){go('setup/p/'+n);setTimeout(function(){say('Next one to look at.');},300);}else go('setup');},
   joinwith:async function(b){var d=draft(),i=+b.dataset.i,it=joinItems(d,[d.items[i],d.items[+$('joinsel').value]]);await unite(d.wk,it);sortItems(d);put(K_DRAFT,d);go('setup/p/'+d.items.indexOf(it));},
   splitone:function(b){var d=draft();splitItem(d,d.items[+b.dataset.i]);sortItems(d);put(K_DRAFT,d);go('setup');},
@@ -1345,7 +1347,7 @@ async function showWriting(el,x,name,id){
   for(var j=0;j<x.fs.length;j++){var c=await Store.get(x.wk+'/'+x.fs[j].k),pt=many?', part '+(j+1):'';if(!c){lost++;continue;}
     if(many)h+='<h2>Part '+(j+1)+' of '+x.fs.length+'</h2>';
     if(c.kind==='text')h+=WK.clean(c.html);else if(c.kind==='img')h+='<img alt="'+esc(name+pt)+', a photo of the page" src="'+mk(c,'image/jpeg')+'">';
-    else h+='<p><a class="btn big" target="_blank" href="'+mk(c,'application/pdf')+'">Open '+esc(name+pt)+'<span>A PDF, in a new tab. Come back here to score.</span></a></p>';}
+    else h+='<p><a class="btn big" target="_blank" href="'+mk(c,'application/pdf')+'">Open '+esc(name+pt)+'<span>A PDF, in a new tab'+($('score')?'. Come back here to score':'')+'</span></a></p>';}
   if(!el.isConnected)return;if(lost&&id){var r=readRec(id),t=task(id);if(t){t.gone=1;saveTask(t);}if(r&&r.fs){r.fs={};saveRead(id,r);}el.innerHTML='<p class="warn">The browser has cleared the student work. Your scores are safe. Open the student work file again to go on.</p>'+fileBtn('packfile','Open the student work file','','big');return;}
   el.innerHTML=h||'<p>Nothing to show.</p>';if($('swap')){if(x.fs.every(function(f){return f.kind==='pdf';}))$('swap').parentNode.remove();else swapLabel();}
 }
