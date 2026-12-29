@@ -925,7 +925,7 @@ function setup(){
     h+=field('due','Finish by (optional)','',inp('due',d.due,'date'));
     h+=field('note','Note to readers (optional)','',area('note',d.note,3));
     h+='<div id="skips">'+skipShow(d)+'</div>';
-    h+=nav(d,'make','Make the reader link');
+    h+=nav(d,'make','Next: send it');
   }
   draw('Setup, step '+d.step,h);
 }
@@ -1277,8 +1277,8 @@ function gotShow(d){
     if(L.photos)h+='<div class="note"><p><strong>Are these '+L.photos.length+' photos pages of one piece?</strong></p><div class="btns"><button class="btn" data-act="joinphotos">Yes, one piece</button><button class="btn ghost" data-act="keepphotos">No, a piece each</button></div></div>';
     if(L.folders.length)h+='<p>Files in the same folder went together as one piece. <button class="link" data-act="splitfolders">Make every file its own piece</button></p>';}
   if(!I.length)return h;
-  var st={cant:[],none:[],covered:[]},un;I.forEach(function(it,i){st[itemState(it)].push(i);});un=st.cant.filter(function(i){return !I[i].seen;});
-  h+='<p class="note"><strong>Readers see codes, never file names.</strong> '+[st.covered.length?'Name covered in '+st.covered.length+'.':'',st.none.length?'No name found in '+st.none.length+'.':'',st.cant.length?st.cant.length+(st.cant.length===1?' has':' have')+' a PDF, photo or picture the app can\u2019t check.':''].filter(Boolean).join(' ')+'</p>';
+  var st={cant:[],none:[],covered:[]},un,nc=I.filter(function(it){return it.files.some(function(f){return f.n;});}).length;I.forEach(function(it,i){st[itemState(it)].push(i);});un=st.cant.filter(function(i){return !I[i].seen;});
+  h+='<p class="note"><strong>Readers see codes, never file names.</strong> '+[nc?'Name covered in '+nc+'.':'',st.none.length?'No name found in '+st.none.length+'.':'',st.cant.length?st.cant.length+(st.cant.length===1?' has':' have')+' a PDF, photo or picture the app can\u2019t check.':''].filter(Boolean).join(' ')+'</p>';
   var row=function(i){var it=I[i],f=it.files;return '<li><a class="row" href="#setup/p/'+i+'"><strong>'+esc(it.id)+'</strong><span>'+esc(it.label)+(f.length>1?' ('+f.length+' files)':'')+'<br>'+esc(stateText(it))+'</span></a></li>';};
   var odd=un.concat(st.none.filter(function(i){return !I[i].seen;}),st.covered.filter(function(i){return !I[i].seen&&I[i].files.some(function(f){return (f.alone||[]).length;});})),rest=I.map(function(_,i){return i;}).filter(function(i){return odd.indexOf(i)<0;});
   if(odd.length)h+='<h3>Take a look at '+(odd.length===1?'this one':'these')+'</h3><ul class="rows">'+odd.slice(0,12).map(row).join('')+'</ul>'+(odd.length>12?'<details><summary>'+(odd.length-12)+' more to look at</summary><ul class="rows">'+odd.slice(12).map(row).join('')+'</ul></details>':'');
@@ -1398,14 +1398,14 @@ async function sendWork(t){
   if(!packed||packed.id!==t.id){draw(t.name+', Send',h+'<p>Getting the student work ready\u2026</p>');}
   var p=await makePack(t);if(!p){t.gone=1;saveTask(t);return sendWork(t);}if(location.hash.indexOf('#task/'+t.id+'/send')!==0)return;
   var how=again?'again':t.byurl?'url':'pack',can=false;p.text=inviteText(t,link,how);try{can=!!(p.file&&navigator.canShare&&navigator.canShare({files:[p.file]}));}catch(e){}
-  var ad=addrs(t),big=p.size>MAXMAIL,prev='<details><summary>Read the message first</summary><pre class="msg" tabindex="0">'+esc(p.text)+'</pre></details>',plainMail='<div class="btns"><button class="btn" data-act="mailpack">Start the email</button><button class="btn ghost" data-act="copypack">Copy the message</button></div><p id="savedsay" role="status"></p>';
+  var ad=addrs(t),big=p.size>MAXMAIL,prev='<details><summary>Read or copy the message</summary><div class="btns"><button class="btn ghost" data-act="copypack">Copy the message</button></div><pre class="msg" tabindex="0">'+esc(p.text)+'</pre></details>',plainMail='<div class="btns"><button class="btn" data-act="mailpack">Start the email</button></div><p id="savedsay" role="status"></p>';
   if(t.resend)h+='<p class="warn"><strong>The task changed, so send it again.</strong> '+esc(t.resend)+' Scores already in are safe.</p>';
   h+='<h2>Send it to your readers</h2>';
   if(how==='again')h+='<p>Readers already have the student work file, so this email only needs the new link.</p>'+plainMail.replace('data-act="mailpack"','data-act="mailagain"')+prev+'<details><summary>Send the student work file again too</summary><div class="btns"><button class="btn ghost" data-act="savepack">Save the student work file</button></div></details>';
   else if(how==='url'){
     h+='<ol class="steps"><li><button class="btn'+(t.packurl?' ghost':'')+'" data-act="savepack">Save the student work file</button></li><li>Put the file in a folder in your MassBay Google Drive, and share it with your readers only.</li><li>'+field('packurl','Paste the link to the file here','',inp('packurl',t.packurl||'','url','inputmode="url"'))+'<button class="btn'+(t.packurl?' ghost':'')+'" data-act="driveurl">Use this link</button></li></ol>'+(t.packurl?'<p>The message has your link in it.</p>'+plainMail.replace('data-act="mailpack"','data-act="mailagain"')+prev:'<p id="savedsay" role="status"></p>')+'<div class="btns"><button class="btn ghost" data-act="byattach">Attach the file to the email instead</button></div>';
   }else{
-    var byhand='<ol class="steps"><li><button class="btn'+(can?' ghost':'')+'" data-act="savepack">Save the student work file</button></li><li><button class="btn'+(can?' ghost':'')+'" id="mailstep" data-act="mailpack" aria-disabled="true">Start the email</button></li><li>Attach <strong>'+esc(packName(t))+'</strong> to the email, then press Send.</li></ol><p id="savedsay" role="status"></p><div class="btns"><button class="btn ghost" data-act="copypack">Copy the message instead</button></div>';
+    var byhand='<ol class="steps"><li><button class="btn'+(can?' ghost':'')+'" data-act="savepack">Save the student work file</button></li><li><button class="btn'+(can?' ghost':'')+'" id="mailstep" data-act="mailpack" aria-disabled="true">Start the email</button></li><li>Attach <strong>'+esc(packName(t))+'</strong> to the email, then press Send.</li></ol><p id="savedsay" role="status"></p>';
     h+='<p>One email does it: a link, and one file with '+(p.count===t.work.length?'all '+plural(p.count,'piece'):plural(p.count,'piece'))+' under '+(p.count===1?'its code':'their codes')+' ('+mb(p.size)+'). Send it from your MassBay account.</p>';
     if(big)h+='<p class="warn"><strong>This file is large for an email.</strong> Many mail systems stop at 20 or 25 MB. Drive is the safer way.</p><div class="btns"><button class="btn" data-act="bydrive">Send a Drive link instead</button></div>';
     if(can)h+=(ad.length?'<div class="btns"><button class="btn ghost" data-act="copyaddr">Copy the readers\u2019 addresses</button></div>':'')+'<div class="btns"><button class="btn big" data-act="sharepack">Send with the file attached<span>Choose Mail or Outlook in the list that opens</span></button></div><div id="sharesay" role="status"></div>'+prev+'<details id="byhand"><summary>That didn\u2019t work, or I want to attach it myself</summary>'+byhand+'</details>';
